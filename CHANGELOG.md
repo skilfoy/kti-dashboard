@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.15.0 (29 November 2026)
+
+- **Collector keys.** A new workflow installs the collector's API keys from GitHub, since Neon has no console page for a function's variables.
+  - **Where keys go.** Each key is an environment secret of `collector-production`. The workflow copies it into the Neon function in one environment-only deploy, landed 7 to 12 minutes after a trigger minute with no lease held, and verified by the variable names the function lists afterwards.
+  - **Checks.** Each value is tested first with one authenticated read at its own service. A refused key is not written; a service that does not answer leaves the key written and marked unverified.
+  - **Rotation and revocation.** `update_existing` replaces held keys and `remove` deletes named ones. A daily run adds any key entered without a manual run. No value is printed.
+  - **Keys.** HackerOne (identifier and token), a GitHub token (as `KTI_GITHUB_TOKEN`, installed as `GITHUB_TOKEN`), Global Fishing Watch, Cloudflare Radar, and rotation of the keys installed by hand before. Method: docs/collector-keys.md.
+- **Cloudflare Radar: routing and traffic anomalies.** A new collector job, `radar`, runs hourly at :34 and feeds a new card on the Map page.
+  - **Reads.** Outage Center annotations with cause and scope, traffic anomalies per location and network, BGP origin hijacks at Radar's high confidence band (8 to 10), the week's largest route leaks, and the locations most targeted by layer 3 and layer 7 attacks Cloudflare mitigated. All cover 7 days.
+  - **Storage.** Events are stored in `ti.disruption` beside IODA's, so an event that ends is updated in place. The cyber-physical job keeps reading IODA only.
+  - **Terms.** Radar API data is CC BY-NC 4.0; the card credits Cloudflare Radar. Method: docs/cloudflare-radar.md.
+- **Global Fishing Watch: vessel activity at the chokepoints.** A new collector job, `gfw`, runs every second hour at :34 and refreshes each area daily. It covers the eight oil-transit chokepoints and the ten theater sea boxes.
+  - **Reads.** AIS vessel presence by vessel type, as vessel-hours and vessels a day over the last 7 days against the 28 before. SAR detections and the share matched to no AIS broadcast. AIS gaps GFW classes as likely intentional, and loitering, over 14 days.
+  - **Lag.** GFW publishes AIS presence about four days behind and SAR about five, so each area names the last day it holds.
+  - **Display.** A new card on the Theaters page, and a "Vessel activity" line in each maritime theater's detail.
+  - **Terms.** Non-commercial use under CC BY-NC 4.0, with "Powered by Global Fishing Watch." linked as the terms require; the token never leaves the collector. Method: docs/global-fishing-watch.md.
+- **Waiting on tokens.** Both jobs publish a document saying their token is missing and make no request until it is installed. Their health probes join the health check only once the token is set, so a missing key is not reported as an outage.
+- **Registry.** Cloudflare Radar and Global Fishing Watch move from candidates to live rows with verified terms. The uptime table names what the open-source disclosure watch's feeds and the two new jobs feed.
+- Collector 2026-11-29.2.
+
 ## 3.14.0 (29 November 2026)
 
 - **Weakness base rates by product family.** The Vulnerabilities page now gives the exploitation rate of each weakness in each kind of product. It covers CVEs published in the 36 months that end 90 days before the build, so every CVE counted has had at least 90 days for exploitation evidence to appear.

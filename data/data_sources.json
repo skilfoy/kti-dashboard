@@ -4144,29 +4144,34 @@
    "terms_verified": false
   },
   {
-   "id": "cand-cloudflare-radar",
-   "name": "Cloudflare Radar",
+   "id": "cloudflare-radar",
+   "name": "Cloudflare Radar API (outages, traffic anomalies, BGP hijacks and leaks, attack targets)",
    "owner": "Cloudflare",
-   "category": "Candidates",
-   "feeds": [],
-   "url": "https://radar.cloudflare.com/",
+   "category": "Internet health",
+   "feeds": [
+    "live_radar",
+    "page:map"
+   ],
+   "url": "https://developers.cloudflare.com/radar/",
    "access": "key",
    "secret": {
     "name": "CLOUDFLARE_RADAR_TOKEN",
-    "where": "none"
+    "where": "neon_function_variable"
    },
-   "licence": "unverified (the about page answered HTTP 403 to this review)",
-   "attribution": "",
-   "commercial_use": "",
-   "cadence": "",
-   "health_feed": null,
-   "jobs": [],
-   "status": "candidate",
-   "gap_note": "Not collected. API token required; licence unverified.",
+   "licence": "CC BY-NC 4.0 for data from the Radar API (radar.cloudflare.com/about; developers.cloudflare.com/radar); the API itself is free",
+   "attribution": "Cloudflare Radar",
+   "commercial_use": "No: CC BY-NC 4.0 (Cloudflare grants exceptions on request at radar@cloudflare.com)",
+   "cadence": "hourly at :34 (collector radar)",
+   "health_feed": "cloudflare_radar",
+   "jobs": [
+    "radar"
+   ],
+   "status": "live",
+   "gap_note": "Collects once CLOUDFLARE_RADAR_TOKEN (a Cloudflare API token with Account > Radar > Read) is installed in the function by the Collector keys workflow; until then the job publishes a document saying the token is missing, makes no request, and the health check leaves the feed out",
    "source_ids": [],
    "added": "2026-11-03",
-   "reviewed": "2026-11-03",
-   "terms_verified": false
+   "reviewed": "2026-11-29",
+   "terms_verified": true
   },
   {
    "id": "cand-ooni",
@@ -4238,29 +4243,34 @@
    "terms_verified": false
   },
   {
-   "id": "cand-gfw",
-   "name": "Global Fishing Watch APIs",
+   "id": "gfw",
+   "name": "Global Fishing Watch API v3 (AIS vessel presence, SAR detections, AIS gap and loitering events)",
    "owner": "Global Fishing Watch",
-   "category": "Candidates",
-   "feeds": [],
-   "url": "https://globalfishingwatch.org/our-apis/",
+   "category": "Maritime",
+   "feeds": [
+    "live_gfw",
+    "page:theaters"
+   ],
+   "url": "https://globalfishingwatch.org/our-apis/documentation/docs/license-rate-limits",
    "access": "key",
    "secret": {
     "name": "GFW_API_TOKEN",
-    "where": "none"
+    "where": "neon_function_variable"
    },
-   "licence": "unverified (expected non-commercial; terms not in the page text)",
-   "attribution": "",
-   "commercial_use": "unverified (non-commercial expected)",
-   "cadence": "",
-   "health_feed": null,
-   "jobs": [],
-   "status": "candidate",
-   "gap_note": "Not collected. API token required.",
+   "licence": "CC BY-NC 4.0, noncommercial use only (GFW API Terms of Use); 50,000 requests a day and 1,500,000 a month per user",
+   "attribution": "Powered by Global Fishing Watch. (linked to https://globalfishingwatch.org, as the terms require)",
+   "commercial_use": "No: noncommercial use only under the GFW API Terms of Use",
+   "cadence": "every second hour at :34, each area refreshed daily (collector gfw)",
+   "health_feed": "gfw",
+   "jobs": [
+    "gfw"
+   ],
+   "status": "live",
+   "gap_note": "Collects once GFW_API_TOKEN is installed in the function by the Collector keys workflow; until then the job publishes a document saying the token is missing, makes no request, and the health check leaves the feed out. AIS presence runs about four days behind and SAR about five (GFW's stated lag)",
    "source_ids": [],
    "added": "2026-11-03",
-   "reviewed": "2026-11-03",
-   "terms_verified": false
+   "reviewed": "2026-11-29",
+   "terms_verified": true
   },
   {
    "id": "cand-reliefweb",

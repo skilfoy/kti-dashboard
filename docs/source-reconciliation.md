@@ -97,11 +97,11 @@ Terms read from each publisher's own page on 3 November 2026; anything the page 
 | USGS earthquake feed | Open | U.S. Public Domain for USGS-authored data (usgs.gov Copyrights and Credits) | yes |
 | GDACS | Open | The terms page holds a disclaimer only; reuse terms not stated | no (unverified) |
 | NASA EONET | Open | Not stated on the EONET page | no (unverified) |
-| Cloudflare Radar | API token | The about page answered HTTP 403 to this review | no (unverified) |
+| Cloudflare Radar | API token | Radar API data CC BY-NC 4.0 (radar.cloudflare.com/about and developers.cloudflare.com/radar, read 29 November 2026) | yes; collected by the radar job from 3.15.0 once its token is installed [cloudflare-radar] |
 | OONI | Open | "Content available under a Creative Commons license" (version not stated on the data page) | partly (version unverified) |
 | RIPEstat | Open | The terms page answered HTTP 404 | no (unverified) |
 | AISStream | API key | "Real-time and for free" with API keys (aisstream.io); licence and commercial terms not stated | partly |
-| Global Fishing Watch | API token | Expected non-commercial; the terms are rendered by script and were not in the page text | no (unverified) |
+| Global Fishing Watch | API token | Non-commercial use only under CC BY-NC 4.0, with "Powered by Global Fishing Watch." linked to globalfishingwatch.org (GFW API Terms of Use, read 29 November 2026) | yes; collected by the gfw job from 3.15.0 once its token is installed [gfw] |
 | ReliefWeb | Approved appname | "Every API URL needs a pre-approved appname" (apidoc.reliefweb.int); content licence not stated | partly |
 | ACLED | Registration | EULA, Content Usage Terms and Attribution Policy named on the terms page; their contents not read | partly |
 | UCDP | Open | "Free of charge and licensed under CC BY 4.0", cite the dataset publications (ucdp.uu.se/downloads) | yes |

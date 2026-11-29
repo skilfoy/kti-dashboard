@@ -1,0 +1,65 @@
+# Collector keys. Copies the collector's API keys from the environment secrets of collector-production into the Neon
+# function's environment, which has no console page of its own. A key the function lacks is added; one it holds is
+# replaced only when the run asks for update_existing; names listed in remove are deleted. Each value is checked against
+# its own service first and a refused key is not written. The write lands between scheduled runs and is verified by the
+# variable names the function lists afterwards. No value is ever printed. Steps: .github/scripts/collector_keys.mjs;
+# the keys and where each comes from: docs/secrets-and-keys.md.
+name: Collector keys
+
+on:
+  workflow_dispatch:
+    inputs:
+      update_existing:
+        description: Replace keys the function already holds (rotation)
+        type: boolean
+        default: false
+      remove:
+        description: Variable names to delete, comma separated (revocation), e.g. CLOUDFLARE_RADAR_TOKEN
+        type: string
+        default: ""
+      dry_run:
+        description: Check and plan without writing
+        type: boolean
+        default: false
+  schedule:
+    # Daily, so a secret added without a manual run is installed within a day. A scheduled run only adds missing keys.
+    - cron: "41 6 * * *"
+
+permissions:
+  contents: read
+
+# Never alongside a collector deploy: both write the function's environment.
+concurrency:
+  group: collector-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: collector-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+      - name: Sync the keys
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          HACKERONE_API_USERNAME: ${{ secrets.HACKERONE_API_USERNAME }}
+          HACKERONE_API_TOKEN: ${{ secrets.HACKERONE_API_TOKEN }}
+          KTI_GITHUB_TOKEN: ${{ secrets.KTI_GITHUB_TOKEN }}
+          GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
+          CLOUDFLARE_RADAR_TOKEN: ${{ secrets.CLOUDFLARE_RADAR_TOKEN }}
+          ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOQ_API_KEY: ${{ secrets.CLOQ_API_KEY }}
+          UPDATE_EXISTING: ${{ github.event_name == 'workflow_dispatch' && inputs.update_existing && 'true' || 'false' }}
+          REMOVE: ${{ github.event_name == 'workflow_dispatch' && inputs.remove || '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+        run: node .github/scripts/collector_keys.mjs
