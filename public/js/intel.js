@@ -26,6 +26,16 @@
   // A card note filled from the document itself (its method or caveat), replaced on every draw.
   const note = (sec, id, ...kids) => { const el = sec.querySelector('#' + id); if (!el) return; TI.clear(el); el.append(...kids.flat().filter((k) => k != null && k !== '')); };
   const stateLine = (ids) => (TI.failed(...ids) ? 'Feed unavailable.' : null);
+  // Shared by the Radar and Global Fishing Watch cards (3.15.0).
+  const yes = (x) => x === true || String(x) === 'true';
+  const configuredDoc = (id) => { const m = metaOf(id); return !!m && !(m.configured === false || String(m.configured) === 'false'); };
+  const ts = (iso) => (iso ? String(iso).slice(0, 16).replace('T', ' ') + 'Z' : '');
+  const agoOf = (iso) => { const t = Date.parse(iso || ''); if (!isFinite(t)) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; };
+  const nowState = (r) => (yes(r.ongoing) ? 'Ongoing' : r.end_at ? 'Ended ' + agoOf(r.end_at) + ' ago' : '');
+  const human = (x) => (x ? String(x).replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) : '');
+  const pc = (x) => (x == null || x === '' || isNaN(+x) ? null : +x / 100);
+  const signed = (x) => TI.f.signedPct(pc(x));
+  const GFW_CREDIT = () => a('https://globalfishingwatch.org', 'Powered by Global Fishing Watch.');
 
   // ---------------------------------------------------------------- theater detail rows (context.js calls these)
   I.theaterRows = (row, t) => {
@@ -64,6 +74,18 @@
           h('span', { class: 'ti-ctx-note', text: 'The Theaters page lists what each source answered.' }));
       }
     }
+    // Global Fishing Watch vessel activity at the theater's chokepoints and in its sea (37t-gfw.mjs).
+    if (TI.ready('live_gfw') && configuredDoc('live_gfw')) {
+      const areas = kindRows('live_gfw', 'area').filter((x) => x.theater_id === t.theater_id && x.through);
+      if (areas.length) {
+        const parts = areas.map((x) => `${x.name}: ${int(x.vessels_7d)} vessels a day over the 7 days to ${String(x.through).slice(0, 10)} (vessel-hours ${signed(x.change)} against the 28 days before`
+          + (x.tanker_change != null && x.tanker_change !== '' ? `, tankers ${signed(x.tanker_change)}` : '') + ')'
+          + (x.gaps_14d != null && x.gaps_14d !== '' ? `, ${int(x.gaps_14d)} AIS gaps classed as likely intentional in 14 days` : '')
+          + (x.dark_share != null && x.dark_share !== '' ? `, ${TI.f.pct(pc(x.dark_share))} of SAR detections matched to no AIS broadcast` : ''));
+        row('Vessel activity', h('span', {}, parts.join('; ') + '. '), GFW_CREDIT(),
+          h('span', { class: 'ti-ctx-note', text: ' AIS is broadcast by the ship and can be switched off; the Theaters page sets presence beside dark detections and gaps.' }));
+      }
+    }
     // Lanes outlet registry: which presses Lanes reads for this theater's pairs, and whose wording each lane uses.
     if (TI.ready('live_lanesreg', 'live_lanes') && TI.ctx && TI.ctx.lanesFor) {
       const pairs = TI.ctx.lanesFor(t.theater_id).map((r) => r.conflict);
@@ -79,6 +101,45 @@
           h('span', { class: 'ti-ctx-note', text: ' (Lanes outlet registry and naming choices, CC BY 4.0)' }));
       }
     }
+  };
+
+  // ---------------------------------------------------------------- map page: Cloudflare Radar (37s-radar.mjs)
+  I.radarCard = (sec) => {
+    const te = sec.querySelector('#tbl-radar-events');
+    if (!te || !TI.tableState(te, ['live_radar'])) return;
+    const m = metaOf('live_radar'), on = configuredDoc('live_radar');
+    setCount(sec, 'radar-asof', fresh(m));
+    const down = kindRows('live_radar', 'source').filter((x) => !yes(x.ok)).map((x) => x.id);
+    note(sec, 'radar-note', on ? ['Seen from Cloudflare\'s network over 7 days: disruptions Radar\'s Outage Center annotated with a cause, traffic anomalies its detection flagged for a location or a network (verified ones were reviewed by Cloudflare, unverified ones were not), BGP origin hijacks Radar scores 8 to 10 out of 10, and the week\'s largest route leaks by prefixes leaked. Radar\'s confidence is in the routing evidence; a hijack event says nothing of intent, and many are misconfigurations. ',
+      down.length ? `Not answered at the last run: ${down.join(', ')}. ` : ''] : 'Cloudflare Radar is not connected yet: the collector reads it once its API token is installed.');
+    const where = (r) => (r.kind === 'anomaly' && r.signal === 'AS' ? `${r.name || 'AS' + r.asn}${r.cc ? ' (' + cname(r.cc) + ')' : ''}` : cname(r.cc) || r.name || '');
+    TI.table(te, kindRows('live_radar', 'outage').concat(kindRows('live_radar', 'anomaly')), [
+      { field: 'kind', label: 'Kind', get: (r) => (r.kind === 'outage' ? 'Outage' : 'Anomaly') },
+      { field: 'cc', label: 'Where', get: where, link: 'link', cls: 'ti-wrap' },
+      { field: 'cause', label: 'Cause or scope', get: (r) => (r.kind === 'outage' ? [human(r.cause), human(r.level)].filter(Boolean).join(', ') : (r.signal === 'AS' ? 'Network' : 'Location') + (r.status ? ', ' + String(r.status).toLowerCase() : '')), cls: 'ti-wrap' },
+      { field: 'name', label: 'Description', get: (r) => (r.kind === 'outage' ? r.name || '' : ''), cls: 'ti-wrap', hideSm: true },
+      { field: 'start_at', label: 'Started', get: (r) => ts(r.start_at), cls: 'ti-nowrap' },
+      { field: 'ongoing', label: 'Now', get: nowState },
+    ], { sort: 'start_at', dir: 'desc', limit: 120, empty: on ? 'No disruption or anomaly in 7 days.' : 'Awaiting the Cloudflare Radar token.' });
+    const tb = sec.querySelector('#tbl-radar-bgp');
+    if (tb) TI.table(tb, kindRows('live_radar', 'hijack').concat(kindRows('live_radar', 'leak')), [
+      { field: 'kind', label: 'Event', get: (r) => (r.kind === 'hijack' ? 'Origin hijack' : 'Route leak') },
+      { field: 'name', label: 'Network', get: (r) => `${r.name || ''}${r.asn ? ' (AS' + r.asn + ')' : ''}`, link: 'link', cls: 'ti-wrap' },
+      { field: 'cc', label: 'Country', get: (r) => cname(r.cc) },
+      { field: 'victims', label: 'Affected', get: (r) => (r.kind === 'hijack'
+        ? [TI.list(r.victim_names).filter(Boolean).join(', ') || TI.list(r.victims).map((x) => 'AS' + x).join(', '), TI.list(r.victim_countries).length ? 'in ' + TI.list(r.victim_countries).map(cname).join(', ') : '', TI.list(r.prefixes).slice(0, 3).join(' ')].filter(Boolean).join('; ')
+        : `${int(r.prefix_count)} prefixes, ${int(r.peers)} peers saw it`), cls: 'ti-wrap' },
+      { field: 'score', label: 'Confidence', num: true, get: (r) => (r.kind === 'hijack' ? r.score : null), fmt: 'int', hideSm: true },
+      { field: 'start_at', label: 'Started', get: (r) => ts(r.start_at), cls: 'ti-nowrap' },
+      { field: 'ongoing', label: 'Now', get: nowState, hideSm: true },
+    ], { sort: 'start_at', dir: 'desc', limit: 120, empty: on ? 'No high-confidence hijack or large leak in 7 days.' : 'Awaiting the Cloudflare Radar token.' });
+    const tt = sec.querySelector('#tbl-radar-targets');
+    if (tt) TI.table(tt, kindRows('live_radar', 'target'), [
+      { field: 'layer', label: 'Layer', get: (r) => (r.layer === 'L7' ? 'Application (L7)' : 'Network (L3)') },
+      { field: 'cc', label: 'Location', get: (r) => cname(r.cc) || r.name },
+      { field: 'share', label: 'Share of attack traffic', num: true, get: (r) => pc(r.share), fmt: 'pct1' },
+      { field: 'rank', label: 'Rank', num: true, fmt: 'int', hideSm: true },
+    ], { empty: on ? 'Radar returned no target locations.' : 'Awaiting the Cloudflare Radar token.' });
   };
 
   // ---------------------------------------------------------------- theater page cards
@@ -119,6 +180,40 @@
         { field: 'newest', label: 'Newest record', fmt: 'date', hideSm: true },
         { field: 'error', label: 'What it answered', cls: 'ti-wrap' },
       ], { empty: 'The maritime document lists no sources.' });
+    }
+    // Global Fishing Watch vessel activity (37t-gfw.mjs).
+    const tg = sec.querySelector('#tbl-gfw-areas');
+    if (tg && TI.tableState(tg, ['live_gfw'])) {
+      const m = metaOf('live_gfw'), on = configuredDoc('live_gfw');
+      setCount(sec, 'gfw-asof', fresh(m));
+      note(sec, 'gfw-note', on ? [m.method || '', ' ', m.lag ? m.lag + '. ' : '',
+        'AIS is broadcast by the ship and can be switched off or spoofed, so a fall in AIS presence can mean fewer ships or fewer ships broadcasting; the SAR dark share and the gaps beside it help tell the two apart. Satellite radar passes over an area are days apart, which makes the dark share steadier than the 7-day count.']
+        : 'Global Fishing Watch is not connected yet: the collector reads it once its API token is installed.');
+      TI.table(tg, kindRows('live_gfw', 'area'), [
+        { field: 'name', label: 'Area', cls: 'ti-wrap' },
+        { field: 'theater_id', label: 'Theater', get: (r) => (r.theater_id ? tname(r.theater_id) : ''), hideSm: true },
+        { field: 'through', label: 'Through', fmt: 'date', cls: 'ti-nowrap', hideSm: true },
+        { field: 'vessels_7d', label: 'Vessels a day', num: true, fmt: 'int' },
+        { field: 'change', label: 'Vessel-hours vs prior 28 days', num: true, get: (r) => pc(r.change), fmt: 'signedPct' },
+        { field: 'tanker_change', label: 'Tankers', num: true, get: (r) => pc(r.tanker_change), fmt: 'signedPct' },
+        { field: 'cargo_change', label: 'Cargo', num: true, get: (r) => pc(r.cargo_change), fmt: 'signedPct', hideSm: true },
+        { field: 'dark_share', label: 'Dark share (SAR)', num: true, get: (r) => pc(r.dark_share), fmt: 'pct', hideSm: true },
+        { field: 'dark_7d', label: 'Dark detections, 7 days', num: true, fmt: 'int', hideSm: true },
+        { field: 'gaps_14d', label: 'AIS gaps, 14 days', num: true, fmt: 'int' },
+        { field: 'loiter_14d', label: 'Loitering, 14 days', num: true, fmt: 'int', hideSm: true },
+        { field: 'error', label: 'Note', cls: 'ti-wrap', hideSm: true },
+      ], { empty: on ? 'Global Fishing Watch returned no areas.' : 'Awaiting the Global Fishing Watch token.' });
+      const tgg = sec.querySelector('#tbl-gfw-gaps');
+      if (tgg) TI.table(tgg, kindRows('live_gfw', 'gap'), [
+        { field: 'vessel', label: 'Vessel', cls: 'ti-wrap' },
+        { field: 'flag', label: 'Flag' },
+        { field: 'vessel_type', label: 'Type', get: (r) => human(r.vessel_type), hideSm: true },
+        { field: 'area_name', label: 'Area', cls: 'ti-wrap' },
+        { field: 'start_at', label: 'AIS off', get: (r) => ts(r.start_at), cls: 'ti-nowrap' },
+        { field: 'hours', label: 'Hours dark', num: true, fmt: 'dec1' },
+        { field: 'distance_km', label: 'Km moved', num: true, fmt: 'int', hideSm: true },
+        { field: 'lat', label: 'Position', get: (r) => (r.lat != null && r.lat !== '' ? `${(+r.lat).toFixed(2)}, ${(+r.lon).toFixed(2)}` : ''), hideSm: true },
+      ], { sort: 'start_at', dir: 'desc', limit: 120, empty: on ? 'No AIS gap classed as likely intentional in 14 days.' : 'Awaiting the Global Fishing Watch token.' });
     }
     const to = sec.querySelector('#tbl-lanes-outlets');
     if (to && TI.tableState(to, ['live_lanesreg'])) {

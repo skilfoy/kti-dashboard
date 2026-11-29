@@ -1,6 +1,6 @@
 # Global threat intelligence
 
-An open-source threat intelligence platform at https://intel.kilfoycyber.com, reassessed daily: seventeen geopolitical theaters with ThreatCon levels and warning indicators, threat vectors calibrated per critical-infrastructure sector, exploited vulnerabilities with weaponization timing and weakness base rates by product family, open-source disclosures ahead of the CVE record, ransomware and extortion activity, threat actors, threat-informed defense priorities, and a live world map. Every judgment cites dated items from named public sources graded on the Admiralty scale, and a deterministic validator decides what ships.
+An open-source threat intelligence platform at https://intel.kilfoycyber.com, reassessed daily: seventeen geopolitical theaters with ThreatCon levels and warning indicators, threat vectors calibrated per critical-infrastructure sector, exploited vulnerabilities with weaponization timing and weakness base rates by product family, open-source disclosures ahead of the CVE record, ransomware and extortion activity, internet routing anomalies and shipping activity at the oil chokepoints, threat actors, threat-informed defense priorities, and a live world map. Every judgment cites dated items from named public sources graded on the Admiralty scale, and a deterministic validator decides what ships.
 
 Author: Sean Kilfoy.
 
@@ -17,9 +17,13 @@ GitHub (skilfoy/kti-dashboard, public since 22 November 2026)
                         drafts Sigma rules from current reporting under deterministic checks (docs/sigma-drafts.md); its
                         foresight job threatcasts each high-level theater's futures and signposts (docs/threatcasting.md); its
                         translate job puts non-English titles into English for search and matching (docs/non-english.md); its
-                        osswatch job sets open-source disclosures against their CVE records (docs/oss-disclosure-watch.md)
+                        osswatch job sets open-source disclosures against their CVE records (docs/oss-disclosure-watch.md);
+                        its radar job reads Cloudflare Radar's outages, traffic anomalies and BGP events
+                        (docs/cloudflare-radar.md); its gfw job measures vessel activity at the chokepoints from Global
+                        Fishing Watch (docs/global-fishing-watch.md)
   .github/workflows/    Site: build, test, deploy; Collector alerts and Reassessment watch: issues without a model;
-                        Collector deploy: build and approval gate
+                        Collector deploy: build and approval gate; Collector keys: installs the collector's API keys
+                        from GitHub environment secrets (docs/collector-keys.md)
 
 GitHub Actions (Site workflow)
   02:23, 10:23, 18:23 UTC  rebuild every machine-collected dataset from its public sources (cached between runs)

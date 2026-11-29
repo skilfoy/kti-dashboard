@@ -54,7 +54,7 @@ ok(REG.rows.every((r) => r.secret == null || (Object.keys(r.secret).join() === '
 // Item 3 statuses carried into the registry.
 const by = Object.fromEntries(REG.rows.map((r) => [r.id, r]));
 ok(by['osm-cables'].licence === 'ODbL-1.0' && by['osm-cables'].attribution === '© OpenStreetMap contributors' && by['wikidata-cables'].licence === 'CC0-1.0' && by.telegeography.status === 'declined', 'cables sources and TeleGeography declined');
-ok(['cand-usgs-earthquakes', 'cand-gdacs', 'cand-eonet', 'cand-cloudflare-radar', 'cand-ooni', 'cand-ripestat', 'cand-aisstream', 'cand-gfw', 'cand-reliefweb', 'cand-acled', 'cand-ucdp'].every((id) => by[id] && by[id].status === 'candidate'),
+ok(['cand-usgs-earthquakes', 'cand-gdacs', 'cand-eonet', 'cand-ooni', 'cand-ripestat', 'cand-aisstream', 'cand-reliefweb', 'cand-acled', 'cand-ucdp'].every((id) => by[id] && by[id].status === 'candidate'),
   'the candidate sources Sean asked about are rows');
 ok(Object.values(by).filter((r) => r.status === 'candidate' && /unverified/.test(r.licence)).every((r) => r.terms_verified === false), 'unverified terms say so');
 

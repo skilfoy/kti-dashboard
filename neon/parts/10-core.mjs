@@ -26,11 +26,16 @@
 //   osswatch   open-source disclosures (OSV.dev, oss-security, HackerOne Hacktivity) set against their CVE records, with
 //              reach from ecosyste.ms and OSS-Fuzz (37r-osswatch.mjs, 3.14.0); HACKERONE_API_USERNAME, HACKERONE_API_TOKEN and
 //              GITHUB_TOKEN are optional and live only in this function's environment.
+//   radar      Cloudflare Radar outages, traffic anomalies, BGP hijacks and route leaks, attack target locations (37s-radar.mjs,
+//              3.15.0); needs CLOUDFLARE_RADAR_TOKEN.
+//   gfw        Global Fishing Watch vessel presence, SAR dark detections, AIS gaps and loitering at the chokepoints and in the
+//              theaters' seas (37t-gfw.mjs, 3.15.0); needs GFW_API_TOKEN. Both keys are installed from GitHub by the Collector
+//              keys workflow (.github/workflows/collector-keys.yml).
 import { createHash, randomUUID, createHmac, createPrivateKey, createPublicKey, generateKeyPairSync, sign, timingSafeEqual, verify } from 'node:crypto';
 import { request as httpsRequest } from 'node:https';
 import { gzipSync, gunzipSync, inflateRawSync } from 'node:zlib';
 
-export const VERSION = '2026-11-29.1';
+export const VERSION = '2026-11-29.2';
 const UA = 'threat-feeds-collector/1.0 (+https://github.com/skilfoy; OSINT dashboard collector)';
 const ENV = () => process.env;
 const BUCKET = () => ENV().TI_BUCKET || 'ti-docs';
