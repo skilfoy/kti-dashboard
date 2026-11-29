@@ -37,6 +37,10 @@ export const KEYS = [
   { secret: 'FIRMS_MAP_KEY', name: 'FIRMS_MAP_KEY', check: 'firms', use: 'NASA FIRMS thermal anomalies' },
   { secret: 'OPENROUTER_API_KEY', name: 'OPENROUTER_API_KEY', check: 'openrouter', use: 'machine triage and translation' },
   { secret: 'CLOQ_API_KEY', name: 'CLOQ_API_KEY', check: null, use: 'cl0q enrichment' },
+  // Optional search and page-reading providers for agentic reports (37i-report.mjs); free tiers.
+  { secret: 'TAVILY_API_KEY', name: 'TAVILY_API_KEY', check: 'tavily', use: 'agentic reports: web search' },
+  { secret: 'BRAVE_API_KEY', name: 'BRAVE_API_KEY', check: 'brave', use: 'agentic reports: web search' },
+  { secret: 'JINA_API_KEY', name: 'JINA_API_KEY', check: 'jina', use: 'agentic reports: page reading' },
 ];
 // Variables this workflow never writes or removes, whatever it is asked.
 export const PROTECTED = ['DATABASE_URL', 'TI_BUCKET', 'TI_CODE_SHA256', 'TI_CODE_SHA256_PREV', 'SEC_USER_AGENT'];
@@ -140,6 +144,9 @@ export function checkRequest(kind, v) {
     case 'abusech': return { url: 'https://threatfox-api.abuse.ch/api/v1/', opts: { method: 'POST', headers: { ...ua, 'content-type': 'application/json', 'auth-key': v.ABUSECH_AUTH_KEY }, body: JSON.stringify({ query: 'get_iocs', days: 1 }) } };
     case 'firms': return { url: 'https://firms.modaps.eosdis.nasa.gov/mapserver/mapkey_status/?MAP_KEY=' + encodeURIComponent(v.FIRMS_MAP_KEY), opts: { headers: ua } };
     case 'openrouter': return { url: 'https://openrouter.ai/api/v1/key', opts: { headers: { ...ua, authorization: 'Bearer ' + v.OPENROUTER_API_KEY } } };
+    case 'tavily': return { url: 'https://api.tavily.com/search', opts: { method: 'POST', headers: { ...ua, 'content-type': 'application/json', authorization: 'Bearer ' + v.TAVILY_API_KEY }, body: JSON.stringify({ query: 'CISA KEV', max_results: 1 }) } };
+    case 'brave': return { url: 'https://api.search.brave.com/res/v1/web/search?q=CISA%20KEV&count=1', opts: { headers: { ...ua, accept: 'application/json', 'x-subscription-token': v.BRAVE_API_KEY } } };
+    case 'jina': return { url: 'https://r.jina.ai/https://example.com', opts: { headers: { ...ua, accept: 'text/plain', authorization: 'Bearer ' + v.JINA_API_KEY } } };
     default: return null;
   }
 }

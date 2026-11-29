@@ -43,6 +43,7 @@ value is printed: GitHub masks the secrets in logs, and the script writes names 
 | `FIRMS_MAP_KEY` | same | `fires` | FIRMS `mapkey_status` |
 | `OPENROUTER_API_KEY` | same | triage, translation | OpenRouter `/api/v1/key` |
 | `CLOQ_API_KEY` | same | enrichment | none (written as unverified) |
+| `TAVILY_API_KEY`, `BRAVE_API_KEY`, `JINA_API_KEY` (optional) | same | agentic reports: extra search and page reading | one search or one page read with the key |
 
 `KTI_GITHUB_TOKEN` carries a different name on GitHub because GitHub refuses secret names that begin with `GITHUB_`.
 The workflow never writes or removes `DATABASE_URL`, `TI_BUCKET`, `TI_CODE_SHA256`, `TI_CODE_SHA256_PREV` or
