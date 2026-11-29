@@ -49,6 +49,22 @@ value is printed: GitHub masks the secrets in logs, and the script writes names 
 The workflow never writes or removes `DATABASE_URL`, `TI_BUCKET`, `TI_CODE_SHA256`, `TI_CODE_SHA256_PREV` or
 `SEC_USER_AGENT`.
 
+## Creating each key
+
+Never paste a value into a chat, an issue, a commit or a file; it goes from the provider's page straight into the GitHub
+secret form.
+
+| Key | Where to create it | Settings | Secret name(s) |
+| --- | --- | --- | --- |
+| HackerOne | hackerone.com > profile icon > Settings > API Token > Create API Token | Identifier: letters, numbers, hyphens or underscores (for example `kti-collector`); the token is shown once | `HACKERONE_API_USERNAME` (the identifier), `HACKERONE_API_TOKEN` (the token) |
+| GitHub | github.com > profile icon > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token | Repository access: Public repositories (read-only); no permissions; expiry one year | `KTI_GITHUB_TOKEN` |
+| Global Fishing Watch | Register at globalfishingwatch.org/our-apis/tokens/signup, then create a token at globalfishingwatch.org/our-apis/tokens | Describe the use as non-commercial research and display on a free public site; accept the terms | `GFW_API_TOKEN` |
+| Cloudflare Radar | dash.cloudflare.com > profile icon > My Profile > API Tokens > Create Token > Create Custom Token | Permissions: Account, Radar, Read (nothing else); Account Resources: your account | `CLOUDFLARE_RADAR_TOKEN` |
+
+Each secret: github.com/skilfoy/kti-dashboard > Settings > Environments > `collector-production` > Environment secrets >
+Add environment secret, the name exactly as in the table, the value pasted, then Add secret. Then Actions > Collector
+keys > Run workflow (branch `main`, boxes unticked).
+
 ## Rotating and revoking
 
 - Rotate: update the secret on `collector-production`, run Collector keys with `update_existing` ticked, then revoke the
