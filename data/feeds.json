@@ -1,16 +1,16 @@
 {
-"generated": "2026-11-20T04:34:41+00:00",
-"validated_in_s": 837,
+"generated": "2026-11-29T11:52:52+00:00",
+"validated_in_s": 820,
 "candidates": 2120,
-"count": 945,
-"carried": 11,
+"count": 946,
+"carried": 5,
 "by_category": {
-"community": 5,
+"community": 2,
 "cyber-news": 72,
 "defense": 5,
-"geopolitics": 234,
+"geopolitics": 236,
 "government": 30,
-"maritime": 11,
+"maritime": 13,
 "research": 416,
 "think-tank": 14,
 "topic-cyber": 89,
@@ -18,9 +18,9 @@
 "vulnerability": 12
 },
 "by_tier": {
-"1": 448,
-"2": 179,
-"3": 318
+"1": 430,
+"2": 177,
+"3": 339
 },
 "lists": [
 {
@@ -51,20 +51,6 @@
 ],
 "feeds": [
 {
-"id": "google-e0d137",
-"name": "Hacker News: security (via Google News)",
-"url": "https://news.google.com/rss/search?q=site%3Ahnrss.org+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
-"category": "community",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 0.2,
-"origin": "gnews",
-"publisher": "hnrss.org",
-"gnews": true,
-"healed_from": "https://hnrss.org/newest?q=breach+OR+ransomware+OR+vulnerability+OR+hacked&points=20"
-},
-{
 "id": "google-14b438",
 "name": "r/blueteamsec (via Google News)",
 "url": "https://news.google.com/rss/search?q=site%3Areddit.com+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
@@ -79,17 +65,6 @@
 "healed_from": "https://www.reddit.com/r/blueteamsec/.rss"
 },
 {
-"id": "404media-647149",
-"name": "404 Media",
-"url": "https://www.404media.co/rss/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 4.23,
-"origin": "core"
-},
-{
 "id": "anti-malware-1af201",
 "name": "Anti-Malware.ru (ru)",
 "url": "https://www.anti-malware.ru/news/feed",
@@ -97,7 +72,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "ru",
-"per_day": 12.3,
+"per_day": 3.65,
+"origin": "core"
+},
+{
+"id": "bitdefender-3c98fd",
+"name": "Bitdefender HotforSecurity",
+"url": "https://www.bitdefender.com/blog/api/rss/hotforsecurity/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 3.72,
 "origin": "core"
 },
 {
@@ -108,7 +94,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 10.11,
+"per_day": 5.46,
 "origin": "core"
 },
 {
@@ -118,8 +104,8 @@
 "category": "cyber-news",
 "region": "Global",
 "tier": 1,
-"lang": "ko",
-"per_day": 0.07,
+"lang": "en",
+"per_day": 0.2,
 "origin": "gnews",
 "publisher": "boannews.com",
 "gnews": true,
@@ -147,22 +133,11 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.21,
 "origin": "gnews",
 "publisher": "cpomagazine.com",
 "gnews": true,
 "healed_from": "https://www.cpomagazine.com/feed/"
-},
-{
-"id": "csoonline-0c9d36",
-"name": "CSO Online",
-"url": "https://www.csoonline.com/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 3.27,
-"origin": "core"
 },
 {
 "id": "cyberpress-e44d54",
@@ -172,7 +147,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 11.6,
+"per_day": 4.71,
 "origin": "core"
 },
 {
@@ -183,7 +158,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 16.68,
+"per_day": 5.05,
 "origin": "core"
 },
 {
@@ -194,22 +169,11 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.86,
+"per_day": 3.57,
 "origin": "gnews",
 "publisher": "cybernews.com",
 "gnews": true,
 "healed_from": "https://cybernews.com/feed/"
-},
-{
-"id": "cyberscoop-7aa708",
-"name": "CyberScoop",
-"url": "https://cyberscoop.com/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 4.24,
-"origin": "core"
 },
 {
 "id": "google-d825ce",
@@ -219,7 +183,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.34,
+"per_day": 3.34,
 "origin": "gnews",
 "publisher": "cybersecurity-insiders.com",
 "gnews": true,
@@ -233,7 +197,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.67,
+"per_day": 3.07,
 "origin": "core"
 },
 {
@@ -244,7 +208,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 6.48,
+"per_day": 5.12,
 "origin": "core"
 },
 {
@@ -255,7 +219,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 6.56,
+"per_day": 3.48,
 "origin": "core"
 },
 {
@@ -280,18 +244,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 13.02,
-"origin": "core"
-},
-{
-"id": "hackread-48a4c8",
-"name": "HackRead",
-"url": "https://hackread.com/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 5.47,
+"per_day": 4.77,
 "origin": "core"
 },
 {
@@ -302,7 +255,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 13.39,
+"per_day": 3.3,
 "origin": "core"
 },
 {
@@ -313,7 +266,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.29,
+"per_day": 4.0,
 "origin": "core"
 },
 {
@@ -324,7 +277,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.2,
 "origin": "gnews",
 "publisher": "itsecurityguru.org",
 "gnews": true,
@@ -338,7 +291,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 83.86,
+"per_day": 20.13,
 "origin": "core"
 },
 {
@@ -377,7 +330,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.07,
+"per_day": 2.93,
 "origin": "gnews",
 "publisher": "scworld.com",
 "gnews": true,
@@ -391,7 +344,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 22.43,
+"per_day": 9.04,
 "origin": "core"
 },
 {
@@ -402,7 +355,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.47,
+"per_day": 3.33,
 "origin": "core"
 },
 {
@@ -413,7 +366,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 40.0,
+"per_day": 5.75,
 "origin": "core"
 },
 {
@@ -424,7 +377,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 9.11,
+"per_day": 4.43,
 "origin": "core"
 },
 {
@@ -435,7 +388,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "nl",
-"per_day": 10.28,
+"per_day": 8.39,
 "origin": "core"
 },
 {
@@ -446,7 +399,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "de",
-"per_day": 10.74,
+"per_day": 5.12,
 "origin": "core"
 },
 {
@@ -471,18 +424,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.37,
-"origin": "core"
-},
-{
-"id": "sekurak-de5669",
-"name": "Sekurak (pl)",
-"url": "https://sekurak.pl/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "pl",
-"per_day": 6.95,
+"per_day": 3.19,
 "origin": "core"
 },
 {
@@ -493,7 +435,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.69,
+"per_day": 0.71,
 "origin": "gnews",
 "publisher": "teiss.co.uk",
 "gnews": true,
@@ -507,7 +449,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 9.15,
+"per_day": 0.14,
 "origin": "gnews",
 "publisher": "thecyberwire.com",
 "gnews": true,
@@ -521,7 +463,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.42,
+"per_day": 5.69,
 "origin": "core"
 },
 {
@@ -532,7 +474,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.42,
+"per_day": 5.69,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -543,18 +485,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.39,
-"origin": "core"
-},
-{
-"id": "thestack-2a3a43",
-"name": "The Stack",
-"url": "https://www.thestack.technology/rss/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 4.02,
+"per_day": 4.62,
 "origin": "core"
 },
 {
@@ -565,7 +496,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.51,
+"per_day": 0.07,
 "origin": "gnews",
 "publisher": "venturebeat.com",
 "gnews": true,
@@ -579,30 +510,8 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.39,
+"per_day": 4.62,
 "origin": "awesome-rss-feeds"
-},
-{
-"id": "zataz-1259fb",
-"name": "ZATAZ (fr)",
-"url": "https://www.zataz.com/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "fr",
-"per_day": 5.7,
-"origin": "core"
-},
-{
-"id": "zdnet-8c4956",
-"name": "ZDNet (Security)",
-"url": "https://www.zdnet.com/topic/security/rss.xml",
-"category": "cyber-news",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 7.33,
-"origin": "core"
 },
 {
 "id": "google-68fa62",
@@ -612,22 +521,11 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.0,
+"per_day": 1.14,
 "origin": "gnews",
 "publisher": "armyrecognition.com",
 "gnews": true,
 "healed_from": "https://armyrecognition.com/feed"
-},
-{
-"id": "defensenews-e01c66",
-"name": "Defense News",
-"url": "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml",
-"category": "defense",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 12.66,
-"origin": "core"
 },
 {
 "id": "google-36debe",
@@ -637,22 +535,11 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.07,
+"per_day": 20.64,
 "origin": "gnews",
 "publisher": "janes.com",
 "gnews": true,
 "healed_from": "https://www.janes.com/feeds/news"
-},
-{
-"id": "militarytimes-e1682d",
-"name": "Military Times",
-"url": "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml",
-"category": "defense",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 20.83,
-"origin": "core"
 },
 {
 "id": "twz-9f3f1b",
@@ -662,7 +549,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.26,
+"per_day": 3.02,
 "origin": "core"
 },
 {
@@ -673,7 +560,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 109.52,
+"per_day": 44.16,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -684,7 +571,7 @@
 "region": "T-CAS",
 "tier": 1,
 "lang": "en",
-"per_day": 26.18,
+"per_day": 16.58,
 "origin": "core"
 },
 {
@@ -695,7 +582,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 25.88,
+"per_day": 4.43,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -706,7 +593,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 19.01,
+"per_day": 11.92,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -717,7 +604,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "en",
-"per_day": 1.64,
+"per_day": 0.71,
 "origin": "gnews",
 "publisher": "addisstandard.com",
 "gnews": true
@@ -729,8 +616,8 @@
 "category": "geopolitics",
 "region": "T-EUH",
 "tier": 1,
-"lang": "it",
-"per_day": 28.61,
+"lang": "en",
+"per_day": 48.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -741,7 +628,7 @@
 "region": "T-AFP",
 "tier": 1,
 "lang": "en",
-"per_day": 5.86,
+"per_day": 5.47,
 "origin": "core"
 },
 {
@@ -752,7 +639,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 20.26,
+"per_day": 17.4,
 "origin": "core"
 },
 {
@@ -763,7 +650,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "de",
-"per_day": 8.82,
+"per_day": 8.92,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -774,7 +661,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 75.08,
+"per_day": 71.55,
 "origin": "core"
 },
 {
@@ -785,7 +672,7 @@
 "region": "T-AFP",
 "tier": 1,
 "lang": "en",
-"per_day": 5.46,
+"per_day": 3.55,
 "origin": "core"
 },
 {
@@ -796,7 +683,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "en",
-"per_day": 3.5,
+"per_day": 3.0,
 "origin": "gnews",
 "publisher": "arabnews.com",
 "gnews": true,
@@ -810,7 +697,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 30.79,
+"per_day": 30.21,
 "origin": "gnews",
 "publisher": "apnews.com",
 "gnews": true
@@ -823,7 +710,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 18.81,
+"per_day": 30.36,
 "origin": "gnews",
 "publisher": "app.com.pk",
 "gnews": true
@@ -836,7 +723,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 19.56,
+"per_day": 6.63,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -847,7 +734,7 @@
 "region": "T-BAL",
 "tier": 1,
 "lang": "en",
-"per_day": 5.56,
+"per_day": 5.04,
 "origin": "core"
 },
 {
@@ -858,7 +745,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 7.25,
+"per_day": 7.09,
 "origin": "core"
 },
 {
@@ -869,7 +756,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 21.87,
+"per_day": 11.69,
 "origin": "core"
 },
 {
@@ -880,7 +767,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 5.48,
+"per_day": 5.44,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -891,7 +778,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 59.23,
+"per_day": 30.72,
 "origin": "gnews",
 "publisher": "bloomberg.com",
 "gnews": true
@@ -917,7 +804,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 9.19,
+"per_day": 3.09,
 "origin": "core"
 },
 {
@@ -928,7 +815,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 9.34,
+"per_day": 3.76,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -950,7 +837,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 110.63,
+"per_day": 71.53,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -961,7 +848,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 14.05,
+"per_day": 4.3,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -972,30 +859,8 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 46.92,
+"per_day": 120.0,
 "origin": "awesome-rss-feeds"
-},
-{
-"id": "feedburner-986aa6",
-"name": "Crikey (Australia)",
-"url": "https://feeds.feedburner.com/com/rCTl",
-"category": "geopolitics",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 8.88,
-"origin": "awesome-rss-feeds"
-},
-{
-"id": "dabangasudan-49f8d8",
-"name": "Dabanga",
-"url": "https://www.dabangasudan.org/en/feed",
-"category": "geopolitics",
-"region": "T-SDN",
-"tier": 1,
-"lang": "en",
-"per_day": 4.26,
-"origin": "core"
 },
 {
 "id": "co-bf9a52",
@@ -1005,7 +870,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.91,
+"per_day": 7.45,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1016,7 +881,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 50.96,
+"per_day": 80.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1027,7 +892,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 30.92,
+"per_day": 30.46,
 "origin": "gnews",
 "publisher": "dawn.com",
 "gnews": true
@@ -1040,7 +905,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.78,
+"per_day": 11.44,
+"origin": "core"
+},
+{
+"id": "dw-4a588c",
+"name": "DW Chinese",
+"url": "https://rss.dw.com/rdf/rss-chi-all",
+"category": "geopolitics",
+"region": "T-TWN",
+"tier": 1,
+"lang": "zh",
+"per_day": 3.0,
 "origin": "core"
 },
 {
@@ -1051,7 +927,18 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 3.05,
+"per_day": 3.76,
+"origin": "core"
+},
+{
+"id": "dw-253e92",
+"name": "DW Russian",
+"url": "https://rss.dw.com/rdf/rss-ru-all",
+"category": "geopolitics",
+"region": "T-UKR",
+"tier": 1,
+"lang": "ru",
+"per_day": 3.07,
 "origin": "core"
 },
 {
@@ -1062,7 +949,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "uk",
-"per_day": 26.88,
+"per_day": 20.35,
 "origin": "core"
 },
 {
@@ -1073,7 +960,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 72.38,
+"per_day": 80.46,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1084,7 +971,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 131.2,
+"per_day": 41.85,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1095,7 +982,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 200.0,
+"per_day": 117.1,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1106,7 +993,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "es",
-"per_day": 34.59,
+"per_day": 4.21,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1117,7 +1004,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "es",
-"per_day": 36.51,
+"per_day": 5.81,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1128,7 +1015,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 31.79,
+"per_day": 16.66,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1139,7 +1026,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "en",
-"per_day": 18.0,
+"per_day": 17.18,
 "origin": "core"
 },
 {
@@ -1150,7 +1037,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 36.79,
+"per_day": 25.97,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1161,7 +1048,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 30.27,
+"per_day": 30.22,
 "origin": "gnews",
 "publisher": "ft.com",
 "gnews": true
@@ -1174,7 +1061,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "pt",
-"per_day": 237.56,
+"per_day": 111.36,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1185,7 +1072,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 100.0,
+"per_day": 45.36,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1196,7 +1083,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 44.62,
+"per_day": 23.21,
 "origin": "core"
 },
 {
@@ -1207,7 +1094,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 43.34,
+"per_day": 12.22,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1218,7 +1105,18 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 172.0,
+"per_day": 240.0,
+"origin": "awesome-rss-feeds"
+},
+{
+"id": "gazeta-58de0f",
+"name": "Gazeta.ua (Ukraine)",
+"url": "https://gazeta.ua/rss",
+"category": "geopolitics",
+"region": "T-UKR",
+"tier": 1,
+"lang": "uk",
+"per_day": 52.38,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1229,7 +1127,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 54.58,
+"per_day": 24.23,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1240,7 +1138,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 37.74,
+"per_day": 31.64,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1251,7 +1149,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 240.0,
+"per_day": 159.08,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1262,7 +1160,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "en",
-"per_day": 7.3,
+"per_day": 5.68,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1273,7 +1171,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "en",
-"per_day": 12.77,
+"per_day": 11.99,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1284,7 +1182,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 40.0,
+"per_day": 11.51,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1295,7 +1193,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 80.0,
+"per_day": 78.74,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1306,7 +1204,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "es",
-"per_day": 64.36,
+"per_day": 51.51,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1317,7 +1215,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "it",
-"per_day": 25.59,
+"per_day": 24.77,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1328,7 +1226,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.29,
+"per_day": 3.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1339,7 +1237,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 12.85,
+"per_day": 16.25,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1354,17 +1252,6 @@
 "origin": "awesome-rss-feeds"
 },
 {
-"id": "informationng-30e94c",
-"name": "Information Nigeria (Nigeria)",
-"url": "https://www.informationng.com/feed",
-"category": "geopolitics",
-"region": "T-SAH",
-"tier": 1,
-"lang": "en",
-"per_day": 3.57,
-"origin": "awesome-rss-feeds"
-},
-{
 "id": "inquirer-12e35d",
 "name": "Inquirer Global Nation",
 "url": "https://globalnation.inquirer.net/feed",
@@ -1372,7 +1259,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 43.1,
+"per_day": 17.5,
 "origin": "core"
 },
 {
@@ -1394,7 +1281,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 9.78,
+"per_day": 4.33,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1405,18 +1292,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.83,
-"origin": "awesome-rss-feeds"
-},
-{
-"id": "internazionale-63e7d2",
-"name": "Internazionale (Italy)",
-"url": "https://www.internazionale.it/sitemaps/rss.xml",
-"category": "geopolitics",
-"region": "T-EUH",
-"tier": 1,
-"lang": "en",
-"per_day": 76.46,
+"per_day": 8.93,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1427,7 +1303,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 45.54,
+"per_day": 25.25,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1438,7 +1314,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "en",
-"per_day": 10.64,
+"per_day": 11.03,
 "origin": "core"
 },
 {
@@ -1449,7 +1325,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 38.67,
+"per_day": 41.82,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1460,7 +1336,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.57,
+"per_day": 3.5,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1471,7 +1347,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 119.97,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1482,7 +1358,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 31.51,
+"per_day": 20.18,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1493,7 +1369,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "pt",
-"per_day": 80.0,
+"per_day": 31.33,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1504,7 +1380,7 @@
 "region": "T-CAS",
 "tier": 1,
 "lang": "en",
-"per_day": 8.5,
+"per_day": 5.16,
 "origin": "core"
 },
 {
@@ -1515,7 +1391,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 41.46,
+"per_day": 80.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1526,7 +1402,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 3.36,
+"per_day": 3.5,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1548,7 +1424,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "fr",
-"per_day": 17.11,
+"per_day": 40.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1559,7 +1435,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "hi",
-"per_day": 44.0,
+"per_day": 16.18,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1570,18 +1446,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 29.92,
-"origin": "awesome-rss-feeds"
-},
-{
-"id": "lemonde-1ce17c",
-"name": "Le Monde.fr - Actualités et Infos en France et dans le monde (France)",
-"url": "https://www.lemonde.fr/rss/une.xml",
-"category": "geopolitics",
-"region": "T-EUH",
-"tier": 1,
-"lang": "fr",
-"per_day": 27.33,
+"per_day": 25.49,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1592,7 +1457,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 67.67,
+"per_day": 54.97,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1625,7 +1490,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 192.78,
+"per_day": 91.46,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1636,7 +1501,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "en",
-"per_day": 6.81,
+"per_day": 5.96,
 "origin": "core"
 },
 {
@@ -1647,7 +1512,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 17.41,
+"per_day": 13.36,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1658,7 +1523,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 35.95,
+"per_day": 9.82,
 "origin": "core"
 },
 {
@@ -1669,7 +1534,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 38.25,
+"per_day": 17.91,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1680,7 +1545,7 @@
 "region": "T-VEN",
 "tier": 1,
 "lang": "en",
-"per_day": 6.83,
+"per_day": 4.13,
 "origin": "core"
 },
 {
@@ -1691,19 +1556,22 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "en",
-"per_day": 16.47,
+"per_day": 6.58,
 "origin": "core"
 },
 {
-"id": "middleeasteye-f4e1d7",
-"name": "Middle East Eye",
-"url": "https://www.middleeasteye.net/rss",
+"id": "google-7ba99f",
+"name": "Middle East Eye (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Amiddleeasteye.net+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
 "category": "geopolitics",
 "region": "T-LEV",
 "tier": 1,
 "lang": "en",
-"per_day": 58.14,
-"origin": "core"
+"per_day": 30.24,
+"origin": "gnews",
+"publisher": "middleeasteye.net",
+"gnews": true,
+"healed_from": "https://www.middleeasteye.net/rss"
 },
 {
 "id": "milannews-5f6475",
@@ -1713,7 +1581,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "it",
-"per_day": 60.75,
+"per_day": 80.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1724,7 +1592,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 36.74,
+"per_day": 7.09,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1746,18 +1614,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 50.3,
-"origin": "awesome-rss-feeds"
-},
-{
-"id": "newsonjapan-c38c0f",
-"name": "News On Japan (Japan)",
-"url": "http://www.newsonjapan.com/rss/top.xml",
-"category": "geopolitics",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 14.84,
+"per_day": 17.62,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1768,7 +1625,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 10.94,
+"per_day": 7.99,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1779,7 +1636,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 46.31,
+"per_day": 30.44,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1790,7 +1647,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "en",
-"per_day": 4.29,
+"per_day": 4.54,
 "origin": "core"
 },
 {
@@ -1801,7 +1658,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 35.26,
+"per_day": 16.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1812,7 +1669,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 6.12,
+"per_day": 4.31,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1823,7 +1680,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 24.42,
+"per_day": 6.64,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1834,7 +1691,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "fr",
-"per_day": 34.63,
+"per_day": 40.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1845,7 +1702,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 4.14,
+"per_day": 3.93,
 "origin": "gnews",
 "publisher": "pakistantoday.com.pk",
 "gnews": true
@@ -1858,7 +1715,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "it",
-"per_day": 16.29,
+"per_day": 11.78,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1869,7 +1726,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 69.61,
+"per_day": 43.8,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1880,7 +1737,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 19.08,
+"per_day": 12.07,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1891,7 +1748,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 34.78,
+"per_day": 22.64,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1902,7 +1759,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 80.0,
+"per_day": 46.09,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1913,7 +1770,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 50.32,
+"per_day": 27.75,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -1924,7 +1781,7 @@
 "region": "T-SDN",
 "tier": 1,
 "lang": "en",
-"per_day": 13.17,
+"per_day": 10.6,
 "origin": "core"
 },
 {
@@ -1935,19 +1792,8 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 16.87,
+"per_day": 37.57,
 "origin": "core"
-},
-{
-"id": "reforma-77603d",
-"name": "Reforma (Mexico)",
-"url": "https://www.reforma.com/rss/portada.xml",
-"category": "geopolitics",
-"region": "T-MEX",
-"tier": 1,
-"lang": "es",
-"per_day": 13.67,
-"origin": "awesome-rss-feeds"
 },
 {
 "id": "google-91c020",
@@ -1957,7 +1803,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 31.08,
+"per_day": 2.29,
 "origin": "gnews",
 "publisher": "reliefweb.int",
 "gnews": true
@@ -1981,7 +1827,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 73.74,
+"per_day": 30.24,
 "origin": "gnews",
 "publisher": "reuters.com",
 "gnews": true
@@ -1994,7 +1840,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 73.42,
+"per_day": 52.29,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2005,7 +1851,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "it",
-"per_day": 18.9,
+"per_day": 24.05,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2016,7 +1862,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 33.39,
+"per_day": 22.23,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2027,7 +1873,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 22.3,
+"per_day": 21.45,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2038,7 +1884,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "en",
-"per_day": 11.96,
+"per_day": 40.0,
 "origin": "core"
 },
 {
@@ -2049,7 +1895,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 21.59,
+"per_day": 20.03,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2071,7 +1917,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "de",
-"per_day": 27.7,
+"per_day": 21.42,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2082,7 +1928,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "en",
-"per_day": 208.0,
+"per_day": 76.76,
 "origin": "core"
 },
 {
@@ -2093,7 +1939,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 102.29,
+"per_day": 70.25,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2104,7 +1950,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.79,
+"per_day": 6.04,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2115,7 +1961,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 17.53,
+"per_day": 10.45,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2137,7 +1983,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 14.09,
+"per_day": 7.29,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2148,7 +1994,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 63.78,
+"per_day": 35.33,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2159,7 +2005,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 9.34,
+"per_day": 6.76,
 "origin": "core"
 },
 {
@@ -2194,7 +2040,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.19,
+"per_day": 11.18,
 "origin": "core"
 },
 {
@@ -2205,7 +2051,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 143.4,
+"per_day": 150.78,
 "origin": "core"
 },
 {
@@ -2216,7 +2062,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 184.47,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2227,7 +2073,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 13.1,
+"per_day": 8.23,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2238,7 +2084,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 4.87,
+"per_day": 4.29,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2249,7 +2095,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 31.1,
+"per_day": 30.27,
 "origin": "gnews",
 "publisher": "thenews.com.pk",
 "gnews": true
@@ -2262,7 +2108,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 6.0,
+"per_day": 3.73,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2297,7 +2143,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 43.74,
+"per_day": 33.84,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2308,7 +2154,7 @@
 "region": "T-CAS",
 "tier": 1,
 "lang": "en",
-"per_day": 13.52,
+"per_day": 5.0,
 "origin": "core"
 },
 {
@@ -2319,7 +2165,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 22.55,
+"per_day": 25.33,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2330,7 +2176,18 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 58.89,
+"per_day": 21.29,
+"origin": "awesome-rss-feeds"
+},
+{
+"id": "com-586e96",
+"name": "Top Gear: The Philippine authority on cars and the automotive industry (Philippines)",
+"url": "https://www.topgear.com.ph/feed/rss1",
+"category": "geopolitics",
+"region": "T-SCS",
+"tier": 1,
+"lang": "en",
+"per_day": 6.76,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2341,7 +2198,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 13.7,
+"per_day": 9.96,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2352,7 +2209,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 38.57,
+"per_day": 12.15,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2363,7 +2220,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 72.97,
+"per_day": 80.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2374,30 +2231,22 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 51.63,
+"per_day": 43.86,
 "origin": "core"
 },
 {
-"id": "un-1cc991",
-"name": "UN News",
-"url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+"id": "google-5fe736",
+"name": "UN News (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Anews.un.org+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
 "category": "geopolitics",
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.48,
-"origin": "core"
-},
-{
-"id": "unbox-cf2325",
-"name": "UNBOX PH (Philippines)",
-"url": "https://www.unbox.ph/feed/",
-"category": "geopolitics",
-"region": "T-SCS",
-"tier": 1,
-"lang": "en",
-"per_day": 4.89,
-"origin": "awesome-rss-feeds"
+"per_day": 0.5,
+"origin": "gnews",
+"publisher": "news.un.org",
+"gnews": true,
+"healed_from": "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
 },
 {
 "id": "urdupoint-7c2efa",
@@ -2407,7 +2256,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "ur",
-"per_day": 118.54,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2418,7 +2267,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 25.21,
+"per_day": 8.38,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2429,7 +2278,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.21,
+"per_day": 3.71,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2440,7 +2289,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.45,
+"per_day": 9.2,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2451,7 +2300,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 4.38,
+"per_day": 3.34,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2462,7 +2311,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 48.58,
+"per_day": 76.35,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2473,7 +2322,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 45.8,
+"per_day": 12.68,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2484,7 +2333,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "he",
-"per_day": 64.89,
+"per_day": 52.12,
 "origin": "core"
 },
 {
@@ -2495,7 +2344,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "en",
-"per_day": 70.87,
+"per_day": 25.12,
 "origin": "core"
 },
 {
@@ -2506,7 +2355,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "ko",
-"per_day": 18.28,
+"per_day": 13.8,
 "origin": "core"
 },
 {
@@ -2532,17 +2381,6 @@
 "origin": "awesome-rss-feeds"
 },
 {
-"id": "kommersant-e9373f",
-"name": "Газета (Russia)",
-"url": "https://www.kommersant.ru/RSS/main.xml",
-"category": "geopolitics",
-"region": "T-UKR",
-"tier": 1,
-"lang": "ru",
-"per_day": 49.14,
-"origin": "awesome-rss-feeds"
-},
-{
 "id": "gordonua-551ae4",
 "name": "Гордон - Самые популярные материалы (Ukraine)",
 "url": "https://gordonua.com/xml/rss_category/top.html",
@@ -2550,7 +2388,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 10.27,
+"per_day": 10.57,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2561,7 +2399,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 113.13,
+"per_day": 132.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2572,7 +2410,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 119.33,
+"per_day": 160.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2583,7 +2421,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "uk",
-"per_day": 127.8,
+"per_day": 121.05,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2594,7 +2432,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 60.93,
+"per_day": 60.52,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2605,7 +2443,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 216.23,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2616,7 +2454,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "uk",
-"per_day": 47.39,
+"per_day": 65.92,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2627,7 +2465,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 97.88,
+"per_day": 68.42,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2638,7 +2476,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "ur",
-"per_day": 73.43,
+"per_day": 99.78,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2649,7 +2487,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 74.27,
+"per_day": 120.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2660,7 +2498,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 93.03,
+"per_day": 120.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2671,7 +2509,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 47.95,
+"per_day": 80.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2682,7 +2520,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 89.3,
+"per_day": 120.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2704,7 +2542,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "fa",
-"per_day": 99.0,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2715,7 +2553,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "ur",
-"per_day": 51.3,
+"per_day": 43.33,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2726,7 +2564,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "hi",
-"per_day": 19.84,
+"per_day": 15.86,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2737,7 +2575,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 4.0,
+"per_day": 240.0,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2748,7 +2586,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 16.74,
+"per_day": 19.82,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2759,7 +2597,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 10.45,
+"per_day": 19.05,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -2783,8 +2621,8 @@
 "category": "government",
 "region": "Global",
 "tier": 1,
-"lang": "en",
-"per_day": 0.2,
+"lang": "de",
+"per_day": 0.36,
 "origin": "gnews",
 "publisher": "bsi.bund.de",
 "gnews": true,
@@ -2798,7 +2636,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "de",
-"per_day": 85.33,
+"per_day": 28.54,
 "origin": "core"
 },
 {
@@ -2809,7 +2647,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "sv",
-"per_day": 6.59,
+"per_day": 4.23,
+"origin": "core"
+},
+{
+"id": "gouv-7a1bea",
+"name": "CERT-FR Avis",
+"url": "https://www.cert.ssi.gouv.fr/avis/feed/",
+"category": "government",
+"region": "Global",
+"tier": 1,
+"lang": "fr",
+"per_day": 3.2,
 "origin": "core"
 },
 {
@@ -2820,44 +2669,11 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.12,
+"per_day": 2.5,
 "origin": "gnews",
 "publisher": "enisa.europa.eu",
 "gnews": true,
 "healed_from": "https://www.enisa.europa.eu/news/enisa-news/RSS"
-},
-{
-"id": "hkcert-82b3d9",
-"name": "HKCERT",
-"url": "https://www.hkcert.org/getrss/security-bulletin",
-"category": "government",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 4.82,
-"origin": "core"
-},
-{
-"id": "incibe-b035ee",
-"name": "INCIBE-CERT avisos (es)",
-"url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
-"category": "government",
-"region": "Global",
-"tier": 1,
-"lang": "es",
-"per_day": 12.24,
-"origin": "core"
-},
-{
-"id": "ncsc-3a01e8",
-"name": "NCSC-NL advisories",
-"url": "https://advisories.ncsc.nl/rss/advisories",
-"category": "government",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 3.2,
-"origin": "core"
 },
 {
 "id": "google-3acb80",
@@ -2867,7 +2683,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "gnews",
 "publisher": "csa.gov.sg",
 "gnews": true,
@@ -2881,7 +2697,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.07,
 "origin": "gnews",
 "publisher": "ofac.treasury.gov",
 "gnews": true,
@@ -2909,7 +2725,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.5,
+"per_day": 3.19,
 "origin": "core"
 },
 {
@@ -2920,7 +2736,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 73.05,
+"per_day": 12.67,
 "origin": "core"
 },
 {
@@ -2931,7 +2747,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 1.64,
+"per_day": 0.57,
 "origin": "gnews",
 "publisher": "lloydslist.com",
 "gnews": true
@@ -2945,7 +2761,23 @@
 "tier": 1,
 "lang": "en",
 "per_day": 4.32,
-"origin": "core"
+"origin": "core",
+"carried": true,
+"carried_why": "HTTP 525"
+},
+{
+"id": "google-93eb8a",
+"name": "Naval News (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Anavalnews.com+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
+"category": "maritime",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 0.14,
+"origin": "gnews",
+"publisher": "navalnews.com",
+"gnews": true,
+"healed_from": "https://www.navalnews.com/feed/"
 },
 {
 "id": "offshore-energy-2b09a0",
@@ -2956,7 +2788,23 @@
 "tier": 1,
 "lang": "en",
 "per_day": 6.59,
-"origin": "core"
+"origin": "core",
+"carried": true,
+"carried_why": "HTTP 429"
+},
+{
+"id": "google-f727b8",
+"name": "Offshore Energy (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Aoffshore-energy.biz+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
+"category": "maritime",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 0.29,
+"origin": "gnews",
+"publisher": "offshore-energy.biz",
+"gnews": true,
+"healed_from": "https://www.offshore-energy.biz/feed/"
 },
 {
 "id": "google-7a2bcf",
@@ -2966,7 +2814,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.71,
+"per_day": 0.57,
 "origin": "gnews",
 "publisher": "safety4sea.com",
 "gnews": true,
@@ -2980,7 +2828,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.71,
+"per_day": 4.56,
 "origin": "core"
 },
 {
@@ -2991,7 +2839,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.47,
+"per_day": 4.75,
 "origin": "core"
 },
 {
@@ -3002,7 +2850,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 20.16,
+"per_day": 11.81,
 "origin": "core"
 },
 {
@@ -3013,7 +2861,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "en",
-"per_day": 0.2,
+"per_day": 0.07,
 "origin": "gnews",
 "publisher": "ukmto.org",
 "gnews": true
@@ -3026,7 +2874,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 13.95,
+"per_day": 4.4,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3037,7 +2885,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 24.53,
+"per_day": 9.35,
+"origin": "awesome_threat_intel_blogs"
+},
+{
+"id": "canarytrap-23e6e3",
+"name": "Canary Trap",
+"url": "https://canarytrap.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 5.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -3048,7 +2907,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.72,
+"per_day": 3.34,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -3059,32 +2918,8 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 9.63,
+"per_day": 11.12,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "cyberkendra-b482a0",
-"name": "Cyber Kendra",
-"url": "https://www.cyberkendra.com/feeds/posts/default",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 3.64,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "securityonline-7c5e65",
-"name": "Cybersecurity News",
-"url": "https://securityonline.info/feed/",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 34.15,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 0"
 },
 {
 "id": "daringfireball-dca71c",
@@ -3094,7 +2929,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 3.21,
+"per_day": 3.29,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "github-fa6849",
+"name": "fdvoid0's blog",
+"url": "https://fdlucifer.github.io/atom.xml",
+"category": "research",
+"region": "Global",
+"tier": 1,
+"lang": "zh",
+"per_day": 4.62,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3105,7 +2951,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ru",
-"per_day": 24.33,
+"per_day": 13.5,
 "origin": "core"
 },
 {
@@ -3116,7 +2962,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 28.58,
+"per_day": 7.58,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3128,7 +2974,9 @@
 "tier": 1,
 "lang": "zh",
 "per_day": 5.13,
-"origin": "CyberSecurityRSS"
+"origin": "CyberSecurityRSS",
+"carried": true,
+"carried_why": "HTTP 502"
 },
 {
 "id": "hackernoon-9973fb",
@@ -3138,62 +2986,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 29.99,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "infosecwriteups-38499d",
-"name": "InfoSec Write-ups - Medium",
-"url": "https://infosecwriteups.com/feed",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 6.99,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "medium-007de6",
-"name": "InfoSec Write-ups - Medium",
-"url": "https://medium.com/feed/bugbountywriteup",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 6.99,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "technologyreview-050dd3",
-"name": "MIT Technology Review",
-"url": "https://www.technologyreview.com/feed",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 3.78,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "openai-e99df8",
-"name": "OpenAI Blog",
-"url": "https://openai.com/blog/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 4.0,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "producthunt-fc5456",
-"name": "Product Hunt",
-"url": "https://www.producthunt.com/feed",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "en",
-"per_day": 3.36,
+"per_day": 23.0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3204,7 +2997,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.47,
+"per_day": 3.33,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -3226,7 +3019,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 17.23,
+"per_day": 5.32,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -3237,7 +3030,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.1,
+"per_day": 5.79,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3248,7 +3041,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 23.94,
+"per_day": 12.12,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3259,7 +3052,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 7.45,
+"per_day": 7.36,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3270,7 +3063,18 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 79.98,
+"per_day": 17.52,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "buaq-63c4d7",
+"name": "unSafe.sh - 不安全",
+"url": "https://buaq.net/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 1,
+"lang": "zh",
+"per_day": 31.2,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3292,7 +3096,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 28.86,
+"per_day": 29.99,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -3303,7 +3107,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 4.0,
+"per_day": 3.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3314,7 +3118,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 4.0,
+"per_day": 3.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3325,18 +3129,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 10.61,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "sspai-d0fb9a",
-"name": "少数派",
-"url": "https://sspai.com/feed",
-"category": "research",
-"region": "Global",
-"tier": 1,
-"lang": "zh",
-"per_day": 4.84,
+"per_day": 6.47,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3347,7 +3140,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 6.61,
+"per_day": 9.16,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3358,7 +3151,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 5.6,
+"per_day": 10.44,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -3369,7 +3162,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.7,
+"per_day": 4.7,
 "origin": "core"
 },
 {
@@ -3380,7 +3173,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 1.07,
+"per_day": 0.64,
 "origin": "gnews",
 "publisher": "cfr.org",
 "gnews": true,
@@ -3394,7 +3187,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 2.43,
+"per_day": 12.15,
 "origin": "gnews",
 "publisher": "csis.org",
 "gnews": true,
@@ -3408,7 +3201,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 9.98,
+"per_day": 5.4,
 "origin": "core"
 },
 {
@@ -3419,11 +3212,39 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 5.77,
+"per_day": 0.36,
 "origin": "gnews",
 "publisher": "understandingwar.org",
 "gnews": true,
 "healed_from": "https://www.understandingwar.org/rss.xml"
+},
+{
+"id": "google-63d831",
+"name": "Just Security (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Ajustsecurity.org+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
+"category": "think-tank",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 0.14,
+"origin": "gnews",
+"publisher": "justsecurity.org",
+"gnews": true,
+"healed_from": "https://www.justsecurity.org/feed/"
+},
+{
+"id": "google-c15f3f",
+"name": "Lawfare (via Google News)",
+"url": "https://news.google.com/rss/search?q=site%3Alawfaremedia.org+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen",
+"category": "think-tank",
+"region": "Global",
+"tier": 1,
+"lang": "en",
+"per_day": 0.07,
+"origin": "gnews",
+"publisher": "lawfaremedia.org",
+"gnews": true,
+"healed_from": "https://www.lawfaremedia.org/feeds/articles"
 },
 {
 "id": "google-cf6df0",
@@ -3433,7 +3254,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 0.07,
 "origin": "gnews",
 "publisher": "rusi.org",
 "gnews": true,
@@ -3447,7 +3268,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ar",
-"per_day": 31.31,
+"per_day": 31.48,
 "origin": "gnews",
 "gnews": true
 },
@@ -3461,7 +3282,9 @@
 "lang": "ar",
 "per_day": 0.14,
 "origin": "gnews",
-"gnews": true
+"gnews": true,
+"carried": true,
+"carried_why": "HTTP 429"
 },
 {
 "id": "google-508edd",
@@ -3471,7 +3294,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ar",
-"per_day": 60.61,
+"per_day": 52.56,
 "origin": "gnews",
 "gnews": true
 },
@@ -3483,7 +3306,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 23.64,
+"per_day": 23.62,
 "origin": "gnews",
 "gnews": true
 },
@@ -3495,7 +3318,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "pt",
-"per_day": 25.87,
+"per_day": 0.57,
 "origin": "gnews",
 "gnews": true
 },
@@ -3507,7 +3330,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 16.16,
 "origin": "gnews",
 "gnews": true
 },
@@ -3519,7 +3342,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 18.42,
+"per_day": 14.03,
 "origin": "gnews",
 "gnews": true
 },
@@ -3530,8 +3353,8 @@
 "category": "topic-cyber",
 "region": "Global",
 "tier": 1,
-"lang": "es",
-"per_day": 14.72,
+"lang": "pt",
+"per_day": 18.37,
 "origin": "gnews",
 "gnews": true
 },
@@ -3543,7 +3366,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "de",
-"per_day": 61.07,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -3567,7 +3390,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "es",
-"per_day": 79.9,
+"per_day": 64.09,
 "origin": "gnews",
 "gnews": true
 },
@@ -3579,7 +3402,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "fr",
-"per_day": 72.5,
+"per_day": 53.85,
 "origin": "gnews",
 "gnews": true
 },
@@ -3591,7 +3414,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "fr",
-"per_day": 13.81,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -3603,7 +3426,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 26.47,
+"per_day": 68.96,
 "origin": "gnews",
 "gnews": true
 },
@@ -3615,7 +3438,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "id",
-"per_day": 62.62,
+"per_day": 61.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -3627,7 +3450,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "he",
-"per_day": 14.74,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -3639,7 +3462,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 27.81,
+"per_day": 51.06,
 "origin": "gnews",
 "gnews": true
 },
@@ -3651,7 +3474,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "hi",
-"per_day": 28.76,
+"per_day": 26.87,
 "origin": "gnews",
 "gnews": true
 },
@@ -3663,7 +3486,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "it",
-"per_day": 65.13,
+"per_day": 23.08,
 "origin": "gnews",
 "gnews": true
 },
@@ -3675,7 +3498,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 73.26,
+"per_day": 34.12,
 "origin": "gnews",
 "gnews": true
 },
@@ -3687,7 +3510,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ja",
-"per_day": 62.54,
+"per_day": 48.71,
 "origin": "gnews",
 "gnews": true
 },
@@ -3699,7 +3522,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ko",
-"per_day": 56.53,
+"per_day": 45.45,
 "origin": "gnews",
 "gnews": true
 },
@@ -3711,7 +3534,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ko",
-"per_day": 21.62,
+"per_day": 15.15,
 "origin": "gnews",
 "gnews": true
 },
@@ -3723,7 +3546,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "es",
-"per_day": 12.67,
+"per_day": 0.57,
 "origin": "gnews",
 "gnews": true
 },
@@ -3735,7 +3558,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 15.16,
+"per_day": 0.5,
 "origin": "gnews",
 "gnews": true
 },
@@ -3747,7 +3570,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "nl",
-"per_day": 57.43,
+"per_day": 15.79,
 "origin": "gnews",
 "gnews": true
 },
@@ -3759,7 +3582,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "pl",
-"per_day": 61.07,
+"per_day": 13.47,
 "origin": "gnews",
 "gnews": true
 },
@@ -3771,7 +3594,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "fr",
-"per_day": 57.92,
+"per_day": 19.67,
 "origin": "gnews",
 "gnews": true
 },
@@ -3783,7 +3606,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ru",
-"per_day": 60.98,
+"per_day": 60.74,
 "origin": "gnews",
 "gnews": true
 },
@@ -3795,7 +3618,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "ru",
-"per_day": 23.38,
+"per_day": 12.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -3806,8 +3629,8 @@
 "category": "topic-cyber",
 "region": "Global",
 "tier": 1,
-"lang": "de",
-"per_day": 26.04,
+"lang": "sv",
+"per_day": 0.43,
 "origin": "gnews",
 "gnews": true
 },
@@ -3819,7 +3642,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 22.24,
+"per_day": 14.55,
 "origin": "gnews",
 "gnews": true
 },
@@ -3831,7 +3654,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "th",
-"per_day": 27.05,
+"per_day": 11.18,
 "origin": "gnews",
 "gnews": true
 },
@@ -3843,7 +3666,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "tr",
-"per_day": 60.85,
+"per_day": 60.63,
 "origin": "gnews",
 "gnews": true
 },
@@ -3855,7 +3678,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "zh",
-"per_day": 30.46,
+"per_day": 22.86,
 "origin": "gnews",
 "gnews": true
 },
@@ -3867,7 +3690,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "uk",
-"per_day": 46.98,
+"per_day": 10.18,
 "origin": "gnews",
 "gnews": true
 },
@@ -3879,7 +3702,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "vi",
-"per_day": 30.61,
+"per_day": 49.73,
 "origin": "gnews",
 "gnews": true
 },
@@ -3891,7 +3714,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.5,
 "origin": "gnews",
 "gnews": true
 },
@@ -3903,7 +3726,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.24,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -3915,7 +3738,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 28.71,
+"per_day": 16.3,
 "origin": "gnews",
 "gnews": true
 },
@@ -3927,7 +3750,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -3939,7 +3762,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 79.19,
+"per_day": 51.68,
 "origin": "gnews",
 "gnews": true
 },
@@ -3951,7 +3774,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.43,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -3963,7 +3786,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -3987,7 +3810,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 32.07,
+"per_day": 21.23,
 "origin": "gnews",
 "gnews": true
 },
@@ -3999,7 +3822,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 49.52,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4011,7 +3834,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -4023,7 +3846,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 18.14,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4035,7 +3858,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 29.38,
+"per_day": 13.3,
 "origin": "gnews",
 "gnews": true
 },
@@ -4047,7 +3870,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 27.66,
+"per_day": 17.35,
 "origin": "gnews",
 "gnews": true
 },
@@ -4059,7 +3882,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 26.09,
+"per_day": 13.49,
 "origin": "gnews",
 "gnews": true
 },
@@ -4071,7 +3894,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 77.48,
+"per_day": 72.13,
 "origin": "gnews",
 "gnews": true
 },
@@ -4083,7 +3906,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 86.43,
+"per_day": 61.88,
 "origin": "gnews",
 "gnews": true
 },
@@ -4095,7 +3918,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 17.05,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -4107,7 +3930,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 18.61,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4119,7 +3942,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.68,
+"per_day": 12.12,
 "origin": "gnews",
 "gnews": true
 },
@@ -4131,7 +3954,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 11.87,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4143,7 +3966,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 15.98,
+"per_day": 12.61,
 "origin": "gnews",
 "gnews": true
 },
@@ -4155,7 +3978,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 35.85,
+"per_day": 36.73,
 "origin": "gnews",
 "gnews": true
 },
@@ -4167,7 +3990,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 21.98,
+"per_day": 14.39,
 "origin": "gnews",
 "gnews": true
 },
@@ -4179,7 +4002,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.43,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4191,7 +4014,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 20.21,
+"per_day": 0.57,
 "origin": "gnews",
 "gnews": true
 },
@@ -4203,7 +4026,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 28.6,
+"per_day": 13.14,
 "origin": "gnews",
 "gnews": true
 },
@@ -4215,7 +4038,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 22.35,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -4227,7 +4050,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 27.2,
+"per_day": 10.99,
 "origin": "gnews",
 "gnews": true
 },
@@ -4239,7 +4062,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 22.32,
+"per_day": 0.5,
 "origin": "gnews",
 "gnews": true
 },
@@ -4251,7 +4074,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 16.68,
+"per_day": 42.1,
 "origin": "gnews",
 "gnews": true
 },
@@ -4263,7 +4086,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4275,7 +4098,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4287,7 +4110,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 27.24,
+"per_day": 18.09,
 "origin": "gnews",
 "gnews": true
 },
@@ -4299,7 +4122,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 23.37,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -4311,7 +4134,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 10.39,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -4323,7 +4146,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 31.38,
+"per_day": 15.17,
 "origin": "gnews",
 "gnews": true
 },
@@ -4335,7 +4158,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 16.3,
+"per_day": 15.36,
 "origin": "gnews",
 "gnews": true
 },
@@ -4347,7 +4170,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4359,7 +4182,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -4371,7 +4194,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -4383,7 +4206,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 11.76,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4395,7 +4218,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 30.39,
+"per_day": 36.1,
 "origin": "gnews",
 "gnews": true
 },
@@ -4419,7 +4242,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 22.78,
+"per_day": 16.74,
 "origin": "gnews",
 "gnews": true
 },
@@ -4431,7 +4254,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 30.14,
+"per_day": 12.98,
 "origin": "gnews",
 "gnews": true
 },
@@ -4443,7 +4266,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.43,
 "origin": "gnews",
 "gnews": true
 },
@@ -4455,7 +4278,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.14,
 "origin": "gnews",
 "gnews": true
 },
@@ -4479,7 +4302,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 12.95,
+"per_day": 0.14,
 "origin": "gnews",
 "gnews": true
 },
@@ -4491,7 +4314,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 17.46,
+"per_day": 0.07,
 "origin": "gnews",
 "gnews": true
 },
@@ -4503,7 +4326,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 18.35,
+"per_day": 16.29,
 "origin": "gnews",
 "gnews": true
 },
@@ -4515,7 +4338,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "ar",
-"per_day": 31.19,
+"per_day": 48.46,
 "origin": "gnews",
 "gnews": true
 },
@@ -4527,7 +4350,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "ar",
-"per_day": 33.69,
+"per_day": 37.5,
 "origin": "gnews",
 "gnews": true
 },
@@ -4539,7 +4362,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "ar",
-"per_day": 62.62,
+"per_day": 69.51,
 "origin": "gnews",
 "gnews": true
 },
@@ -4551,7 +4374,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "zh",
-"per_day": 0.64,
+"per_day": 0.57,
 "origin": "gnews",
 "gnews": true
 },
@@ -4563,7 +4386,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "zh",
-"per_day": 0.57,
+"per_day": 0.36,
 "origin": "gnews",
 "gnews": true
 },
@@ -4575,7 +4398,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "de",
-"per_day": 0.21,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -4587,7 +4410,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "ar",
-"per_day": 26.27,
+"per_day": 28.08,
 "origin": "gnews",
 "gnews": true
 },
@@ -4599,7 +4422,7 @@
 "region": "T-SDN",
 "tier": 1,
 "lang": "ar",
-"per_day": 47.32,
+"per_day": 61.68,
 "origin": "gnews",
 "gnews": true
 },
@@ -4611,7 +4434,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "fr",
-"per_day": 0.5,
+"per_day": 0.36,
 "origin": "gnews",
 "gnews": true
 },
@@ -4623,7 +4446,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "fr",
-"per_day": 0.07,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4635,7 +4458,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "he",
-"per_day": 28.59,
+"per_day": 10.79,
 "origin": "gnews",
 "gnews": true
 },
@@ -4647,7 +4470,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "hi",
-"per_day": 29.37,
+"per_day": 32.3,
 "origin": "gnews",
 "gnews": true
 },
@@ -4659,7 +4482,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "ko",
-"per_day": 23.7,
+"per_day": 24.54,
 "origin": "gnews",
 "gnews": true
 },
@@ -4671,7 +4494,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "ko",
-"per_day": 20.07,
+"per_day": 19.92,
 "origin": "gnews",
 "gnews": true
 },
@@ -4683,7 +4506,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "es",
-"per_day": 27.07,
+"per_day": 11.71,
 "origin": "gnews",
 "gnews": true
 },
@@ -4695,7 +4518,7 @@
 "region": "T-VEN",
 "tier": 1,
 "lang": "es",
-"per_day": 27.53,
+"per_day": 15.42,
 "origin": "gnews",
 "gnews": true
 },
@@ -4707,7 +4530,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "pl",
-"per_day": 0.36,
+"per_day": 0.5,
 "origin": "gnews",
 "gnews": true
 },
@@ -4719,7 +4542,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "ru",
-"per_day": 63.25,
+"per_day": 72.56,
 "origin": "gnews",
 "gnews": true
 },
@@ -4731,7 +4554,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "ar",
-"per_day": 60.77,
+"per_day": 64.29,
 "origin": "gnews",
 "gnews": true
 },
@@ -4743,7 +4566,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "zh",
-"per_day": 15.75,
+"per_day": 0.64,
 "origin": "gnews",
 "gnews": true
 },
@@ -4755,7 +4578,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "uk",
-"per_day": 23.39,
+"per_day": 18.19,
 "origin": "gnews",
 "gnews": true
 },
@@ -4767,7 +4590,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "en",
-"per_day": 13.4,
+"per_day": 12.66,
 "origin": "gnews",
 "gnews": true
 },
@@ -4779,7 +4602,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "en",
-"per_day": 0.2,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -4791,7 +4614,7 @@
 "region": "T-BAL",
 "tier": 1,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.36,
 "origin": "gnews",
 "gnews": true
 },
@@ -4803,7 +4626,7 @@
 "region": "T-VEN",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -4827,7 +4650,7 @@
 "region": "T-CAS",
 "tier": 1,
 "lang": "en",
-"per_day": 25.35,
+"per_day": 16.78,
 "origin": "gnews",
 "gnews": true
 },
@@ -4839,7 +4662,7 @@
 "region": "T-SDN",
 "tier": 1,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "gnews",
 "gnews": true
 },
@@ -4851,7 +4674,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "en",
-"per_day": 25.24,
+"per_day": 18.63,
 "origin": "gnews",
 "gnews": true
 },
@@ -4863,7 +4686,7 @@
 "region": "T-HOA",
 "tier": 1,
 "lang": "en",
-"per_day": 64.76,
+"per_day": 50.53,
 "origin": "gnews",
 "gnews": true
 },
@@ -4875,7 +4698,7 @@
 "region": "T-EUH",
 "tier": 1,
 "lang": "en",
-"per_day": 12.21,
+"per_day": 35.83,
 "origin": "gnews",
 "gnews": true
 },
@@ -4887,7 +4710,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "en",
-"per_day": 66.64,
+"per_day": 61.32,
 "origin": "gnews",
 "gnews": true
 },
@@ -4899,7 +4722,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "en",
-"per_day": 22.95,
+"per_day": 19.86,
 "origin": "gnews",
 "gnews": true
 },
@@ -4911,7 +4734,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 21.53,
+"per_day": 46.84,
 "origin": "gnews",
 "gnews": true
 },
@@ -4923,7 +4746,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "en",
-"per_day": 65.96,
+"per_day": 56.06,
 "origin": "gnews",
 "gnews": true
 },
@@ -4935,7 +4758,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "en",
-"per_day": 33.48,
+"per_day": 21.8,
 "origin": "gnews",
 "gnews": true
 },
@@ -4947,7 +4770,7 @@
 "region": "T-CAS",
 "tier": 1,
 "lang": "en",
-"per_day": 29.35,
+"per_day": 14.96,
 "origin": "gnews",
 "gnews": true
 },
@@ -4971,7 +4794,7 @@
 "region": "T-MEX",
 "tier": 1,
 "lang": "en",
-"per_day": 24.41,
+"per_day": 22.66,
 "origin": "gnews",
 "gnews": true
 },
@@ -4983,7 +4806,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "en",
-"per_day": 18.91,
+"per_day": 0.57,
 "origin": "gnews",
 "gnews": true
 },
@@ -4995,7 +4818,7 @@
 "region": "T-KOR",
 "tier": 1,
 "lang": "en",
-"per_day": 26.48,
+"per_day": 48.75,
 "origin": "gnews",
 "gnews": true
 },
@@ -5007,7 +4830,7 @@
 "region": "T-SAS",
 "tier": 1,
 "lang": "en",
-"per_day": 65.22,
+"per_day": 121.2,
 "origin": "gnews",
 "gnews": true
 },
@@ -5019,7 +4842,7 @@
 "region": "T-AFP",
 "tier": 1,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.29,
 "origin": "gnews",
 "gnews": true
 },
@@ -5031,7 +4854,7 @@
 "region": "T-AFP",
 "tier": 1,
 "lang": "en",
-"per_day": 10.18,
+"per_day": 14.62,
 "origin": "gnews",
 "gnews": true
 },
@@ -5043,7 +4866,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 62.97,
+"per_day": 61.18,
 "origin": "gnews",
 "gnews": true
 },
@@ -5055,7 +4878,7 @@
 "region": "T-SAH",
 "tier": 1,
 "lang": "en",
-"per_day": 0.2,
+"per_day": 0.14,
 "origin": "gnews",
 "gnews": true
 },
@@ -5067,7 +4890,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 0.2,
+"per_day": 0.21,
 "origin": "gnews",
 "gnews": true
 },
@@ -5079,7 +4902,7 @@
 "region": "T-BAL",
 "tier": 1,
 "lang": "en",
-"per_day": 18.35,
+"per_day": 29.35,
 "origin": "gnews",
 "gnews": true
 },
@@ -5091,7 +4914,7 @@
 "region": "T-SCS",
 "tier": 1,
 "lang": "en",
-"per_day": 28.1,
+"per_day": 25.08,
 "origin": "gnews",
 "gnews": true
 },
@@ -5103,7 +4926,7 @@
 "region": "T-HRM",
 "tier": 1,
 "lang": "en",
-"per_day": 61.09,
+"per_day": 61.49,
 "origin": "gnews",
 "gnews": true
 },
@@ -5115,7 +4938,7 @@
 "region": "T-SDN",
 "tier": 1,
 "lang": "en",
-"per_day": 19.98,
+"per_day": 12.59,
 "origin": "gnews",
 "gnews": true
 },
@@ -5127,7 +4950,7 @@
 "region": "T-LEV",
 "tier": 1,
 "lang": "en",
-"per_day": 61.07,
+"per_day": 62.71,
 "origin": "gnews",
 "gnews": true
 },
@@ -5139,7 +4962,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "en",
-"per_day": 10.25,
+"per_day": 15.54,
 "origin": "gnews",
 "gnews": true
 },
@@ -5151,7 +4974,7 @@
 "region": "T-TWN",
 "tier": 1,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.29,
 "origin": "gnews",
 "gnews": true
 },
@@ -5163,7 +4986,7 @@
 "region": "T-UKR",
 "tier": 1,
 "lang": "en",
-"per_day": 62.97,
+"per_day": 64.82,
 "origin": "gnews",
 "gnews": true
 },
@@ -5175,7 +4998,7 @@
 "region": "T-VEN",
 "tier": 1,
 "lang": "en",
-"per_day": 62.37,
+"per_day": 12.26,
 "origin": "gnews",
 "gnews": true
 },
@@ -5187,7 +5010,7 @@
 "region": "T-RSY",
 "tier": 1,
 "lang": "en",
-"per_day": 25.53,
+"per_day": 19.27,
 "origin": "gnews",
 "gnews": true
 },
@@ -5199,7 +5022,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 30.37,
+"per_day": 30.38,
 "origin": "gnews",
 "publisher": "github.com",
 "gnews": true,
@@ -5213,7 +5036,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 17.74,
+"per_day": 5.84,
 "origin": "core"
 },
 {
@@ -5238,7 +5061,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.64,
+"per_day": 11.44,
 "origin": "core"
 },
 {
@@ -5249,7 +5072,7 @@
 "region": "Global",
 "tier": 1,
 "lang": "en",
-"per_day": 8.64,
+"per_day": 5.86,
 "origin": "core"
 },
 {
@@ -5260,46 +5083,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.14,
-"origin": "core",
-"carried": true,
-"carried_why": "HTTP 502"
+"per_day": 0.64,
+"origin": "core"
 },
 {
-"id": "reddit-72170d",
-"name": "r/blueteamsec",
-"url": "https://www.reddit.com/r/blueteamsec/.rss",
-"category": "community",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 1.71,
-"origin": "core",
-"carried": true,
-"carried_why": "HTTP 429"
-},
-{
-"id": "reddit-9a5721",
-"name": "r/threatintel",
-"url": "https://www.reddit.com/r/threatintel/.rss",
-"category": "community",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 1.71,
-"origin": "core",
-"carried": true,
-"carried_why": "HTTP 429"
-},
-{
-"id": "bitdefender-3c98fd",
-"name": "Bitdefender HotforSecurity",
-"url": "https://www.bitdefender.com/blog/api/rss/hotforsecurity/",
+"id": "404media-647149",
+"name": "404 Media",
+"url": "https://www.404media.co/rss/",
 "category": "cyber-news",
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.21,
+"per_day": 2.54,
 "origin": "core"
 },
 {
@@ -5310,7 +5105,29 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.58,
+"per_day": 1.99,
+"origin": "core"
+},
+{
+"id": "csoonline-0c9d36",
+"name": "CSO Online",
+"url": "https://www.csoonline.com/feed/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 1.98,
+"origin": "core"
+},
+{
+"id": "cyberscoop-7aa708",
+"name": "CyberScoop",
+"url": "https://cyberscoop.com/feed/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 1.66,
 "origin": "core"
 },
 {
@@ -5321,7 +5138,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.83,
+"per_day": 1.65,
 "origin": "core"
 },
 {
@@ -5332,7 +5149,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.14,
+"per_day": 1.07,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5354,19 +5171,19 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.43,
 "origin": "core"
 },
 {
-"id": "megaphone-22b22b",
-"name": "Hacking Humans",
-"url": "https://feeds.megaphone.fm/hacking-humans",
+"id": "hackread-48a4c8",
+"name": "HackRead",
+"url": "https://hackread.com/feed/",
 "category": "cyber-news",
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
-"origin": "awesome-rss-feeds"
+"per_day": 2.47,
+"origin": "core"
 },
 {
 "id": "industrialcyber-81c0d6",
@@ -5387,7 +5204,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.98,
+"per_day": 1.89,
 "origin": "core"
 },
 {
@@ -5398,7 +5215,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 0.86,
 "origin": "core"
 },
 {
@@ -5409,29 +5226,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.94,
+"per_day": 0.77,
 "origin": "awesome-rss-feeds"
 },
 {
-"id": "securitymagazine-a34978",
-"name": "Security Magazine",
-"url": "https://www.securitymagazine.com/rss/topic/2236-cybersecurity",
+"id": "sekurak-de5669",
+"name": "Sekurak (pl)",
+"url": "https://sekurak.pl/feed/",
 "category": "cyber-news",
 "region": "Global",
 "tier": 2,
-"lang": "en",
-"per_day": 0.5,
-"origin": "core"
-},
-{
-"id": "securityweek-1115b0",
-"name": "Security Week Network (ICS)",
-"url": "https://www.securityweek.com/category/ics-ot/feed/",
-"category": "cyber-news",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
+"lang": "pl",
+"per_day": 1.45,
 "origin": "core"
 },
 {
@@ -5442,7 +5248,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.07,
+"per_day": 2.0,
 "origin": "core"
 },
 {
@@ -5453,7 +5259,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.1,
+"per_day": 1.84,
 "origin": "core"
 },
 {
@@ -5464,7 +5270,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.45,
+"per_day": 1.91,
 "origin": "core"
 },
 {
@@ -5479,6 +5285,17 @@
 "origin": "core"
 },
 {
+"id": "thestack-2a3a43",
+"name": "The Stack",
+"url": "https://www.thestack.technology/rss/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.59,
+"origin": "core"
+},
+{
 "id": "wired-9ed251",
 "name": "WIRED (Security)",
 "url": "https://www.wired.com/feed/category/security/latest/rss",
@@ -5486,7 +5303,51 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.14,
+"per_day": 0.93,
+"origin": "core"
+},
+{
+"id": "zataz-1259fb",
+"name": "ZATAZ (fr)",
+"url": "https://www.zataz.com/feed/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 2,
+"lang": "fr",
+"per_day": 1.64,
+"origin": "core"
+},
+{
+"id": "zdnet-8c4956",
+"name": "ZDNet (Security)",
+"url": "https://www.zdnet.com/topic/security/rss.xml",
+"category": "cyber-news",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.28,
+"origin": "core"
+},
+{
+"id": "defensenews-e01c66",
+"name": "Defense News",
+"url": "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml",
+"category": "defense",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.46,
+"origin": "core"
+},
+{
+"id": "militarytimes-e1682d",
+"name": "Military Times",
+"url": "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml",
+"category": "defense",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.61,
 "origin": "core"
 },
 {
@@ -5508,7 +5369,7 @@
 "region": "T-HOA",
 "tier": 2,
 "lang": "en",
-"per_day": 1.07,
+"per_day": 0.93,
 "origin": "core"
 },
 {
@@ -5519,7 +5380,7 @@
 "region": "T-RSY",
 "tier": 2,
 "lang": "ar",
-"per_day": 1.57,
+"per_day": 1.64,
 "origin": "core"
 },
 {
@@ -5530,7 +5391,7 @@
 "region": "T-TWN",
 "tier": 2,
 "lang": "zh",
-"per_day": 2.64,
+"per_day": 2.36,
 "origin": "core"
 },
 {
@@ -5541,7 +5402,7 @@
 "region": "T-SAH",
 "tier": 2,
 "lang": "pt",
-"per_day": 2.14,
+"per_day": 2.0,
 "origin": "core"
 },
 {
@@ -5552,7 +5413,7 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "hi",
-"per_day": 2.07,
+"per_day": 1.86,
 "origin": "core"
 },
 {
@@ -5563,7 +5424,7 @@
 "region": "T-KOR",
 "tier": 2,
 "lang": "ko",
-"per_day": 0.93,
+"per_day": 0.86,
 "origin": "core"
 },
 {
@@ -5574,7 +5435,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.21,
+"per_day": 2.07,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5585,7 +5446,7 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "en",
-"per_day": 1.21,
+"per_day": 1.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5607,7 +5468,7 @@
 "region": "T-UKR",
 "tier": 2,
 "lang": "ru",
-"per_day": 2.14,
+"per_day": 2.64,
 "origin": "core"
 },
 {
@@ -5618,7 +5479,7 @@
 "region": "T-HOA",
 "tier": 2,
 "lang": "en",
-"per_day": 1.79,
+"per_day": 2.07,
 "origin": "core"
 },
 {
@@ -5640,7 +5501,7 @@
 "region": "T-UKR",
 "tier": 2,
 "lang": "uk",
-"per_day": 2.5,
+"per_day": 1.68,
 "origin": "core"
 },
 {
@@ -5651,19 +5512,30 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "ur",
-"per_day": 1.43,
+"per_day": 1.29,
 "origin": "core"
 },
 {
-"id": "currentph-5b6fca",
-"name": "Current PH (Philippines)",
-"url": "https://currentph.com/feed/",
+"id": "feedburner-986aa6",
+"name": "Crikey (Australia)",
+"url": "https://feeds.feedburner.com/com/rCTl",
 "category": "geopolitics",
-"region": "T-SCS",
+"region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.83,
+"per_day": 2.88,
 "origin": "awesome-rss-feeds"
+},
+{
+"id": "dabangasudan-49f8d8",
+"name": "Dabanga",
+"url": "https://www.dabangasudan.org/en/feed",
+"category": "geopolitics",
+"region": "T-SDN",
+"tier": 2,
+"lang": "en",
+"per_day": 2.38,
+"origin": "core"
 },
 {
 "id": "defenseone-98d853",
@@ -5673,7 +5545,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.77,
+"per_day": 1.79,
 "origin": "core"
 },
 {
@@ -5684,29 +5556,7 @@
 "region": "T-LEV",
 "tier": 2,
 "lang": "ar",
-"per_day": 2.29,
-"origin": "core"
-},
-{
-"id": "dw-4a588c",
-"name": "DW Chinese",
-"url": "https://rss.dw.com/rdf/rss-chi-all",
-"category": "geopolitics",
-"region": "T-TWN",
-"tier": 2,
-"lang": "zh",
-"per_day": 2.79,
-"origin": "core"
-},
-{
-"id": "dw-253e92",
-"name": "DW Russian",
-"url": "https://rss.dw.com/rdf/rss-ru-all",
-"category": "geopolitics",
-"region": "T-UKR",
-"tier": 2,
-"lang": "ru",
-"per_day": 2.93,
+"per_day": 2.36,
 "origin": "core"
 },
 {
@@ -5717,7 +5567,7 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "ur",
-"per_day": 0.71,
+"per_day": 1.53,
 "origin": "core"
 },
 {
@@ -5728,7 +5578,7 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.5,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5739,7 +5589,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "es",
-"per_day": 0.64,
+"per_day": 1.8,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5750,7 +5600,18 @@
 "region": "T-SAS",
 "tier": 2,
 "lang": "en",
-"per_day": 1.14,
+"per_day": 1.53,
+"origin": "awesome-rss-feeds"
+},
+{
+"id": "informationng-30e94c",
+"name": "Information Nigeria (Nigeria)",
+"url": "https://www.informationng.com/feed",
+"category": "geopolitics",
+"region": "T-SAH",
+"tier": 2,
+"lang": "en",
+"per_day": 2.71,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5761,8 +5622,19 @@
 "region": "T-MEX",
 "tier": 2,
 "lang": "en",
-"per_day": 1.7,
+"per_day": 1.25,
 "origin": "core"
+},
+{
+"id": "internazionale-63e7d2",
+"name": "Internazionale (Italy)",
+"url": "https://www.internazionale.it/sitemaps/rss.xml",
+"category": "geopolitics",
+"region": "T-EUH",
+"tier": 2,
+"lang": "fr",
+"per_day": 0.5,
+"origin": "awesome-rss-feeds"
 },
 {
 "id": "feedburner-df0e3e",
@@ -5776,6 +5648,17 @@
 "origin": "awesome-rss-feeds"
 },
 {
+"id": "lemonde-1ce17c",
+"name": "Le Monde.fr - Actualités et Infos en France et dans le monde (France)",
+"url": "https://www.lemonde.fr/rss/une.xml",
+"category": "geopolitics",
+"region": "T-EUH",
+"tier": 2,
+"lang": "fr",
+"per_day": 1.07,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "notesfrompoland-06c32d",
 "name": "Notes from Poland",
 "url": "https://notesfrompoland.com/feed/",
@@ -5783,7 +5666,7 @@
 "region": "T-EUH",
 "tier": 2,
 "lang": "en",
-"per_day": 2.18,
+"per_day": 2.47,
 "origin": "core"
 },
 {
@@ -5798,6 +5681,17 @@
 "origin": "awesome-rss-feeds"
 },
 {
+"id": "reforma-77603d",
+"name": "Reforma (Mexico)",
+"url": "https://www.reforma.com/rss/portada.xml",
+"category": "geopolitics",
+"region": "T-MEX",
+"tier": 2,
+"lang": "es",
+"per_day": 0.43,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "somaliguardian-e23348",
 "name": "Somali Guardian",
 "url": "https://www.somaliguardian.com/feed/",
@@ -5805,7 +5699,7 @@
 "region": "T-HOA",
 "tier": 2,
 "lang": "en",
-"per_day": 1.81,
+"per_day": 1.41,
 "origin": "core"
 },
 {
@@ -5816,7 +5710,7 @@
 "region": "T-SCS",
 "tier": 2,
 "lang": "en",
-"per_day": 0.79,
+"per_day": 0.36,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5838,7 +5732,7 @@
 "region": "T-EUH",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 1.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5849,7 +5743,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.07,
+"per_day": 1.29,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -5864,6 +5758,17 @@
 "origin": "awesome-rss-feeds"
 },
 {
+"id": "unbox-cf2325",
+"name": "UNBOX PH (Philippines)",
+"url": "https://www.unbox.ph/feed/",
+"category": "geopolitics",
+"region": "T-SCS",
+"tier": 2,
+"lang": "en",
+"per_day": 2.53,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "warontherocks-b14e5d",
 "name": "War on the Rocks",
 "url": "https://warontherocks.com/feed/",
@@ -5873,19 +5778,6 @@
 "lang": "en",
 "per_day": 1.79,
 "origin": "core"
-},
-{
-"id": "reddit-c6a24b",
-"name": "World News",
-"url": "https://www.reddit.com/r/worldnews/.rss",
-"category": "geopolitics",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 2.81,
-"origin": "awesome-rss-feeds",
-"carried": true,
-"carried_why": "HTTP 429"
 },
 {
 "id": "gazeta-769417",
@@ -5906,7 +5798,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 0.71,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -5917,7 +5809,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.71,
+"per_day": 1.07,
 "origin": "core"
 },
 {
@@ -5928,18 +5820,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "pl",
-"per_day": 0.71,
-"origin": "core"
-},
-{
-"id": "gouv-7a1bea",
-"name": "CERT-FR Avis",
-"url": "https://www.cert.ssi.gouv.fr/avis/feed/",
-"category": "government",
-"region": "Global",
-"tier": 2,
-"lang": "fr",
-"per_day": 2.71,
+"per_day": 1.14,
 "origin": "core"
 },
 {
@@ -5950,7 +5831,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.0,
+"per_day": 1.79,
 "origin": "core"
 },
 {
@@ -5961,7 +5842,29 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 1.21,
+"origin": "core"
+},
+{
+"id": "hkcert-82b3d9",
+"name": "HKCERT",
+"url": "https://www.hkcert.org/getrss/security-bulletin",
+"category": "government",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 1.93,
+"origin": "core"
+},
+{
+"id": "incibe-b035ee",
+"name": "INCIBE-CERT avisos (es)",
+"url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
+"category": "government",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.42,
 "origin": "core"
 },
 {
@@ -5972,7 +5875,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "ja",
-"per_day": 1.86,
+"per_day": 1.64,
+"origin": "core"
+},
+{
+"id": "ncsc-3a01e8",
+"name": "NCSC-NL advisories",
+"url": "https://advisories.ncsc.nl/rss/advisories",
+"category": "government",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.3,
 "origin": "core"
 },
 {
@@ -5983,7 +5897,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.26,
+"per_day": 0.96,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -5994,7 +5908,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 1.21,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6005,7 +5919,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.57,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6016,7 +5930,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.92,
+"per_day": 2.55,
 "origin": "core"
 },
 {
@@ -6027,7 +5941,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "zh",
-"per_day": 0.5,
+"per_day": 0.57,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6049,18 +5963,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "aquasec-43652b",
-"name": "AquaSec",
-"url": "https://www.aquasec.com/blog/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6071,7 +5974,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.2,
+"per_day": 1.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6082,7 +5985,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.43,
+"per_day": 0.36,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6093,30 +5996,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.29,
+"per_day": 2.06,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "bensbites-d4b4ef",
-"name": "Ben's Bites",
-"url": "https://www.bensbites.com/feed",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "bishopfox-8a513d",
-"name": "bishopfox.com",
-"url": "https://bishopfox.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "broadcom-90313a",
@@ -6126,8 +6007,19 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.57,
 "origin": "awesome-threat-intel-rss"
+},
+{
+"id": "medium-657dcb",
+"name": "Bug Bounty in InfoSec Write-ups on Medium",
+"url": "https://medium.com/feed/bugbountywriteup/tagged/bug-bounty",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.93,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "bytebytego-926327",
@@ -6137,30 +6029,19 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.0,
+"per_day": 0.71,
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "canarytrap-23e6e3",
-"name": "Canary Trap",
-"url": "https://canarytrap.com/feed/",
+"id": "ccc-49b5ca",
+"name": "CCC Event Blog",
+"url": "https://events.ccc.de/feed/",
 "category": "research",
 "region": "Global",
 "tier": 2,
 "lang": "en",
 "per_day": 0.43,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "censys-f39090",
-"name": "Censys",
-"url": "https://censys.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.5,
-"origin": "awesome_threat_intel_blogs"
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "cisecurity-5653b0",
@@ -6170,19 +6051,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 0.71,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "cert-05bee1",
-"name": "CERT Recently Published Vulnerability Notes",
-"url": "http://www.kb.cert.org/vulfeed",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.5,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "certik-045d22",
@@ -6192,18 +6062,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.43,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "chainalysis-b505df",
-"name": "Chainalysis",
-"url": "https://www.chainalysis.com/blog/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.43,
+"per_day": 0.57,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6214,7 +6073,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.36,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6225,7 +6084,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6236,7 +6095,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.5,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6247,7 +6106,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.86,
+"per_day": 0.64,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6258,7 +6117,29 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.43,
+"origin": "awesome-threat-intel-rss"
+},
+{
+"id": "cloudsek-f3990a",
+"name": "CloudSEK",
+"url": "https://www.cloudsek.com/blog/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
+"origin": "awesome_threat_intel_blogs"
+},
+{
+"id": "cofense-fab91a",
+"name": "Cofense Intelligence",
+"url": "https://cofense.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6269,7 +6150,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.57,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6284,6 +6165,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "levelblue-33bff9",
+"name": "Cybereason",
+"url": "https://www.levelblue.com/blogs/levelblue-blog/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
+"origin": "awesome_threat_intel_blogs"
+},
+{
 "id": "cyble-f789a0",
 "name": "Cyble",
 "url": "https://cyble.com/feed/",
@@ -6291,7 +6183,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.36,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6302,30 +6194,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.07,
+"per_day": 0.57,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "org-4f37d2",
-"name": "Darknet",
-"url": "https://www.darknet.org.uk/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.43,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "feedburner-3973b4",
-"name": "Darknet – Hacking Tools, Hacker News & Cyber Security",
-"url": "http://feeds.feedburner.com/darknethackers",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.43,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "securityaffairs-3abe78",
@@ -6335,7 +6205,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 1.13,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6350,6 +6220,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "detect-18a076",
+"name": "Detect FYI",
+"url": "https://detect.fyi/feed/",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
+"origin": "awesome_threat_intel_blogs"
+},
+{
 "id": "microsoft-73f361",
 "name": "devblogs.microsoft.com/oldnewthing",
 "url": "https://devblogs.microsoft.com/oldnewthing/feed",
@@ -6357,7 +6238,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.71,
+"per_day": 0.82,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6368,7 +6249,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6379,7 +6260,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.71,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6390,7 +6271,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.43,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6401,7 +6282,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.36,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6412,7 +6293,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.43,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6423,30 +6304,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 0.5,
 "origin": "CyberSecurityRSS"
-},
-{
-"id": "deepmind-35da0a",
-"name": "Google DeepMind Blog",
-"url": "https://deepmind.google/blog/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.64,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "group-ib-7f0b05",
-"name": "Group IB",
-"url": "https://www.group-ib.com/blog/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "theguardian-e8b219",
@@ -6456,30 +6315,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.64,
 "origin": "awesome-threat-intel-rss"
-},
-{
-"id": "guidepointsecurity-2c0b4b",
-"name": "GuidePoint Security",
-"url": "https://www.guidepointsecurity.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "heimdalsecurity-d1db4b",
-"name": "Heimdal",
-"url": "https://heimdalsecurity.com/blog/posts/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "huggingface-fbb731",
@@ -6489,7 +6326,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.21,
+"per_day": 1.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6500,19 +6337,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.29,
+"per_day": 0.86,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "idiallo-bbf2c9",
-"name": "idiallo.com",
-"url": "https://idiallo.com/feed.rss",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.43,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "ieee-22c1f3",
@@ -6522,7 +6348,29 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 1.0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "infosecwriteups-38499d",
+"name": "InfoSec Write-ups - Medium",
+"url": "https://infosecwriteups.com/feed",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 1.27,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "medium-007de6",
+"name": "InfoSec Write-ups - Medium",
+"url": "https://medium.com/feed/bugbountywriteup",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 1.27,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6533,7 +6381,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6544,18 +6392,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.07,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "iverify-2bae1f",
-"name": "iVerify",
-"url": "https://rss.iverify.com/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.43,
+"per_day": 1.0,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6566,7 +6403,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 1.43,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "kalilinuxtutorials-ce1cab",
+"name": "Kali Linux Tutorials",
+"url": "https://kalilinuxtutorials.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.43,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6577,30 +6425,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.05,
+"per_day": 0.77,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "linuxfoundation-a1d5a7",
-"name": "Linux Foundation Blogs",
-"url": "https://www.linuxfoundation.org/blog/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "malware-traffic-analysis-7d992b",
-"name": "Malware Traffic Analysis",
-"url": "http://www.malware-traffic-analysis.net/blog-entries.rss",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "awesome-threat-intel-rss"
 },
 {
 "id": "malwarebytes-4c63eb",
@@ -6610,7 +6436,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.98,
+"per_day": 1.89,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6621,7 +6447,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.98,
+"per_day": 1.89,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6632,7 +6458,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.76,
+"per_day": 0.43,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6643,18 +6469,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.76,
+"per_day": 0.43,
 "origin": "awesome-threat-intel-rss"
 },
 {
-"id": "nesbitt-62b21f",
-"name": "nesbitt.io",
-"url": "https://nesbitt.io/feed.xml",
+"id": "technologyreview-050dd3",
+"name": "MIT Technology Review",
+"url": "https://www.technologyreview.com/feed",
 "category": "research",
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.43,
+"per_day": 1.99,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6665,7 +6491,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.89,
+"per_day": 1.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6680,15 +6506,15 @@
 "origin": "awesome_threat_intel_blogs"
 },
 {
-"id": "paloaltonetworks-e6d5b7",
-"name": "PaloAlto Networks Blog",
-"url": "https://www.paloaltonetworks.com/blog/rss",
+"id": "openai-e99df8",
+"name": "OpenAI Blog",
+"url": "https://openai.com/blog/rss.xml",
 "category": "research",
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
-"origin": "awesome-threat-intel-rss"
+"per_day": 2.93,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "paloaltonetworks-ebed4a",
@@ -6702,19 +6528,6 @@
 "origin": "awesome_threat_intel_blogs"
 },
 {
-"id": "reddit-361841",
-"name": "Pentesting",
-"url": "https://www.reddit.com/r/Pentesting/.rss",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 1.71,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 429"
-},
-{
 "id": "pluralistic-d22cb9",
 "name": "pluralistic.net",
 "url": "https://pluralistic.net/feed/",
@@ -6722,7 +6535,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.71,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "producthunt-fc5456",
+"name": "Product Hunt",
+"url": "https://www.producthunt.com/feed",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 2.93,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6733,8 +6557,19 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.54,
+"per_day": 0.87,
 "origin": "awesome_threat_intel_blogs"
+},
+{
+"id": "quantakrypto-56683e",
+"name": "quantakrypto - post-quantum cryptography",
+"url": "https://quantakrypto.com/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "github-b3cfe2",
@@ -6744,7 +6579,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.93,
+"per_day": 1.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6755,31 +6590,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.57,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "reddit-14ba9b",
-"name": "Red Team Security",
-"url": "https://www.reddit.com/r/redteamsec/.rss",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 1.71,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 429"
-},
-{
-"id": "reliaquest-7ca881",
-"name": "Reliaquest",
-"url": "https://reliaquest.com/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.93,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6790,7 +6601,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.43,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6812,7 +6623,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.94,
+"per_day": 0.77,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6823,7 +6634,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.94,
+"per_day": 0.77,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6834,7 +6645,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.43,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6845,7 +6656,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.73,
+"per_day": 0.43,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6856,7 +6667,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.73,
+"per_day": 0.43,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6867,7 +6678,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.57,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6878,7 +6689,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.79,
+"per_day": 0.36,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "sentinelone-da8b5d",
+"name": "SentinelOne",
+"url": "https://www.sentinelone.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.36,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6900,7 +6722,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.99,
+"per_day": 2.6,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6911,7 +6733,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.17,
+"per_day": 1.0,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6922,7 +6744,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.17,
+"per_day": 1.0,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -6933,7 +6755,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.59,
+"per_day": 2.51,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6944,7 +6766,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.74,
+"per_day": 0.71,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6955,7 +6777,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.14,
+"per_day": 0.86,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -6977,7 +6799,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.36,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -6999,7 +6821,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.07,
+"per_day": 1.68,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -7010,7 +6832,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.64,
+"per_day": 0.5,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7032,7 +6854,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.71,
+"per_day": 0.64,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7043,30 +6865,8 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.97,
+"per_day": 0.64,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "threatninja-0b3047",
-"name": "Threatninja.net",
-"url": "https://threatninja.net/feed/",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "buaq-63c4d7",
-"name": "unSafe.sh - 不安全",
-"url": "https://buaq.net/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 2,
-"lang": "zh",
-"per_day": 0.5,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "upguard-aaac2e",
@@ -7076,7 +6876,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.79,
+"per_day": 0.43,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7098,7 +6898,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 1.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7109,18 +6909,18 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.4,
+"per_day": 0.5,
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "nsfocus-54f6bf",
-"name": "绿盟科技技术博客",
-"url": "http://blog.nsfocus.net/feed/",
+"id": "sspai-d0fb9a",
+"name": "少数派",
+"url": "https://sspai.com/feed",
 "category": "research",
 "region": "Global",
 "tier": 2,
 "lang": "zh",
-"per_day": 1.47,
+"per_day": 2.87,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7131,8 +6931,19 @@
 "region": "Global",
 "tier": 2,
 "lang": "zh",
-"per_day": 1.14,
+"per_day": 0.64,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "citizenlab-42da22",
+"name": "Citizen Lab",
+"url": "https://citizenlab.ca/feed/",
+"category": "think-tank",
+"region": "Global",
+"tier": 2,
+"lang": "en",
+"per_day": 0.43,
+"origin": "core"
 },
 {
 "id": "crisisgroup-d7259b",
@@ -7142,29 +6953,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
-"origin": "core"
-},
-{
-"id": "justsecurity-ed0ca4",
-"name": "Just Security",
-"url": "https://www.justsecurity.org/feed/",
-"category": "think-tank",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.5,
-"origin": "core"
-},
-{
-"id": "lawfaremedia-7a2db4",
-"name": "Lawfare",
-"url": "https://www.lawfaremedia.org/feeds/articles",
-"category": "think-tank",
-"region": "Global",
-"tier": 2,
-"lang": "en",
-"per_day": 0.36,
+"per_day": 0.83,
 "origin": "core"
 },
 {
@@ -7175,7 +6964,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 0.93,
 "origin": "core"
 },
 {
@@ -7186,7 +6975,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.5,
+"per_day": 1.36,
 "origin": "core"
 },
 {
@@ -7197,7 +6986,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 2.1,
+"per_day": 0.43,
 "origin": "core"
 },
 {
@@ -7208,7 +6997,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 1.36,
+"per_day": 0.95,
 "origin": "core"
 },
 {
@@ -7230,7 +7019,7 @@
 "region": "Global",
 "tier": 2,
 "lang": "en",
-"per_day": 0.5,
+"per_day": 0.64,
 "origin": "core"
 },
 {
@@ -7278,6 +7067,17 @@
 "origin": "core"
 },
 {
+"id": "megaphone-22b22b",
+"name": "Hacking Humans",
+"url": "https://feeds.megaphone.fm/hacking-humans",
+"category": "cyber-news",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "audioboom-f501d2",
 "name": "ISF Podcast",
 "url": "https://audioboom.com/channels/4991893.rss",
@@ -7296,7 +7096,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "core"
 },
 {
@@ -7307,7 +7107,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "pl",
-"per_day": 0.07,
+"per_day": 0.21,
 "origin": "core"
 },
 {
@@ -7320,6 +7120,28 @@
 "lang": "en",
 "per_day": 0.21,
 "origin": "awesome-rss-feeds"
+},
+{
+"id": "securitymagazine-a34978",
+"name": "Security Magazine",
+"url": "https://www.securitymagazine.com/rss/topic/2236-cybersecurity",
+"category": "cyber-news",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "core"
+},
+{
+"id": "securityweek-1115b0",
+"name": "Security Week Network (ICS)",
+"url": "https://www.securityweek.com/category/ics-ot/feed/",
+"category": "cyber-news",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "core"
 },
 {
 "id": "smashingsecurity-147760",
@@ -7351,7 +7173,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -7373,7 +7195,18 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
+"origin": "awesome-rss-feeds"
+},
+{
+"id": "currentph-5b6fca",
+"name": "Current PH (Philippines)",
+"url": "https://currentph.com/feed/",
+"category": "geopolitics",
+"region": "T-SCS",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -7421,6 +7254,17 @@
 "origin": "awesome-rss-feeds"
 },
 {
+"id": "philnews-3f06a4",
+"name": "PhilNews.XYZ (Philippines)",
+"url": "https://www.philnews.xyz/feeds/posts/default?alt=rss",
+"category": "geopolitics",
+"region": "T-SCS",
+"tier": 3,
+"lang": "en",
+"per_day": 0.14,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "uecdn-6e8fed",
 "name": "Portada // expansion (Spain)",
 "url": "https://e00-expansion.uecdn.es/rss/portada.xml",
@@ -7432,14 +7276,36 @@
 "origin": "awesome-rss-feeds"
 },
 {
+"id": "gov-e230a9",
+"name": "SEBI RSS Feed (India)",
+"url": "https://www.sebi.gov.in/sebirss.xml",
+"category": "geopolitics",
+"region": "T-SAS",
+"tier": 3,
+"lang": "en",
+"per_day": 0.2,
+"origin": "awesome-rss-feeds"
+},
+{
 "id": "com-5c6019",
 "name": "UOL (Brazil)",
 "url": "http://rss.home.uol.com.br/index.xml",
 "category": "geopolitics",
 "region": "Global",
 "tier": 3,
-"lang": "en",
+"lang": "pt",
 "per_day": 0.2,
+"origin": "awesome-rss-feeds"
+},
+{
+"id": "kommersant-e9373f",
+"name": "Газета (Russia)",
+"url": "https://www.kommersant.ru/RSS/main.xml",
+"category": "geopolitics",
+"region": "T-UKR",
+"tier": 3,
+"lang": "ru",
+"per_day": 0.14,
 "origin": "awesome-rss-feeds"
 },
 {
@@ -7461,7 +7327,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "fr",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "core"
 },
 {
@@ -7472,7 +7338,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "core"
 },
 {
@@ -7505,7 +7371,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "core"
 },
 {
@@ -7630,6 +7496,28 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "zgsec-835f44",
+"name": "AabyssZG's Blog - 苛刻条件下:C2上传执行骚姿势 的评论",
+"url": "https://blog.zgsec.cn/index.php/feed",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "zh",
+"per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "zgsec-a65365",
+"name": "AabyssZG's Blog - 苛刻条件下:C2上传执行骚姿势 的评论",
+"url": "https://blog.zgsec.cn/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "zh",
+"per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "abortretry-2306f8",
 "name": "abortretry.fail",
 "url": "https://www.abortretry.fail/feed",
@@ -7637,7 +7525,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7648,7 +7536,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7681,7 +7569,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7692,7 +7580,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7714,7 +7602,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.14,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -7729,6 +7617,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "aquasec-43652b",
+"name": "AquaSec",
+"url": "https://www.aquasec.com/blog/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "awesome_threat_intel_blogs"
+},
+{
 "id": "aresluna-4047b2",
 "name": "aresluna.org",
 "url": "https://aresluna.org/main.rss",
@@ -7736,10 +7635,8 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 429"
+"per_day": 0.07,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "ares-x-ba82cc",
@@ -7805,9 +7702,18 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 0"
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "bensbites-d4b4ef",
+"name": "Ben's Bites",
+"url": "https://www.bensbites.com/feed",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "bernsteinbear-fb2311",
@@ -7817,7 +7723,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7828,7 +7734,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "nl",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7839,7 +7745,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.21,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7851,6 +7757,17 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "bishopfox-8a513d",
+"name": "bishopfox.com",
+"url": "https://bishopfox.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7872,7 +7789,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -7883,7 +7800,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7927,7 +7844,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7964,17 +7881,6 @@
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "medium-657dcb",
-"name": "Bug Bounty in InfoSec Write-ups on Medium",
-"url": "https://medium.com/feed/bugbountywriteup/tagged/bug-bounty",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.14,
-"origin": "CyberSecurityRSS"
-},
-{
 "id": "bunniestudios-b1716d",
 "name": "bunnie's blog",
 "url": "https://www.bunniestudios.com/blog/?feed=rss2",
@@ -7982,7 +7888,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -7993,7 +7899,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8019,15 +7925,15 @@
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "ccc-49b5ca",
-"name": "CCC Event Blog",
-"url": "https://events.ccc.de/feed/",
+"id": "censys-f39090",
+"name": "Censys",
+"url": "https://censys.com/feed/",
 "category": "research",
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
-"origin": "CyberSecurityRSS"
+"per_day": 0.21,
+"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "cerbero-blog-ed288f",
@@ -8041,6 +7947,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "cert-05bee1",
+"name": "CERT Recently Published Vulnerability Notes",
+"url": "http://www.kb.cert.org/vulfeed",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.07,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "gouv-8bca92",
 "name": "CERT-FR MENACES ET INCIDENTS",
 "url": "https://cert.cyber.gouv.fr/cti/feed/",
@@ -8048,7 +7965,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "fr",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8059,7 +7976,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8072,6 +7989,17 @@
 "lang": "en",
 "per_day": 0.2,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "chainalysis-b505df",
+"name": "Chainalysis",
+"url": "https://www.chainalysis.com/blog/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "checkmarx-c88929",
@@ -8092,7 +8020,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8147,7 +8075,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.07,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -8160,28 +8088,6 @@
 "lang": "en",
 "per_day": 0,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "cloudsek-f3990a",
-"name": "CloudSEK",
-"url": "https://www.cloudsek.com/blog/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.07,
-"origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "cofense-fab91a",
-"name": "Cofense Intelligence",
-"url": "https://cofense.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.29,
-"origin": "awesome-threat-intel-rss"
 },
 {
 "id": "honeynet-11e4d9",
@@ -8202,7 +8108,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8261,17 +8167,6 @@
 "origin": "awesome_threat_intel_blogs"
 },
 {
-"id": "levelblue-33bff9",
-"name": "Cybereason",
-"url": "https://www.levelblue.com/blogs/levelblue-blog/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.29,
-"origin": "awesome_threat_intel_blogs"
-},
-{
 "id": "cyera-d82562",
 "name": "Cyera Research Labs",
 "url": "https://www.cyera.com/research/rss.xml",
@@ -8279,7 +8174,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.21,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8290,7 +8185,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8301,19 +8196,41 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "deepdarkcti-514c2d",
-"name": "deepdarkCTI",
-"url": "https://deepdarkcti.com/feed/",
+"id": "org-4f37d2",
+"name": "Darknet",
+"url": "https://www.darknet.org.uk/feed/",
 "category": "research",
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.29,
 "origin": "awesome_threat_intel_blogs"
+},
+{
+"id": "feedburner-3973b4",
+"name": "Darknet – Hacking Tools, Hacker News & Cyber Security",
+"url": "http://feeds.feedburner.com/darknethackers",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "darrenmartyn-f690b4",
+"name": "Darren Martyn",
+"url": "https://darrenmartyn.ie/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.07,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "wordpress-fd3ea6",
@@ -8323,7 +8240,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8336,17 +8253,6 @@
 "lang": "en",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
-},
-{
-"id": "detect-18a076",
-"name": "Detect FYI",
-"url": "https://detect.fyi/feed/",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.29,
-"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "devco-857788",
@@ -8378,7 +8284,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8389,7 +8295,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8400,7 +8306,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8488,7 +8394,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.29,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8532,7 +8438,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8577,9 +8483,7 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0.14,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 0"
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "filippo-d5a3c3",
@@ -8611,7 +8515,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8633,7 +8537,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.29,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8659,6 +8563,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "deepmind-35da0a",
+"name": "Google DeepMind Blog",
+"url": "https://deepmind.google/blog/feed",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "blogspot-0b2664",
 "name": "Google Project Zero",
 "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
@@ -8670,9 +8585,9 @@
 "origin": "awesome-threat-intel-rss"
 },
 {
-"id": "blogspot-731a06",
+"id": "projectzero-bc53eb",
 "name": "Google Project Zero (Legacy)",
-"url": "https://googleprojectzero.blogspot.com/rss.xml",
+"url": "https://projectzero.google/feed.xml",
 "category": "research",
 "region": "Global",
 "tier": 3,
@@ -8692,15 +8607,15 @@
 "origin": "awesome_threat_intel_blogs"
 },
 {
-"id": "grantslatton-b3dfb1",
-"name": "grantslatton.com",
-"url": "https://grantslatton.com/rss.xml",
+"id": "group-ib-7f0b05",
+"name": "Group IB",
+"url": "https://www.group-ib.com/blog/feed/",
 "category": "research",
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
-"origin": "CyberSecurityRSS"
+"per_day": 0.21,
+"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "blogspot-98fe52",
@@ -8711,6 +8626,17 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "guidepointsecurity-2c0b4b",
+"name": "GuidePoint Security",
+"url": "https://www.guidepointsecurity.com/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8732,7 +8658,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8787,7 +8713,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -8809,7 +8735,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8824,6 +8750,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "heimdalsecurity-d1db4b",
+"name": "Heimdal",
+"url": "https://heimdalsecurity.com/blog/posts/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "awesome_threat_intel_blogs"
+},
+{
 "id": "bearblog-0509eb",
 "name": "herman.bearblog.dev",
 "url": "https://herman.bearblog.dev/feed/",
@@ -8831,7 +8768,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8842,10 +8779,8 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
-"origin": "CyberSecurityRSS",
-"carried": true,
-"carried_why": "HTTP 0"
+"per_day": 0.21,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "hey-053ac4",
@@ -8856,7 +8791,9 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0,
-"origin": "CyberSecurityRSS"
+"origin": "CyberSecurityRSS",
+"carried": true,
+"carried_why": "HTTP 0"
 },
 {
 "id": "hugotunius-d72ae3",
@@ -8866,7 +8803,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8878,6 +8815,17 @@
 "tier": 3,
 "lang": "zh",
 "per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "idiallo-bbf2c9",
+"name": "idiallo.com",
+"url": "https://idiallo.com/feed.rss",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8899,7 +8847,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "fr",
-"per_day": 0.21,
+"per_day": 0.29,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -8912,6 +8860,17 @@
 "lang": "en",
 "per_day": 0.07,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "iverify-2bae1f",
+"name": "iVerify",
+"url": "https://rss.iverify.com/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "jayd-10237e",
@@ -8932,7 +8891,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.29,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -8943,17 +8902,6 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0.07,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "jonlu-ae978a",
-"name": "JonLuca’s Blog",
-"url": "https://blog.jonlu.ca/feed.xml",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
 },
@@ -9002,17 +8950,6 @@
 "origin": "CyberSecurityRSS"
 },
 {
-"id": "kalilinuxtutorials-ce1cab",
-"name": "Kali Linux Tutorials",
-"url": "https://kalilinuxtutorials.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.14,
-"origin": "CyberSecurityRSS"
-},
-{
 "id": "levelblue-0b8f39",
 "name": "LevelBlue SpiderLabs Blog",
 "url": "https://www.levelblue.com/blogs/spiderlabs-blog/rss.xml",
@@ -9046,6 +8983,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "linuxfoundation-a1d5a7",
+"name": "Linux Foundation Blogs",
+"url": "https://www.linuxfoundation.org/blog/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.14,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "govtech-a9a763",
 "name": "Lohrmann on Cybersecurity",
 "url": "https://www.govtech.com/blogs/lohrmann-on-cybersecurity.rss",
@@ -9053,7 +9001,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.21,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9064,7 +9012,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.21,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -9077,6 +9025,17 @@
 "lang": "zh",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "malware-traffic-analysis-7d992b",
+"name": "Malware Traffic Analysis",
+"url": "http://www.malware-traffic-analysis.net/blog-entries.rss",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "awesome-threat-intel-rss"
 },
 {
 "id": "malwaretech-12588b",
@@ -9097,7 +9056,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9108,7 +9067,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9119,7 +9078,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9141,7 +9100,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9185,7 +9144,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9196,7 +9155,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9207,7 +9166,18 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "dreamwidth-555819",
+"name": "mjg59.dreamwidth.org",
+"url": "https://mjg59.dreamwidth.org/data/rss",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9218,7 +9188,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9240,17 +9210,6 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
-"origin": "CyberSecurityRSS"
-},
-{
-"id": "ms509-156bad",
-"name": "MS509 Team | Mission Studio",
-"url": "https://ms509.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
 },
@@ -9266,6 +9225,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "nesbitt-62b21f",
+"name": "nesbitt.io",
+"url": "https://nesbitt.io/feed.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "nextron-systems-698eb3",
 "name": "Nextron",
 "url": "https://www.nextron-systems.com/feed/",
@@ -9273,7 +9243,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9284,7 +9254,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9354,6 +9324,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "openai-36f62a",
+"name": "OpenAI Newsroom | Engineering",
+"url": "https://openai.com/news/engineering/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.14,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "overreacted-1a1060",
 "name": "overreacted.io",
 "url": "https://overreacted.io/rss.xml",
@@ -9363,6 +9344,17 @@
 "lang": "en",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "paloaltonetworks-e6d5b7",
+"name": "PaloAlto Networks Blog",
+"url": "https://www.paloaltonetworks.com/blog/rss",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
+"origin": "awesome-threat-intel-rss"
 },
 {
 "id": "cnpanda-a0d7b9",
@@ -9378,7 +9370,7 @@
 {
 "id": "seebug-931619",
 "name": "paper - Last paper",
-"url": "https://paper.seebug.org/rss/",
+"url": "https://paper.seebug.org/rss",
 "category": "research",
 "region": "Global",
 "tier": 3,
@@ -9471,7 +9463,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9493,7 +9485,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -9504,7 +9496,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9515,19 +9507,8 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "pwndefend-927812",
-"name": "PwnDefend",
-"url": "https://www.pwndefend.com/feed/",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "pwning-1e41c0",
@@ -9548,19 +9529,8 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0,
 "origin": "awesome_threat_intel_blogs"
-},
-{
-"id": "quantakrypto-56683e",
-"name": "quantakrypto - post-quantum cryptography",
-"url": "https://quantakrypto.com/rss.xml",
-"category": "research",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.29,
-"origin": "CyberSecurityRSS"
 },
 {
 "id": "quarkslab-40950e",
@@ -9570,7 +9540,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -9603,7 +9573,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.21,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9616,6 +9586,17 @@
 "lang": "en",
 "per_day": 0,
 "origin": "CyberSecurityRSS"
+},
+{
+"id": "reliaquest-7ca881",
+"name": "Reliaquest",
+"url": "https://reliaquest.com/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "awesome_threat_intel_blogs"
 },
 {
 "id": "put-7a7040",
@@ -9636,7 +9617,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9658,7 +9639,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9669,7 +9650,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9691,7 +9672,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.29,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9757,7 +9738,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9779,7 +9760,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9790,7 +9771,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9823,7 +9804,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -9834,7 +9815,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -9845,7 +9826,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9856,7 +9837,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9867,7 +9848,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9878,7 +9859,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -9937,6 +9918,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "sublime-1a596d",
+"name": "Sublime Security",
+"url": "https://sublime.security/blog/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.29,
+"origin": "awesome_threat_intel_blogs"
+},
+{
 "id": "feedburner-edd534",
 "name": "Sucuri Blog",
 "url": "http://feeds.feedburner.com/sucuri/blog",
@@ -9988,7 +9980,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10010,7 +10002,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10043,7 +10035,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10054,7 +10046,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10065,7 +10057,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10087,7 +10079,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "core"
 },
 {
@@ -10109,7 +10101,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10121,6 +10113,17 @@
 "tier": 3,
 "lang": "en",
 "per_day": 0,
+"origin": "CyberSecurityRSS"
+},
+{
+"id": "threatninja-0b3047",
+"name": "Threatninja.net",
+"url": "https://threatninja.net/feed/",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10175,7 +10178,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10186,7 +10189,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10219,7 +10222,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0.21,
 "origin": "awesome-threat-intel-rss"
 },
 {
@@ -10285,7 +10288,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10296,8 +10299,19 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "awesome-threat-intel-rss"
+},
+{
+"id": "wallarm-b51ff5",
+"name": "Wallarm",
+"url": "https://lab.wallarm.com/rss.xml",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.07,
+"origin": "CyberSecurityRSS"
 },
 {
 "id": "watchguard-b92ed3",
@@ -10307,7 +10321,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.14,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10329,7 +10343,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.21,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10340,7 +10354,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10399,6 +10413,17 @@
 "origin": "CyberSecurityRSS"
 },
 {
+"id": "zdziarski-0892c3",
+"name": "Zdziarski",
+"url": "http://www.zdziarski.com/blog/?feed=rss2",
+"category": "research",
+"region": "Global",
+"tier": 3,
+"lang": "en",
+"per_day": 0.07,
+"origin": "CyberSecurityRSS"
+},
+{
 "id": "zeddyu-818286",
 "name": "Zeddy's Blog",
 "url": "https://blog.zeddyu.info/atom.xml",
@@ -10417,7 +10442,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.14,
+"per_day": 0.07,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10439,7 +10464,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.29,
+"per_day": 0.21,
 "origin": "awesome_threat_intel_blogs"
 },
 {
@@ -10450,7 +10475,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10472,7 +10497,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10538,7 +10563,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0,
+"per_day": 0.07,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10637,7 +10662,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0.21,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10648,7 +10673,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "zh",
-"per_day": 0.21,
+"per_day": 0.14,
 "origin": "CyberSecurityRSS"
 },
 {
@@ -10685,17 +10710,6 @@
 "origin": "core"
 },
 {
-"id": "citizenlab-42da22",
-"name": "Citizen Lab",
-"url": "https://citizenlab.ca/feed/",
-"category": "think-tank",
-"region": "Global",
-"tier": 3,
-"lang": "en",
-"per_day": 0.14,
-"origin": "core"
-},
-{
 "id": "dfrlab-61464a",
 "name": "DFRLab",
 "url": "https://dfrlab.org/feed/",
@@ -10714,7 +10728,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "core"
 },
 {
@@ -10736,7 +10750,7 @@
 "region": "Global",
 "tier": 3,
 "lang": "en",
-"per_day": 0.07,
+"per_day": 0,
 "origin": "core"
 }
 ],
@@ -10904,18 +10918,6 @@
 "why": "dormant: newest entry 2024-02-02"
 },
 {
-"name": "AabyssZG's Blog - 苛刻条件下:C2上传执行骚姿势 的评论",
-"url": "https://blog.zgsec.cn/index.php/feed",
-"origin": "CyberSecurityRSS",
-"why": "answer is not a feed"
-},
-{
-"name": "AabyssZG's Blog - 苛刻条件下:C2上传执行骚姿势 的评论",
-"url": "https://blog.zgsec.cn/feed/",
-"origin": "CyberSecurityRSS",
-"why": "answer is not a feed"
-},
-{
 "name": "Abdulrahman Al-Qabandi",
 "url": "https://feed43.com/5364722478273212.xml",
 "origin": "CyberSecurityRSS",
@@ -11075,7 +11077,7 @@
 "name": "Articles on Podalirius",
 "url": "https://podalirius.net/en/articles/index.xml",
 "origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2025-08-12"
+"why": "dormant: newest entry 2025-09-07"
 },
 {
 "name": "Artsploit",
@@ -11327,7 +11329,7 @@
 "name": "Brendan Gregg's Blog",
 "url": "http://www.brendangregg.com/blog/rss.xml",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 0"
+"why": "dormant: newest entry 2026-02-07"
 },
 {
 "name": "Brightiup Blog",
@@ -11600,16 +11602,28 @@
 "why": "dormant: newest entry 2026-03-16"
 },
 {
+"name": "Cyber Kendra",
+"url": "https://www.cyberkendra.com/feeds/posts/default",
+"origin": "CyberSecurityRSS",
+"why": "HTTP 403"
+},
+{
 "name": "Cyber Wardog Lab",
 "url": "https://cyberwardog.blogspot.com/feeds/posts/default",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2018-07-06"
 },
 {
+"name": "Cybersecurity News",
+"url": "https://securityonline.info/feed/",
+"origin": "CyberSecurityRSS",
+"why": "HTTP 0"
+},
+{
 "name": "Cytosineの有被小窝~",
 "url": "https://cyto.top/atom.xml",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 404"
+"why": "HTTP 0"
 },
 {
 "name": "Cатсн²² (in)sесuяitу / ChrisJohnRiley",
@@ -11669,19 +11683,13 @@
 "name": "darkless",
 "url": "https://darkless.cn/atom.xml",
 "origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2026-02-12"
+"why": "HTTP 404"
 },
 {
 "name": "DarkNavy",
 "url": "https://wechat2rss.xlab.app/feed/0d4ffa4a2127cb603c2da49daa678b0e780fd66b.xml",
 "origin": "CyberSecurityRSS",
 "why": "fourth feed of one host"
-},
-{
-"name": "Darren Martyn",
-"url": "https://darrenmartynie.wordpress.com/feed/",
-"origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2022-02-12"
 },
 {
 "name": "DataCon大数据安全分析比赛",
@@ -11909,13 +11917,13 @@
 "name": "Evonide's Information Security Blog",
 "url": "https://www.evonide.com/feed/",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 0"
+"why": "dormant: newest entry 2019-03-29"
 },
 {
 "name": "Exploit的小站~",
 "url": "http://blog.csdn.net/u011721501/rss/list",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 0"
+"why": "HTTP 521"
 },
 {
 "name": "Eyal Itkin",
@@ -11934,12 +11942,6 @@
 "url": "https://f4d3.io/feed.xml",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2022-03-30"
-},
-{
-"name": "fdvoid0's blog",
-"url": "https://fdlucifer.github.io/atom.xml",
-"origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2024-11-09"
 },
 {
 "name": "Firmware hacking",
@@ -11975,7 +11977,7 @@
 "name": "Flanker论安全",
 "url": "https://wechat2rss.xlab.app/feed/18cb4f6ce17f4be6e5062dfb47a6036fe9c36a25.xml",
 "origin": "CyberSecurityRSS",
-"why": "fourth feed of one host"
+"why": "dormant: newest entry 2026-05-24"
 },
 {
 "name": "Fleetsmith Blog",
@@ -12108,6 +12110,12 @@
 "url": "https://gorgias.me/atom.xml",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2025-09-08"
+},
+{
+"name": "grantslatton.com",
+"url": "https://grantslatton.com/rss.xml",
+"origin": "CyberSecurityRSS",
+"why": "dormant: newest entry 2026-05-25"
 },
 {
 "name": "Green_m's blog",
@@ -12431,7 +12439,7 @@
 "name": "Indistinguishable from Jesse",
 "url": "http://www.squarefree.com/feed/atom/",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 0"
+"why": "dormant: newest entry 2015-07-28"
 },
 {
 "name": "Infosec Resources",
@@ -12443,7 +12451,7 @@
 "name": "InfosecMatter",
 "url": "https://www.infosecmatter.com/feed/",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 502"
+"why": "dormant: newest entry 2022-01-03"
 },
 {
 "name": "Innost的专栏",
@@ -12558,6 +12566,12 @@
 "url": "http://www.gironsec.com/blog/feed/",
 "origin": "CyberSecurityRSS",
 "why": "HTTP 404"
+},
+{
+"name": "JonLuca’s Blog",
+"url": "https://blog.jonlu.ca/feed.xml",
+"origin": "CyberSecurityRSS",
+"why": "dormant: newest entry 2026-05-30"
 },
 {
 "name": "joy",
@@ -12944,12 +12958,6 @@
 "why": "HTTP 0"
 },
 {
-"name": "mjg59.dreamwidth.org",
-"url": "https://mjg59.dreamwidth.org/data/rss",
-"origin": "CyberSecurityRSS",
-"why": "HTTP 504"
-},
-{
 "name": "mod%log",
 "url": "http://www.modzero.ch/modlog/rss.xml",
 "origin": "CyberSecurityRSS",
@@ -12971,7 +12979,13 @@
 "name": "mr_raptor的专栏",
 "url": "http://blog.csdn.net/mr_raptor/rss/list",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 521"
+"why": "HTTP 0"
+},
+{
+"name": "MS509 Team | Mission Studio",
+"url": "https://ms509.com/feed/",
+"origin": "CyberSecurityRSS",
+"why": "dormant: newest entry 2026-05-25"
 },
 {
 "name": "Muuu Nya's Blog",
@@ -13043,7 +13057,7 @@
 "name": "Neal Poole",
 "url": "https://nealpoole.com/blog/feeds/all.rss.xml",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 0"
+"why": "dormant: newest entry 2013-07-23"
 },
 {
 "name": "Nearg1e",
@@ -13109,7 +13123,7 @@
 "name": "NOP Team",
 "url": "https://wechat2rss.xlab.app/feed/3f56e6d80d7e3e5f73983bfa6c06045ff62f1530.xml",
 "origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2026-05-09"
+"why": "fourth feed of one host"
 },
 {
 "name": "NorthShad0w’s Blog",
@@ -13188,12 +13202,6 @@
 "url": "https://wechat2rss.xlab.app/feed/71d830505c0eb2d4e2627dbf1dfc2b2971bc240b.xml",
 "origin": "CyberSecurityRSS",
 "why": "fourth feed of one host"
-},
-{
-"name": "OpenAI Newsroom | Engineering",
-"url": "https://rss.app/feeds/75Fpp0Mbx9x4TbDs.xml",
-"origin": "CyberSecurityRSS",
-"why": "HTTP 402"
 },
 {
 "name": "OpnSec",
@@ -13296,6 +13304,12 @@
 "url": "https://pentester.land/blog/index.xml",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2023-01-03"
+},
+{
+"name": "Pentesting",
+"url": "https://www.reddit.com/r/Pentesting/.rss",
+"origin": "CyberSecurityRSS",
+"why": "HTTP 429"
 },
 {
 "name": "pentestmonkey",
@@ -13454,6 +13468,12 @@
 "why": "dormant: newest entry 2018-06-16"
 },
 {
+"name": "PwnDefend",
+"url": "https://www.pwndefend.com/feed/",
+"origin": "CyberSecurityRSS",
+"why": "HTTP 403"
+},
+{
 "name": "PwnDizzle",
 "url": "http://pwndizzle.blogspot.com/feeds/posts/default",
 "origin": "CyberSecurityRSS",
@@ -13499,7 +13519,7 @@
 "name": "r34l!ty - 不负勇往",
 "url": "http://rinige.com/index.php/feed",
 "origin": "CyberSecurityRSS",
-"why": "HTTP 503"
+"why": "HTTP 0"
 },
 {
 "name": "R3start",
@@ -13596,6 +13616,12 @@
 "url": "https://blog.rebirthwyw.top/atom.xml",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2021-11-01"
+},
+{
+"name": "Red Team Security",
+"url": "https://www.reddit.com/r/redteamsec/.rss",
+"origin": "CyberSecurityRSS",
+"why": "HTTP 429"
 },
 {
 "name": "Red Teaming",
@@ -13907,7 +13933,7 @@
 "name": "Seebug 最新漏洞",
 "url": "https://www.seebug.org/rss/new/",
 "origin": "CyberSecurityRSS",
-"why": "feed has no entries"
+"why": "HTTP 0"
 },
 {
 "name": "Seebug漏洞平台",
@@ -14283,9 +14309,9 @@
 },
 {
 "name": "The Safe Mac",
-"url": "https://www.thesafemac.com/feed/",
+"url": "http://reedcorner.net/feed/",
 "origin": "CyberSecurityRSS",
-"why": "dormant: newest entry 2023-12-08"
+"why": "dormant: newest entry 2026-01-07"
 },
 {
 "name": "The Sakurity Blog",
@@ -14546,12 +14572,6 @@
 "why": "HTTP 0"
 },
 {
-"name": "Wallarm",
-"url": "https://lab.wallarm.com/feed/",
-"origin": "CyberSecurityRSS",
-"why": "answer is not a feed"
-},
-{
 "name": "Web Reflection",
 "url": "http://webreflection.blogspot.com/feeds/posts/default",
 "origin": "CyberSecurityRSS",
@@ -14754,12 +14774,6 @@
 "url": "http://0haxor.blogspot.com/feeds/posts/default",
 "origin": "CyberSecurityRSS",
 "why": "dormant: newest entry 2013-01-11"
-},
-{
-"name": "Zdziarski",
-"url": "http://www.zdziarski.com/blog/?feed=rss2",
-"origin": "CyberSecurityRSS",
-"why": "HTTP 0"
 },
 {
 "name": "ZecOps Blog",
@@ -15371,7 +15385,7 @@
 "name": "安全产品人的赛博空间",
 "url": "https://wechat2rss.xlab.app/feed/923ebe72c2b551e158bcce2f9e6262dd563b3b75.xml",
 "origin": "CyberSecurityRSS",
-"why": "fourth feed of one host"
+"why": "dormant: newest entry 2026-05-26"
 },
 {
 "name": "安全分析与研究",
@@ -15974,6 +15988,12 @@
 "why": "fourth feed of one host"
 },
 {
+"name": "绿盟科技技术博客",
+"url": "http://blog.nsfocus.net/feed/",
+"origin": "CyberSecurityRSS",
+"why": "answer is not a feed"
+},
+{
 "name": "绿盟科技研究通讯",
 "url": "https://wechat2rss.xlab.app/feed/21b46d78e363b85d6927970267ecea4904f06bc8.xml",
 "origin": "CyberSecurityRSS",
@@ -16484,12 +16504,6 @@
 "why": "HTTP 403"
 },
 {
-"name": "Gazeta.ua (Ukraine)",
-"url": "https://gazeta.ua/rss",
-"origin": "awesome-rss-feeds",
-"why": "HTTP 403"
-},
-{
 "name": "Home Page (India)",
 "url": "https://www.business-standard.com/rss/home_page_top_stories.rss",
 "origin": "awesome-rss-feeds",
@@ -16682,6 +16696,12 @@
 "why": "dormant: newest entry 2024-05-24"
 },
 {
+"name": "News On Japan (Japan)",
+"url": "http://www.newsonjapan.com/rss/top.xml",
+"origin": "awesome-rss-feeds",
+"why": "HTTP 403"
+},
+{
 "name": "News, Latest News, Today's News Headlines, Breaking News, LIVE News - Oneindia (India)",
 "url": "https://www.oneindia.com/rss/news-fb.xml",
 "origin": "awesome-rss-feeds",
@@ -16715,13 +16735,7 @@
 "name": "Patrika : India's Leading Hindi News Portal (India)",
 "url": "http://api.patrika.com/rss/india-news",
 "origin": "awesome-rss-feeds",
-"why": "HTTP 522"
-},
-{
-"name": "PhilNews.XYZ (Philippines)",
-"url": "https://www.philnews.xyz/feeds/posts/default?alt=rss",
-"origin": "awesome-rss-feeds",
-"why": "dormant: newest entry 2026-05-03"
+"why": "HTTP 0"
 },
 {
 "name": "Polska Agencja Prasowa SA (Poland)",
@@ -16752,12 +16766,6 @@
 "url": "https://russia-insider.com/en/all-content/rss",
 "origin": "awesome-rss-feeds",
 "why": "dormant: newest entry 2017-10-27"
-},
-{
-"name": "SEBI RSS Feed (India)",
-"url": "https://www.sebi.gov.in/sebirss.xml",
-"origin": "awesome-rss-feeds",
-"why": "feed has no entries"
 },
 {
 "name": "SowetanLIVE (South Africa)",
@@ -16850,12 +16858,6 @@
 "why": "HTTP 404"
 },
 {
-"name": "Top Gear: The Philippine authority on cars and the automotive industry (Philippines)",
-"url": "https://www.topgear.com.ph/feed/rss1",
-"origin": "awesome-rss-feeds",
-"why": "answer is not a feed"
-},
-{
 "name": "Top Stories News - Gujarat Samachar : World's Leading Gujarati Newspaper (India)",
 "url": "https://www.gujaratsamachar.com/rss/top-stories",
 "origin": "awesome-rss-feeds",
@@ -16877,13 +16879,19 @@
 "name": "Tribunnews.com (Indonesia)",
 "url": "https://www.tribunnews.com/rss",
 "origin": "awesome-rss-feeds",
-"why": "HTTP 403"
+"why": "HTTP 202"
 },
 {
 "name": "Tu Periódico Quequi (Mexico)",
 "url": "https://quequi.com.mx/feed/",
 "origin": "awesome-rss-feeds",
 "why": "HTTP 0"
+},
+{
+"name": "World News",
+"url": "https://www.reddit.com/r/worldnews/.rss",
+"origin": "awesome-rss-feeds",
+"why": "HTTP 429"
 },
 {
 "name": "WSJ.com: World News (United States)",
@@ -17276,6 +17284,12 @@
 "why": "dormant: newest entry 2026-01-21"
 },
 {
+"name": "deepdarkCTI",
+"url": "https://deepdarkcti.com/feed/",
+"origin": "awesome_threat_intel_blogs",
+"why": "dormant: newest entry 2026-05-28"
+},
+{
 "name": "Der Ver­fas­sungs­schutz",
 "url": "https://www.verfassungsschutz.de/",
 "origin": "awesome_threat_intel_blogs",
@@ -17474,12 +17488,6 @@
 "why": "dormant: newest entry 2025-11-24"
 },
 {
-"name": "Sublime Security",
-"url": "https://sublime.security/blog/",
-"origin": "awesome_threat_intel_blogs",
-"why": "home page 429"
-},
-{
 "name": "TeamT5",
 "url": "https://teamt5.org/en/blog/",
 "origin": "awesome_threat_intel_blogs",
@@ -17654,10 +17662,34 @@
 "why": "HTTP 404"
 },
 {
+"name": "Just Security",
+"url": "https://www.justsecurity.org/feed/",
+"origin": "core",
+"why": "feed has no entries"
+},
+{
+"name": "Lawfare",
+"url": "https://www.lawfaremedia.org/feeds/articles",
+"origin": "core",
+"why": "feed has no entries"
+},
+{
+"name": "Middle East Eye",
+"url": "https://www.middleeasteye.net/rss",
+"origin": "core",
+"why": "answer is not a feed"
+},
+{
 "name": "Packet Storm",
 "url": "https://rss.packetstormsecurity.com/files/",
 "origin": "core",
 "why": "HTTP 0"
+},
+{
+"name": "r/blueteamsec",
+"url": "https://www.reddit.com/r/blueteamsec/.rss",
+"origin": "core",
+"why": "HTTP 429"
 },
 {
 "name": "r/cybersecurity",
@@ -17670,6 +17702,12 @@
 "url": "https://www.reddit.com/r/netsec/.rss",
 "origin": "core",
 "why": "HTTP 404"
+},
+{
+"name": "r/threatintel",
+"url": "https://www.reddit.com/r/threatintel/.rss",
+"origin": "core",
+"why": "HTTP 429"
 },
 {
 "name": "Red Hot Cyber (it)",
@@ -17705,7 +17743,7 @@
 "name": "SecurityLab.ru (ru)",
 "url": "https://www.securitylab.ru/rss/allnews/",
 "origin": "core",
-"why": "HTTP 401"
+"why": "HTTP 404"
 },
 {
 "name": "Singapore CSA",
@@ -17730,6 +17768,12 @@
 "url": "https://ofac.treasury.gov/recent-actions/rss.xml",
 "origin": "core",
 "why": "HTTP 404"
+},
+{
+"name": "UN News",
+"url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+"origin": "core",
+"why": "answer is not a feed"
 },
 {
 "name": "US DOJ National Security Division",
