@@ -181,7 +181,7 @@ export async function jobPsirt(opts = {}) {
 // vector and theater from the closed lists, actors that occur in the title, and a short reason without links; anything
 // else is rejected and counted. A daily request budget in ti.kv keeps the job inside the free tier. Without
 // OPENROUTER_API_KEY in the function environment the job records "held" and makes no request.
-export const TRIAGE = { PROMPT_V: 'triage-1', BATCH: 50, POOL: 900, MAX_TOKENS: 16000, DAILY_REQUESTS: 45, EVAL_DAILY_REQUESTS: 45, TIMEOUT_MS: 70000, VERIFY_AFTER_MS: 80000, VERIFY_EVERY_MS: 100 * 60000, EVAL_TRIES: 3, WINDOW_H: 72, KEEP_DAYS: 30, MAX_ROWS: 300, WHY_MAX: 160,
+export const TRIAGE = { PROMPT_V: 'triage-1', BATCH: 50, POOL: 900, MAX_TOKENS: 16000, DAILY_REQUESTS: 45, EVAL_DAILY_REQUESTS: 45, TIMEOUT_MS: 70000, VERIFY_AFTER_MS: 80000, VERIFY_EVERY_MS: 100 * 60000, EVAL_TRIES: 3, WINDOW_H: 72, KEEP_DAYS: 45, MAX_ROWS: 300, WHY_MAX: 160,
   ENDPOINT: 'https://openrouter.ai/api/v1/chat/completions',
   // Tried in order by OpenRouter (its `models` fallback list, three at most). The first two answered every request they
   // were routed in the first day of production, in 20 to 35 seconds; the bare free router picked a slow or reasoning-heavy
@@ -195,7 +195,11 @@ export const TRIAGE = { PROMPT_V: 'triage-1', BATCH: 50, POOL: 900, MAX_TOKENS: 
   // took 46 to 53 seconds; Gemma 4 26B, routed once, answered the same batch with 1,248 tokens in 26 seconds. Nemotron
   // (no failures in 53) is the fallback and the router the last resort. The gold-set evaluation re-runs whenever this
   // list changes (triageEvalKey), so the lineup's accuracy is measured, not assumed.
-  MODELS: ['google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free', 'openrouter/free'], EVAL_BATCHES: 1, EVAL_BATCHES_CREDITED: 8, EVAL_BUDGET_MS: 420000, LABEL_BATCHES_CREDITED: 8, PARALLEL: 4, LABEL_BUDGET_MS: 200000,
+  // 3.14.1: Gemma 4 26B leaves the list. In the 24 hours to 29 November 2026, 19:20 UTC, it failed all 276 requests it was
+  // routed (261 of them at the 75-second deadline), about half of the day's 560, and each failure cost a retry and 75
+  // seconds of the run. ERNIE 5.5 Flash (135 requests, no failures, 30 s on average) and Particle-1 (127, one failure,
+  // 21 s) answered nearly everything else, so they lead; the router stays the last resort.
+  MODELS: ['baidu/ernie-5.5-flash-preview:free', 'particle-ai/particle-1:free', 'openrouter/free'], EVAL_BATCHES: 1, EVAL_BATCHES_CREDITED: 8, EVAL_BUDGET_MS: 420000, LABEL_BATCHES_CREDITED: 8, PARALLEL: 4, LABEL_BUDGET_MS: 200000,
   // The job's own bound (3.8.1). LABEL_BUDGET_MS used to gate only the start of a batch, so a batch begun at 199 seconds
   // with a slow answer and a retry ran the job to 344 seconds (20 November 2026, 00:54 UTC) and held up the jobs behind it
   // in the :49 run. A request is now sent only when a full deadline still fits inside LABEL_BUDGET_MS, and the verifier
@@ -208,14 +212,16 @@ export const TRIAGE = { PROMPT_V: 'triage-1', BATCH: 50, POOL: 900, MAX_TOKENS: 
   // - TRIAGE_TIER1: kinds whose labelled titles were mostly relevance 2 or 3 (72 hours to 20 November: topic-cyber 74%,
   //   advisories 95%, government 64%, research 60%, cyber-news 59%, topic-theater 44%, blogs 41%) go first; the other
   //   kinds follow in the same run. Within a tier the newest titles go first, so the backlog takes the spare capacity.
-  // - LABEL_WINDOW_H: 30 days, the life of a label (KEEP_DAYS), so no title ages out unlabelled while it is stored.
+  // - LABEL_WINDOW_H: 45 days since 3.14.1, as long as a title is stored (SOURCE_LIMITS.KEEP_DAYS), so no title ages out
+  //   unlabelled; it was 30 while titles were kept 45. A label lives as long (KEEP_DAYS), so none is deleted while its
+  //   title can still be sent again.
   // - Throughput: 50 titles a request (BATCH), up to PARALLEL requests at once, the job in every quarter hour on a
   //   credited account (EXTRA_SLOTS: the free tier's day of 45 requests allows one an hour, at :49), a non-reasoning
   //   model first (MODELS), and a request cap of 560 of OpenRouter's 1,000 a day (TRIAGE_CAPS): translation takes 420
   //   since 3.11.0 (37q-translate.mjs, TR.DAILY), and the two together stay 20 under the account's limit.
   //   A run takes at most LABEL_BATCHES_CREDITED requests and at most its share of the day's remaining requests (pace),
   //   so the budget lasts to midnight UTC.
-  LABEL_WINDOW_H: 30 * 24, EXTRA_SLOTS: [0, 15, 30] };
+  LABEL_WINDOW_H: 45 * 24, EXTRA_SLOTS: [0, 15, 30] };
 export const TRIAGE_TIER1 = ['advisory', 'topic-cyber', 'government', 'research', 'cyber-news', 'topic-theater', 'blog'];
 // The longest one request can take: the request timeout and the hard deadline's margin (triageCall).
 export const TRIAGE_CALL_MAX_MS = () => TRIAGE.TIMEOUT_MS + 5000;
