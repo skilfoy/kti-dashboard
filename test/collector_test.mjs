@@ -680,15 +680,15 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   llm = [];
   const th = await M.runJob('triage', { at: '2026-11-20T10:19:00Z' });
   const th0 = await M.runJob('triage', { at: '2026-11-20T10:04:00Z' });
-  ok(th.ok && /free tier/.test(th.held) && /free tier/.test(th0.held) && llm.length === 0 && M.TRIAGE.EXTRA_SLOTS.join() === '0,15,30' && M.TRIAGE.LABEL_WINDOW_H === 30 * 24
+  ok(th.ok && /free tier/.test(th.held) && /free tier/.test(th0.held) && llm.length === 0 && M.TRIAGE.EXTRA_SLOTS.join() === '0,15,30' && M.TRIAGE.LABEL_WINDOW_H === 45 * 24 && M.TRIAGE.KEEP_DAYS * 24 >= M.TRIAGE.LABEL_WINDOW_H && M.SOURCE_LIMITS.KEEP_DAYS * 24 <= M.TRIAGE.LABEL_WINDOW_H
     && M.TRIAGE_TIER1.includes('topic-cyber') && !M.TRIAGE_TIER1.includes('geopolitics'), 'free tier: no labelling in the extra slots ' + JSON.stringify(th).slice(0, 200));
   // 3.10.7: every stored title is labelled. A cyber title from yesterday and world news go out in the same run, the cyber
-  // title first; only a title older than a label's life (30 days) is not sent. Parallel requests spend the budget once each.
+  // title first; only a title older than the label window (45 days) is not sent. Parallel requests spend the budget once each.
   await db.query(`INSERT INTO ti.item (link, fp, feed, source, host, title, published, category, region) VALUES
     ('https://w.example/geo1', 'fp-w-geo1', 'w', 'World Wire', 'w.example', 'Coalition talks resume in the capital', now() - interval '1 hour', 'geopolitics', 'Global'),
     ('https://w.example/cy1', 'fp-w-cy1', 'w', 'World Wire', 'w.example', 'Ransomware crew leaks hospital records', now() - interval '2 hours', 'topic-cyber', 'Global'),
     ('https://w.example/cyold', 'fp-w-cyold', 'w', 'World Wire', 'w.example', 'Botnet takedown announced by police', now() - interval '30 hours', 'topic-cyber', 'Global'),
-    ('https://w.example/cyancient', 'fp-w-cyanc', 'w', 'World Wire', 'w.example', 'Spyware vendor sanctioned last month', now() - interval '31 days', 'topic-cyber', 'Global')`);
+    ('https://w.example/cyancient', 'fp-w-cyanc', 'w', 'World Wire', 'w.example', 'Spyware vendor sanctioned last month', now() - interval '46 days', 'topic-cyber', 'Global')`);
   // Enough fresh world-news titles for more than four batches.
   await db.query(`INSERT INTO ti.item (link, fp, feed, source, host, title, published, category, region)
     SELECT 'https://w.example/g' || g, 'fp-w-g' || g, 'w', 'World Wire', 'w.example', concat_ws(' ', 'w' || substr(md5(g::text), 1, 7), 'x' || substr(md5(g::text), 8, 7), 'y' || substr(md5(g::text), 15, 7), 'z' || substr(md5(g::text), 22, 7), 'q' || substr(md5(g::text), 29, 4)), now() - make_interval(mins => g), 'geopolitics', 'Global' FROM generate_series(1, 210) g`);
@@ -701,7 +701,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(llm.length >= 4 && llm.every((x) => x.user.split('\n').length - 1 <= M.TRIAGE.BATCH) && sentAll.includes('Ransomware crew leaks') && sentAll.includes('Botnet takedown') && sentAll.includes('Coalition talks') && !sentAll.includes('Spyware vendor sanctioned')
     && sentAll.indexOf('Ransomware crew leaks') < sentAll.indexOf('Coalition talks') && bud1 - bud0 === llm.length,
     'every stored title is labelled, tier 1 first, in parallel batches that each spend one request ' + JSON.stringify({ calls: llm.length, spent: bud1 - bud0, candidates: tm.candidates, stop: tm.stop, err: tm.error }));
-  ok(tm.ok && !tm.held && Number.isInteger(tm.waiting) && Number.isInteger(tm.waiting_tier1) && tm.label_window_h === 720 && tm.requests_left > 0 && tm.run_share >= 1, 'the :49 run labels, reports the queue by tier and its share of the day ' + JSON.stringify({ w: tm.waiting, w1: tm.waiting_tier1, left: tm.requests_left, share: tm.run_share }));
+  ok(tm.ok && !tm.held && Number.isInteger(tm.waiting) && Number.isInteger(tm.waiting_tier1) && tm.label_window_h === 1080 && tm.requests_left > 0 && tm.run_share >= 1, 'the :49 run labels, reports the queue by tier and its share of the day ' + JSON.stringify({ w: tm.waiting, w1: tm.waiting_tier1, left: tm.requests_left, share: tm.run_share }));
   await db.query(`DELETE FROM ti.item WHERE link LIKE 'https://w.example/%'`); await db.query(`DELETE FROM ti.triage WHERE link LIKE 'https://w.example/%'`); M.resetMirrorMemory(); // leave the later checks the state they expect
   const pc = await M.triagePace(560, new Date(new Date().toISOString().slice(0, 10) + 'T23:50:00Z'));
   ok(pc.share >= 1 && pc.share <= Math.ceil(1.5 * pc.left), 'the last slot of the day may take what is left ' + JSON.stringify(pc));

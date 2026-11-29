@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.14.1 (29 November 2026)
+
+- **Triage labels faster.** About 207,000 titles were waiting, all published since 16 November, against about 25,000 new titles a day and 15,000 to 19,000 labelled a day.
+  - **Gemma leaves the model list.** In the 24 hours to 19:20 UTC on 29 November, Gemma 4 26B failed all 276 requests it was routed, 261 at the 75-second deadline: about half of the day's 560 requests, each with a retry and 75 seconds of the run lost. ERNIE 5.5 Flash (135 requests, no failures) and Particle-1 (127, one failure) now lead, with the free router as the last resort. The gold-set evaluation re-runs for the new lineup.
+  - **Label window 45 days.** Titles are kept 45 days but were labelled only in their first 30, so a title still waiting after 30 days was never labelled. The window now matches the titles' life, and a label is kept as long (`TRIAGE.KEEP_DAYS` 45), so no label is deleted while its title can be sent again.
+  - The subscription worker now runs every hour (a schedule change, not code).
+- Collector 2026-11-29.2.
+
 ## 3.14.0 (29 November 2026)
 
 - **Weakness base rates by product family.** The Vulnerabilities page now gives the exploitation rate of each weakness in each kind of product. It covers CVEs published in the 36 months that end 90 days before the build, so every CVE counted has had at least 90 days for exploitation evidence to appear.
