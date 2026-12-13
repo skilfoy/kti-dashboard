@@ -10002,19 +10002,19 @@
   "grade": "B2"
  },
  {
-  "date": "2026-10-27",
+  "date": "2026-10-22",
   "date_precision": "day",
-  "reported": "2026-10-27",
+  "reported": "2026-10-26",
   "theater_id": "T-GLB",
   "vector": "Fraud",
   "lane": "Statement",
-  "title": "Japan's FSA, through the Financial Futures Association of Japan, asked FX firms to warn clients and closely monitor trading for suspicious orders after five Japan-licensed brokers reported unauthorized trades from logins taken in the GMO server breach",
+  "title": "Japan's FSA, through the Financial Futures Association of Japan, asked FX firms on 22 October to warn clients and closely monitor trading for suspicious orders after the GMO server breach; five Japan-licensed brokers had reported unauthorized trades by 26 October",
   "source_id": "S-FINMAG",
   "url": "https://www.financemagnates.com/forex/brokers/five-japanese-fx-brokers-confirm-hackers-placed-trades-after-server-host-breach/",
   "reliability": "B",
   "credibility": 2,
   "veracity": "Reported",
-  "origin": "Japan Financial Services Agency",
+  "origin": "Japan FSA (via Nikkei and Finance Magnates)",
   "category": "Media",
   "item_id": "I-894",
   "source_name": "Nippon.com (Jiji Press wire)",
@@ -22230,7 +22230,7 @@
   "credibility": 2,
   "veracity": "Reported",
   "origin": "Bloomberg",
-  "category": "Feed data",
+  "category": "Media",
   "source_name": "Trading Economics",
   "theater_name": "Strait of Hormuz and the Gulf",
   "grade": "B2",
@@ -25882,7 +25882,7 @@
  },
  {
   "item_id": "I-1386",
-  "date": "2026-12-13",
+  "date": "2026-12-12",
   "date_precision": "day",
   "reported": "2026-12-13",
   "theater_id": "T-HRM",
@@ -25915,7 +25915,7 @@
   "reliability": "D",
   "credibility": 3,
   "veracity": "Claimed",
-  "origin": "IRGC (via Tasnim)",
+  "origin": "IRGC (via Ean Libya and Al Chourouk)",
   "category": "Party claim"
  },
  {
@@ -25926,7 +25926,7 @@
   "theater_id": "T-HRM",
   "vector": "",
   "lane": "Event",
-  "title": "The IRGC Navy said it captured a third US unmanned underwater vehicle, a Remus 600, and claimed it recovered data from it; the Pentagon and CENTCOM had disputed the two earlier claims.",
+  "title": "The IRGC Navy said it captured a third US unmanned underwater vehicle, a Remus 600, and claimed it recovered data from it.",
   "source_id": "S-PRESSTV",
   "url": "https://www.presstv.co.uk/Detail/2026/12/10/782837/irgc-navy-captures-third-us-unmanned-underwater-vehicle",
   "excerpt": "The Islamic Revolution Guards Corps (IRGC) Navy has captured a third US unmanned underwater vehicle",
@@ -25945,7 +25945,7 @@
   "theater_id": "T-HRM",
   "vector": "",
   "lane": "Statement",
-  "title": "Iranian MP Ahmad Bakhshayesh Ardestani of parliament's national security committee told Didehban Iran that Iran certainly takes part in cyber attacks and should avoid claiming them, Vetogate reported.",
+  "title": "Iranian MP Ahmad Bakhshayesh Ardestani told Didehban Iran that Iran certainly takes part in cyber attacks and should avoid claiming them, Vetogate reported.",
   "source_id": "S-VETOGATE",
   "url": "https://www.vetogate.com/5790023",
   "excerpt": "وقال النائب أحمد بخشايش أردستاني، في تصريحات لموقع “ديده ‌بان إيران”: إن إيران تشارك بالتأكيد في الهجمات السيبرانية،",
@@ -25964,7 +25964,7 @@
   "theater_id": "T-HRM",
   "vector": "",
   "lane": "Disruption",
-  "title": "Brent crude for February delivery settled at $84.77 a barrel on 11 December, down 6 percent and the lowest settle since August, after the US House voted to limit US involvement in the Iran war.",
+  "title": "Brent crude for February delivery settled at $84.77 a barrel on 11 December, down 6 percent and the lowest settle since August, amid the US House war powers vote, Netanyahu leaving office and rising US inventories, FinanceFeeds reported.",
   "source_id": "S-FINFEEDS",
   "url": "https://financefeeds.com/oil-price-today-brent-84-77-sunday-futures-reopen-lowest-settle-since-august-bull-90-bear-79/",
   "excerpt": "Brent crude for February delivery last settled at $84.77 a barrel on Friday 11 December",
@@ -25972,7 +25972,7 @@
   "reliability": "C",
   "credibility": 2,
   "veracity": "Corroborated",
-  "origin": "ICE settlement (Reuters-reported)",
+  "origin": "ICE settlement (FinanceFeeds)",
   "category": "Industry"
  },
  {
@@ -26008,10 +26008,10 @@
   "excerpt": "Saudi Arabia’s air defences intercepted and destroyed a drone launched towards Riyadh by Yemen’s Iran-backed Houthi group,",
   "fetched_at": "2026-12-13T12:38Z",
   "reliability": "C",
-  "credibility": 2,
-  "veracity": "Reported",
+  "credibility": 3,
+  "veracity": "Claimed",
   "origin": "Saudi-led coalition spokesman",
-  "category": "Media"
+  "category": "Party claim"
  },
  {
   "item_id": "I-1393",
@@ -26027,7 +26027,7 @@
   "excerpt": "A drone attack on the headquarters of Yemen’s coastguard in the southern city of Aden has killed at least four people,",
   "fetched_at": "2026-12-13T12:37Z",
   "reliability": "B",
-  "credibility": 2,
+  "credibility": 3,
   "veracity": "Reported",
   "origin": "Aden local authorities",
   "category": "Media"
@@ -26083,11 +26083,11 @@
   "url": "https://www.yahoo.com/news/world/articles/russia-says-struck-three-cargo-073858591.html",
   "excerpt": "Russian strikes damaged critical infrastructure in six Ukrainian regions overnight",
   "fetched_at": "2026-12-13T12:50Z",
-  "reliability": "B",
-  "credibility": 2,
-  "veracity": "Reported",
+  "reliability": "C",
+  "credibility": 3,
+  "veracity": "Claimed",
   "origin": "Reuters (citing Zelenskiy)",
-  "category": "Media"
+  "category": "Party claim"
  },
  {
   "item_id": "I-1397",
@@ -26103,10 +26103,10 @@
   "excerpt": "According to the Ministry of Energy, as of the morning of December 13, due to Russian strikes, some consumers remain without power in the following regions:",
   "fetched_at": "2026-12-13T12:50Z",
   "reliability": "C",
-  "credibility": 2,
-  "veracity": "Reported",
+  "credibility": 3,
+  "veracity": "Claimed",
   "origin": "Ukraine Ministry of Energy",
-  "category": "Media"
+  "category": "Party claim"
  },
  {
   "item_id": "I-1398",
@@ -26122,10 +26122,10 @@
   "excerpt": "Both the high-voltage grids—that is, NPC ‘Ukrenergo’—and the regional power distribution company were attacked",
   "fetched_at": "2026-12-13T12:51Z",
   "reliability": "C",
-  "credibility": 2,
-  "veracity": "Reported",
+  "credibility": 3,
+  "veracity": "Claimed",
   "origin": "Zhytomyroblenergo (via Suspilne)",
-  "category": "Media"
+  "category": "Party claim"
  },
  {
   "item_id": "I-1399",
@@ -26135,7 +26135,7 @@
   "theater_id": "T-UKR",
   "vector": "",
   "lane": "Event",
-  "title": "Russia's Defence Ministry claimed its drones struck three cargo ships near Odesa overnight into 13 December, one inside Odesa port, saying they carried military supplies; Reuters could not verify the claim.",
+  "title": "Russia's Defence Ministry claimed its drones struck three cargo ships near Odesa overnight into 13 December, saying they carried military supplies; Reuters could not verify the claim.",
   "source_id": "S-YAHOONEWS",
   "url": "https://www.yahoo.com/news/world/articles/russia-says-struck-three-cargo-073858591.html",
   "excerpt": "Three cargo ships, allegedly carrying military supplies, were also hit near Ukraine's Odesa, it said in a statement.",
@@ -26358,7 +26358,7 @@
  {
   "item_id": "I-1411",
   "date": "2026-12-12",
-  "date_precision": "day",
+  "date_precision": "week",
   "reported": "2026-12-13",
   "theater_id": "T-KOR",
   "vector": "",
@@ -26382,7 +26382,7 @@
   "theater_id": "T-GLB",
   "vector": "Exploitation & edge devices",
   "lane": "Event",
-  "title": "SOCRadar said logs on an exposed attacker server showed NemesIIS (CVE-2026-142748) webshells on 83 hosts at 65 organizations, mostly US government, with SYSTEM-level execution on 25 hosts, raised on 12 December to 92 hosts at 78 organizations; the figures come from the operator's own logs and are unverified.",
+  "title": "SOCRadar said logs on an exposed attacker server showed NemesIIS (CVE-2026-142748) webshells on 83 hosts at 65 organizations, mostly US government, with SYSTEM-level execution on 25 hosts, raised on 12 December to 92 hosts at 78 organizations and 38 hosts with SYSTEM execution; the figures come from the operator's own logs and are unverified.",
   "source_id": "S-SOCRADAR",
   "url": "https://socradar.io/blog/us-government-exploitation-nemesiis-cve-2026-142748/",
   "excerpt": "The logs record SYSTEM-level execution on 25 hosts, seven of them at federal entities.",
