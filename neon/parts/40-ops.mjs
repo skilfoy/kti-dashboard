@@ -56,6 +56,12 @@ const H1_PROBE_HEADERS = () => {
 PROBES.push(['osv', 'https://osv-vulnerabilities.storage.googleapis.com/ecosystems.txt'], ['cve_services', 'https://cveawg.mitre.org/api/cve/CVE-2024-3094'],
   ['ecosystems', 'https://packages.ecosyste.ms/api/v1/registries?per_page=1'], ['oss_security', 'https://seclists.org/rss/oss-sec.rss'],
   ['hackerone', 'https://api.hackerone.com/v1/hackers/hacktivity?page%5Bsize%5D=1', null, H1_PROBE_HEADERS]);
+// Keyed sources of 3.15.0, checked only while their token is set (the fifth field): without it the job makes no request
+// and the source is not part of the network, so its absence is not an outage.
+PROBES.push(['cloudflare_radar', RADAR.BASE + 'annotations/outages?dateRange=1d&limit=1&format=json', null,
+  () => ({ accept: 'application/json', authorization: 'Bearer ' + ENV().CLOUDFLARE_RADAR_TOKEN }), () => !!ENV().CLOUDFLARE_RADAR_TOKEN],
+['gfw', GFW.BASE + 'vessels/search?query=7831410&datasets%5B0%5D=public-global-vessel-identity%3Alatest&limit=1', null,
+  () => ({ accept: 'application/json', authorization: 'Bearer ' + ENV().GFW_API_TOKEN }), () => !!ENV().GFW_API_TOKEN]);
 // Open-data sources of the cables job (37e-cables.mjs): Overpass's status page and a one-line Wikidata SPARQL ASK, sent
 // with the same identifying User-Agent and an Accept header (overpass-api.de answers a bare request with HTTP 406).
 const OPEN_DATA_HEADERS = (accept) => () => ({ accept, 'user-agent': cableUserAgent(ENV().SEC_USER_AGENT || 'contact not set') });
@@ -63,6 +69,8 @@ const OPEN_DATA_HEADERS = (accept) => () => ({ accept, 'user-agent': cableUserAg
 // while the weekly cables job read the interpreter without trouble (8 and 15 November). That job's own run record is the
 // check; a failed run raises the collector alert.
 PROBES.push(['wikidata', WIKIDATA_SPARQL + '?format=json&query=' + encodeURIComponent('ASK {}'), [200, 206], OPEN_DATA_HEADERS('application/sparql-results+json')]);
+// The probes this run makes: every fixed one, and a keyed one only while its token is set.
+export const activeProbes = () => PROBES.filter((p) => !p[4] || p[4]());
 // up | down | known_gap for one feed check ({feed, ok, status}). A known-gap feed whose check passes while the gap
 // expects a refusal is "up" (the block lifted); one that fails with an unexpected answer is "down".
 export function feedState(c) {
@@ -76,7 +84,7 @@ export async function jobHealth() {
   const t0 = Date.now(), at = new Date().toISOString();
   const now = Math.floor(Date.now() / 1000);
   let infocon = null;
-  const checks = await pool(PROBES, 8, async ([feed, url, okc, hdrs]) => {
+  const checks = await pool(activeProbes(), 8, async ([feed, url, okc, hdrs]) => {
     // ThreatFox and URLhaus: the authenticated API with the key, else the gate (21 October 2026) without a request.
     if (url && url.startsWith('abuse:')) {
       const r = await abuseProbe(url.slice(6));

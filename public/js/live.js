@@ -179,6 +179,11 @@
   docLoader('live_leaksites', 'ThreatCluster\'s first-party leak-site crawl cross-checked against ransomware.live per group: claims in 30 days and in the shared window, matches, and corroboration counting first-party rows only, via threat-feeds /api/context.');
   docLoader('live_lists', 'Free IPv4 blocklists checked against the hosts on the threat map: entries, hosts matched, overlap with other operators\' lists and each list\'s role in the credibility count, via threat-feeds /api/context.');
   docLoader('live_blogs', 'First-party CTI blogs from the awesome_threat_intel_blogs list (CC BY 4.0): each blog\'s feed status and the last 7 days of item titles and links, via threat-feeds /api/context.');
+  // Cloudflare Radar (3.15.0): one "source" row per read, then outage, anomaly, hijack and leak rows over 7 days and the
+  // attack target locations. A document with configured false says the token is not set yet.
+  docLoader('live_radar', 'Cloudflare Radar over 7 days: Outage Center disruptions, traffic anomalies, high-confidence BGP hijacks, the largest route leaks and the locations most targeted by mitigated attacks, via threat-feeds /api/context. Data CC BY-NC 4.0, Cloudflare Radar.');
+  // Global Fishing Watch (3.15.0): one "area" row per chokepoint or theater sea, then the AIS gap and loitering events.
+  docLoader('live_gfw', 'Global Fishing Watch vessel activity at the oil-transit chokepoints and in the theaters\' seas: AIS vessel presence by type over the last 7 days against the 28 before, SAR dark detections, AIS gaps classed as likely intentional and loitering events, via threat-feeds /api/context. Powered by Global Fishing Watch (CC BY-NC 4.0).');
   docLoader('live_osswatch', 'Open-source disclosures from OSV.dev, oss-security and HackerOne Hacktivity set against their CVE records, with reach from ecosyste.ms and OSS-Fuzz, via threat-feeds /api/context.');
   docLoader('live_psirt', 'Vendor PSIRT and national CERT advisory feeds read from each publisher: title, link, date and CVE identifiers, with CVEs listed in CISA KEV marked, via threat-feeds /api/context.');
   docLoader('live_triage', 'Machine triage of collected titles by a free hosted language model under deterministic checks: relevance, vector, theater and actors per title, unreviewed, with the tier\'s evaluation against analyst labels, via threat-feeds /api/context.');
@@ -492,6 +497,10 @@
     lanes: 'Relationship temperatures (Theaters)', ofac_recent_actions: 'OFAC Recent Actions (Theaters)',
     urlhaus: 'Malware hosts layer', 'job:gdelt': 'Conflict arcs and intensity', 'job:infra': 'Infrastructure layers', 'job:health': 'This uptime record, Infocon',
     'job:ioda': 'Internet outages layer', 'job:snap': 'Last-good copies of the live feeds', 'job:retention': 'Database housekeeping',
+    osv: 'Open-source disclosure watch (Vulnerabilities)', cve_services: 'Open-source disclosure watch: CVE record states', hackerone: 'Open-source disclosure watch: Hacktivity',
+    'job:osswatch': 'Open-source disclosure watch (Vulnerabilities)',
+    cloudflare_radar: 'Routing and traffic anomalies (Map)', 'job:radar': 'Routing and traffic anomalies (Map)',
+    gfw: 'Vessel activity at the chokepoints (Theaters)', 'job:gfw': 'Vessel activity at the chokepoints (Theaters)',
   };
   dash.calc('live_collector_uptime', {
     title: 'Collector uptime record',

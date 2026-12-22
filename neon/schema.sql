@@ -178,3 +178,6 @@ CREATE TABLE IF NOT EXISTS ti.osw_seen (id text PRIMARY KEY, modified text NOT N
 CREATE TABLE IF NOT EXISTS ti.pkg_reach (system text NOT NULL, name text NOT NULL, ok boolean NOT NULL, critical boolean, rank real, dependents int, dependent_repos int,
   downloads bigint, checked_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (system, name));
 INSERT INTO ti.lease (job) VALUES ('osswatch') ON CONFLICT DO NOTHING;
+-- Cloudflare Radar and Global Fishing Watch (3.15.0, 37s-radar.mjs and 37t-gfw.mjs). Radar events share ti.disruption
+-- with IODA (sources cf_outage, cf_anomaly, cf_hijack, cf_leak); GFW keeps one ti.kv row per area (gfw:area:<id>).
+INSERT INTO ti.lease (job) VALUES ('radar'), ('gfw') ON CONFLICT DO NOTHING;

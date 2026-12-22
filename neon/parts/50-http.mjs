@@ -21,6 +21,10 @@ Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, sig
 // Open-source disclosure watch (3.14.0, 37r-osswatch.mjs): every three hours in the :04 quarter hour (02:04, 05:04 ...).
 JOBS.osswatch = jobOsswatch;
 LEASE_S.osswatch = 240;
+// Cloudflare Radar (37s-radar.mjs) hourly and Global Fishing Watch (37t-gfw.mjs) every second hour, both in the :34
+// quarter hour (3.15.0). Each publishes a "not configured" document and makes no request until its token is set.
+Object.assign(JOBS, { radar: jobRadar, gfw: jobGfw });
+Object.assign(LEASE_S, { radar: 120, gfw: 210 });
 export async function runJob(job, opts = {}) {
   const fn = JOBS[job];
   if (!fn) return { job, ok: false, error: 'unknown job' };
@@ -89,6 +93,8 @@ export function plan(at) {
   if (m < 15) jobs.push('foresight');
   // Open-source disclosures against the CVE record (37r-osswatch.mjs), every third hour at :04.
   if (m < 15 && h % 3 === 2) jobs.push('osswatch');
+  if (m >= 30 && m < 45) jobs.push('radar');
+  if (m >= 30 && m < 45 && h % 2 === 1) jobs.push('gfw');
   jobs.push('reports');
   return jobs;
 }
@@ -202,6 +208,13 @@ const PROBE_TARGETS = (t) => ({
   tor_exits: 'https://check.torproject.org/torbulkexitlist',
   blogs_readme: 'https://raw.githubusercontent.com/muchdogesec/awesome_threat_intel_blogs/main/README.md',
 });
+// Diagnostic probes of the keyed sources (3.15.0), never a data source: one small read each with the job's own token.
+const KEYED_PROBES = {
+  radar_outages: { env: 'CLOUDFLARE_RADAR_TOKEN', req: (t) => ({ url: RADAR.BASE + 'annotations/outages?dateRange=7d&limit=3&format=json', headers: { accept: 'application/json', authorization: 'Bearer ' + t } }) },
+  radar_hijacks: { env: 'CLOUDFLARE_RADAR_TOKEN', req: (t) => ({ url: RADAR.BASE + 'bgp/hijacks/events?dateRange=7d&minConfidence=8&per_page=3&format=json', headers: { accept: 'application/json', authorization: 'Bearer ' + t } }) },
+  gfw_presence: { env: 'GFW_API_TOKEN', req: (t) => { const q = gfwRequests(gfwAreas()[0], new Date().toISOString().slice(0, 10)).presence; return { url: q.url, method: 'POST', body: JSON.stringify(q.body), headers: { accept: 'application/json', 'content-type': 'application/json', authorization: 'Bearer ' + t } }; } },
+  gfw_gaps: { env: 'GFW_API_TOKEN', req: (t) => { const q = gfwRequests(gfwAreas()[0], new Date().toISOString().slice(0, 10)).gaps; return { url: q.url, method: 'POST', body: JSON.stringify(q.body), headers: { accept: 'application/json', 'content-type': 'application/json', authorization: 'Bearer ' + t } }; } },
+};
 async function status() {
   const [runs, leases, files, size, geoN, infraN] = await sqlTx([
     [`SELECT job, started_at, ms, ok, left(detail::text, 400) AS detail FROM ti.run ORDER BY started_at DESC LIMIT 30`],
@@ -308,7 +321,18 @@ export default {
           }
           return json({ target: name, page: page.status, scripts: srcs.length, out });
         }
-        if (!targets[name]) return json({ error: 'unknown target', targets: Object.keys(targets).concat(['firms_status', 'firms_sample', 'sec_fts', 'nga_bundle']) }, 400);
+        // Keyed sources (3.15.0): the token travels in a header, so nothing in the answer needs redacting; without the token
+        // the probe says so and makes no request.
+        const keyed = KEYED_PROBES[name];
+        if (keyed) {
+          const tok = ENV()[keyed.env] || '';
+          if (!tok) return json({ target: name, ok: false, error: keyed.env + ' is not set' });
+          const q = keyed.req(tok);
+          const r = await get(q.url, { timeout: 45000, method: q.method || 'GET', headers: q.headers, body: q.body });
+          const body = r.text || '';
+          return json({ target: name, url: q.url, ok: r.ok, status: r.status, ms: r.ms, error: r.error, bytes: body.length, head: body.split(tok).join('***').slice(0, 3500) });
+        }
+        if (!targets[name]) return json({ error: 'unknown target', targets: Object.keys(targets).concat(['firms_status', 'firms_sample', 'sec_fts', 'nga_bundle'], Object.keys(KEYED_PROBES)) }, 400);
         const r = await get(targets[name], { timeout: 20000 });
         // ?find=<text> shows the body around the first match, ?from=<n> from that offset; the head otherwise.
         const body = r.text || '', find = url.searchParams.get('find') || '', at = find ? Math.max(0, body.indexOf(find) - 200) : Math.max(0, +url.searchParams.get('from') || 0);
