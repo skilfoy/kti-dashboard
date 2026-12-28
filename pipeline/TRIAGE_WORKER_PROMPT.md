@@ -2,7 +2,7 @@
 
 This is the prompt of the scheduled Claude session that labels headlines on the owner's Claude subscription
 (collector 3.11.2, `TRIAGE_WORKER` in `neon/parts/37f-triage.mjs`). The free models label the newest titles. This
-session takes the oldest ones, the titles closest to leaving the 30-day label window. It needs no key of its own: it
+session takes the oldest ones, the titles closest to leaving the 45-day label window. It needs no key of its own: it
 reads and writes two kinds of `ti.kv` row through the owner's Neon connector, and never touches `ti.triage`. The
 collector's triage run, every quarter hour, checks each label with the same rules as a model answer and stores only
 those that pass. The same run then opens the next batch.
