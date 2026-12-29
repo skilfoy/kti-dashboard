@@ -16,6 +16,7 @@ const steps = [
   ['collector alert workflow', process.execPath, ['test/alert_test.mjs', '.']],
   ['lead watch', process.execPath, ['test/lead_watch_test.mjs', '.']],
   ['reassessment watch', py, ['-I', 'pipeline/reassessment_watch.py', '--self-test']],
+  ['feeds watch', py, ['-I', 'pipeline/feeds_watch.py', '--self-test']],
   ['citation verification', py, ['-I', 'pipeline/verify_citations.py', '--self-test']],
   ['citation repair queue', py, ['-I', 'pipeline/citation_queue.py', '--self-test']],
   ['source network builder', py, ['-I', 'pipeline/feeds_build.py', '--self-test']],

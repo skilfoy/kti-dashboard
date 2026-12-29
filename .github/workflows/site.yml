@@ -93,8 +93,9 @@ jobs:
           print("stale=" + ("true" if hours > 9 or missing else "false"))
           EOF
 
-      # A failed rebuild leaves the restored datasets in place, so the site still deploys with the last good feeds;
-      # site_build.py stops the run when a dataset is missing altogether.
+      # A step that fails leaves its restored datasets in place, so the site still deploys with the last good ones;
+      # site_build.py stops the run when a dataset is missing altogether. The "Feeds watch" workflow raises an issue when
+      # a dataset on the public site grows old.
       - name: Rebuild feeds from their sources
         id: rebuild
         if: >-
@@ -107,10 +108,11 @@ jobs:
 
       - name: Note a failed rebuild
         if: steps.rebuild.outcome == 'failure'
-        run: echo "::warning::The feed rebuild failed; this run uses the last good feeds. See the Rebuild step log and feeds/_build.json."
+        run: echo "::warning::Part of the feed rebuild failed; this run uses the last good datasets of the steps that failed. See the Rebuild step log and feeds/_build.json."
 
+      # Saved after a failure too: the steps that worked are new, and a failed step's datasets stand as they were.
       - name: Save built feeds
-        if: steps.rebuild.outcome == 'success'
+        if: steps.rebuild.outcome == 'success' || steps.rebuild.outcome == 'failure'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: feeds

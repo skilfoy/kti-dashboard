@@ -3,8 +3,9 @@
 
 Run: python3 -I fetch_cvelist.py RAW5 YYYY-MM-DD
 The CVE Program publishes each day's full set as a release asset of CVEProject/cvelistV5: release cve_<DAY>_0000Z
-carries <DAY-1>_all_CVEs_at_midnight.zip.zip (about 670 MB in November 2026), a zip holding cves.zip. The newest of the
-last three days that answers is taken; RAW5/cvelist.json records which. Downloads are untrusted data: the archive is
+carries <DAY>_all_CVEs_at_midnight.zip.zip (about 670 MB in November 2026), a zip holding cves.zip. Until early December
+2026 the file carried <DAY-1> in its name, so that name is tried second. The newest of the last three days that answers is
+taken; RAW5/cvelist.json records which. Downloads are untrusted data: the archive is
 only read by build_baserates.py, never executed.
 """
 import datetime as dt
@@ -22,23 +23,28 @@ outer = os.path.join(RAW5, "cvelist_all.zip")
 inner = os.path.join(RAW5, "cves.zip")
 
 
-def asset(day):
+def assets(day):
+    """The release tag, its last full day, and the archive's address under each name it has had, newest first."""
     prev = day - dt.timedelta(days=1)
-    return f"cve_{day.isoformat()}_0000Z", f"{BASE}/cve_{day.isoformat()}_0000Z/{prev.isoformat()}_all_CVEs_at_midnight.zip.zip", prev.isoformat()
+    tag = f"cve_{day.isoformat()}_0000Z"
+    return tag, prev.isoformat(), [f"{BASE}/{tag}/{d.isoformat()}_all_CVEs_at_midnight.zip.zip" for d in (day, prev)]
 
 
 got = None
 for back in range(3):
-    tag, url, as_of = asset(TODAY - dt.timedelta(days=back))
+    tag, as_of, urls = assets(TODAY - dt.timedelta(days=back))
     tmp = outer + ".part"
-    r = subprocess.run(["curl", "-sS", "-f", "-L", "--retry", "2", "--max-time", "900", "-o", tmp, url], capture_output=True, text=True)
-    if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 50_000_000:
-        os.replace(tmp, outer)
-        got = {"tag": tag, "url": url, "as_of": as_of, "bytes": os.path.getsize(outer)}
+    for url in urls:
+        r = subprocess.run(["curl", "-sS", "-f", "-L", "--retry", "2", "--max-time", "900", "-o", tmp, url], capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 50_000_000:
+            os.replace(tmp, outer)
+            got = {"tag": tag, "url": url, "as_of": as_of, "bytes": os.path.getsize(outer)}
+            break
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        print(f"{url.rsplit('/', 1)[1]}: not available ({(r.stderr or '').strip()[:160] or 'too small'})", flush=True)
+    if got:
         break
-    if os.path.exists(tmp):
-        os.remove(tmp)
-    print(f"{tag}: not available ({(r.stderr or '').strip()[:160] or 'too small'})", flush=True)
 if not got:
     sys.exit("no CVE List V5 midnight archive in the last three days")
 with zipfile.ZipFile(outer) as z:

@@ -48,6 +48,7 @@ ledger = load_json(os.path.join(a.authored, "ledger.json")) or []
 judged_at = ledger[-1]["at"] if ledger and isinstance(ledger[-1], dict) and ledger[-1].get("at") else None
 feed_build = load_json(os.path.join(a.feeds, "_build.json")) or {}
 feeds_at = feed_build.get("at")
+datasets_at = feed_build.get("datasets_at") or {}  # when each machine-built dataset was last written
 
 catalog, missing, total = {}, [], 0
 for ds, (title, desc) in D.items():
@@ -77,8 +78,9 @@ for ds, (title, desc) in D.items():
             entry["updated"] = {"at": judged_at, "by": "Daily reassessment"}
     else:
         entry["schedule"], entry["staleAfterHours"] = FEED_SCHEDULE, 48
-        if feeds_at:
-            entry["updated"] = {"at": feeds_at, "by": "Site build"}
+        at = now if ds == "verification" else datasets_at.get(ds) or feeds_at  # the citation check runs with every build
+        if at:
+            entry["updated"] = {"at": at, "by": "Site build"}
     catalog[ds] = entry
 for ds, (title, desc, url) in Q.items():
     if not url.startswith("/api/"):
@@ -88,7 +90,8 @@ for ds, (title, desc, url) in Q.items():
 if missing and not a.allow_missing:
     sys.exit("missing datasets: " + ", ".join(missing))
 site = {"title": "Global threat intelligence", "built": now, "commit": a.commit[:12] if a.commit else None,
-        "feeds": {"at": feeds_at, "steps": {k: v.get("status") for k, v in (feed_build.get("steps") or {}).items()}},
+        "feeds": {"at": feeds_at, "attempted": feed_build.get("attempted"), "steps": {k: v.get("status") for k, v in (feed_build.get("steps") or {}).items()},
+                  "steps_ok_at": feed_build.get("steps_ok_at") or {}},
         "params": PARAMS, "datasets": catalog}
 json.dump(site, open(os.path.join(a.out, "site.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"site.json: {sum(1 for d in catalog.values() if d['kind'] == 'file')} files ({total / 1e6:.1f} MB), "

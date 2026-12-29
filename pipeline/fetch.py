@@ -24,7 +24,7 @@ failures = []
 def get(url, path, timeout=300):
     tmp = path + ".part"
     for _ in range(3):
-        r = subprocess.run(["curl", "-sS", "-f", "--max-time", str(timeout), "-o", tmp, url], capture_output=True, text=True)
+        r = subprocess.run(["curl", "-sS", "-f", "-L", "--max-time", str(timeout), "-o", tmp, url], capture_output=True, text=True)
         if r.returncode == 0 and os.path.getsize(tmp) > 0:
             os.replace(tmp, path)
             return True
@@ -75,7 +75,8 @@ for e in feed:
 many(pairs)
 
 # Second directory: enrichment and snapshots
-get(f"{GH}/t0sche/cvss-bt/main/cvss-bt.csv", os.path.join(RAW2, "cvss-bt.csv"), 400)
+# CVSS-BT left its repository for the releases page in December 2026 (about 110 MB, one release a day)
+get("https://github.com/t0sche/cvss-bt/releases/latest/download/cvss-bt.csv", os.path.join(RAW2, "cvss-bt.csv"), 400)
 get(f"{GH}/MISP/misp-galaxy/main/clusters/threat-actor.json", os.path.join(RAW2, "misp_threat_actor.json"), 120)
 # Malpedia malware families with synonyms (the MISP galaxy cluster), for the entity gazetteer (build_gazetteer.py)
 get(f"{GH}/MISP/misp-galaxy/main/clusters/malpedia.json", os.path.join(RAW2, "misp_malpedia.json"), 120)
