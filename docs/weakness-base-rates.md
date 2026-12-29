@@ -15,8 +15,8 @@ forecast for any single CVE and sets no level or judgment.
 
 | Input | Source | Fetched by |
 | --- | --- | --- |
-| Every CVE record (state, publication date, CNA, affected vendor and product, CWE) | CVE List V5 daily archive: release `cve_<day>_0000Z` of CVEProject/cvelistV5, asset `<day-1>_all_CVEs_at_midnight.zip.zip` (about 670 MB, 430,000 records in November 2026) | `pipeline/fetch_cvelist.py` |
-| Exploitation, weaponization and PoC signals for every CVE | t0sche/cvss-bt (`cvss-bt.csv`: CISA KEV, VulnCheck KEV, Metasploit, Nuclei, Exploit-DB, GitHub PoC) | `pipeline/fetch.py` |
+| Every CVE record (state, publication date, CNA, affected vendor and product, CWE) | CVE List V5 daily archive: release `cve_<day>_0000Z` of CVEProject/cvelistV5, asset `<day>_all_CVEs_at_midnight.zip.zip` (`<day-1>` in the name until early December 2026) (about 670 MB, 430,000 records in November 2026) | `pipeline/fetch_cvelist.py` |
+| Exploitation, weaponization and PoC signals for every CVE | t0sche/cvss-bt (`cvss-bt.csv`, from its latest release: CISA KEV, VulnCheck KEV, Metasploit, Nuclei, Exploit-DB, GitHub PoC) | `pipeline/fetch.py` |
 | CISA KEV catalog | cisagov/kev-data | `pipeline/fetch.py` |
 | The rows to annotate | `kev.json` and `early_warning.json` from `build_data.py` | the same build |
 

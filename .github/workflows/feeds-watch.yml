@@ -1,0 +1,59 @@
+# Feeds watch, without a model. Three times a day, after the Site workflow's rebuild slots: are the machine-built datasets
+# on the public site current? One GitHub issue, labelled feeds-alert, stays open while the answer is no; it is commented
+# when the detail changes and closed with a comment when every dataset is current again.
+# From 7 December 2026 the rebuild failed for three weeks while the Site workflow, which then deploys the last good
+# datasets, stayed green. This is the alarm for that. pipeline/feeds_watch.py holds the rule and its self-test runs in the
+# offline suite.
+name: Feeds watch
+
+on:
+  schedule:
+    - cron: "47 4,12,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: feeds-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Judge the public site and reconcile the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: "Site: machine-built datasets out of date"
+          LABEL: feeds-alert
+        run: |
+          # An unreachable site fails this run rather than opening an issue: it says nothing about the datasets.
+          curl -sS -f --retry 3 --retry-all-errors --max-time 60 -o site.json https://intel.kilfoycyber.com/site.json
+          python3 -I pipeline/feeds_watch.py site.json | tee watch.json
+          ok=$(python3 -c "import json; print(json.load(open('watch.json'))['ok'])")
+          python3 - > body.md <<'PY'
+          import json
+          w = json.load(open("watch.json"))
+          print("\n".join(["Machine-built datasets on the public site are out of date.", ""] + ["- " + p for p in w["problems"]] + ["",
+              "Read the step \"Rebuild feeds from their sources\" in the newest Site run: it prints each step's error. Rule: pipeline/feeds_watch.py. This issue closes with a comment when every dataset is current."]))
+          PY
+          gh label create "$LABEL" --color B60205 --description "Machine-built datasets on the public site are out of date" 2>/dev/null || true
+          number=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          if [ "$ok" = "True" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Cleared at $(date -u +%FT%TZ): every machine-built dataset on the public site is current."; fi
+            echo "datasets current"
+          elif [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --label "$LABEL" --body-file body.md
+          elif ! gh issue view "$number" --json body --jq .body | diff -q - body.md > /dev/null; then
+            gh issue edit "$number" --body-file body.md
+            gh issue comment "$number" --body "Detail changed at $(date -u +%FT%TZ). See the issue body."
+          fi

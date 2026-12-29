@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.16.2 (29 December 2026)
+
+- **Machine-built datasets refresh again.** About 30 datasets, CISA KEV, early warning, ATT&CK, ransomware groups and ICS advisories among them, had stood still since 7 December.
+  - **Cause.** CVSS-BT moved `cvss-bt.csv` from its repository to its releases page, so the first download step failed and every build that needs it was skipped. The build now reads the latest release.
+  - **Weakness base rates.** The CVE List's daily archive now carries its own day in its name. The build asks for that name first, then the earlier one.
+- **A failed rebuild no longer goes unseen.**
+  - The new "Feeds watch" workflow reads the public site three times a day. It keeps one issue open while a machine-built dataset is more than 48 hours old or a rebuild step has not worked for 24 hours.
+  - One failed step no longer discards the steps that worked. The workflow saves the datasets after a partial failure, and a failed step's datasets are put back as they stood.
+  - Each dataset's "updated" time is now its own, not the whole build's.
+
 ## 3.16.1 (29 December 2026)
 
 - **Thermal anomalies no longer empty at midnight UTC.** The collector asked NASA FIRMS for one day, which its API defines as today's UTC date, while the page says 24 hours. The layer read 0 on every run between 00:00 and 03:00 UTC over the 30 days checked. It now asks for two dates and keeps the last 24 hours.
