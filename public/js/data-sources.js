@@ -11,7 +11,7 @@
   };
   const STATUS_LABEL = { live: 'Live', known_gap: 'Known gap', held: 'Held', candidate: 'Candidate', declined: 'Declined', not_implemented: 'Not implemented' };
   const ACCESS_LABEL = { open: 'Open', registration: 'Registration', key: 'Key' };
-  const WHERE = { neon_function_variable: 'collector (Neon) variable', github_secret: 'GitHub secret', github_environment_secret: 'GitHub environment secret', none: 'not stored' };
+  const WHERE = { neon_function_variable: 'collector variable', github_secret: 'GitHub secret', github_environment_secret: 'GitHub environment secret', none: 'not stored' };
   const safeUrl = (u) => (/^https?:\/\//.test(String(u || '')) ? u : null);
   let REG = null, LIVE = {};
 

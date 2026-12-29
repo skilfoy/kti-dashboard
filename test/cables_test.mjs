@@ -171,7 +171,8 @@ const doc = () => JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/cables.jso
 // ---------------------------------------------------------------- the route: store-first, terms on every answer, GeoJSON
 {
   const stored = doc();
-  const COLLECTOR = 'https://br-summer-scene-b8t048y2-ti.compute.c-14.us-east-1.aws.neon.tech';
+  const COLLECTOR = 'https://collector.example.test:8443';
+  process.env.TI_COLLECTOR_URL = COLLECTOR;
   const real = globalThis.fetch;
   let present = true;
   globalThis.fetch = async (u) => { if (String(u).startsWith(COLLECTOR + '/doc/cables')) return present ? resp(200, zlib.gzipSync(Buffer.from(JSON.stringify(stored)))) : resp(404, { error: 'missing' }); throw new Error('unexpected ' + u); };

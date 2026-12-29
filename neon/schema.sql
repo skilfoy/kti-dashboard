@@ -1,5 +1,4 @@
--- Neon project threat-intel (square-breeze-55687399), branch main, database threatintel. Applied by the owner role
--- through the Neon connector; the collector connects as ti_app, which holds DML on schema ti and nothing else.
+-- Database threatintel on the collector's own host. Applied by the owner role; the collector connects as ti_app, which holds DML on schema ti and nothing else.
 CREATE SCHEMA IF NOT EXISTS ti;
 
 -- GDELT: one row per 15-minute export processed; aggregates per slot for the armed-actor material-conflict filter.

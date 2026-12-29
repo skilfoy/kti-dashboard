@@ -9,7 +9,8 @@ const OPERATOR = 'threat-feeds-skilfoys-projects.vercel.app', PUBLIC = 'intel.ex
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
 
-const COLLECTOR = 'https://br-summer-scene-b8t048y2-ti.compute.c-14.us-east-1.aws.neon.tech';
+const COLLECTOR = 'https://collector.example.test:8443';
+process.env.TI_COLLECTOR_URL = COLLECTOR + '/';
 const now = Date.now();
 const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
 const docs = {
@@ -30,7 +31,7 @@ const docs = {
     { kind: 'alert', id: 'A-2', watch: 'W-7A', pir: 'PIR-7', subject: 'actor:G1015', headline: 'Scattered Spider arrests', opened_at: iso(60), links: [] }] },
   'snap-ofac': { source: 'OFAC', type: 'ofac', generated: iso(400), count: 1, rows: [{ id: '20261001', title: 'Old stored action' }] },
 };
-const state = { collectorDown: false, upstreamDown: new Set(), seenAuth: [], puts: [], cyberEmpty: false, enrichUrls: [] };
+const state = { collectorDown: false, upstreamDown: new Set(), seenAuth: [], cyberEmpty: false, enrichUrls: [] };
 const resp = (status, body, headers = {}) => new Response(Buffer.isBuffer(body) || typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
 global.fetch = async (url, opts = {}) => {
   const u = String(url);
@@ -51,7 +52,6 @@ global.fetch = async (url, opts = {}) => {
     }
     return resp(404, { error: 'not found' });
   }
-  if (u.includes('.storage.c-14.us-east-1.aws.neon.tech/ti-docs/')) { state.puts.push({ u, bytes: Buffer.from(opts.body).length, type: h['content-type'] }); return resp(200, ''); }
   for (const d of state.upstreamDown) if (u.includes(d)) return resp(503, 'down');
   if (u.startsWith('https://feodotracker.abuse.ch/downloads/ipblocklist.json')) return resp(200, [{ ip_address: '185.220.101.7', port: 443, status: 'online', country: 'DE', as_name: 'X', first_seen: '2026-10-01 10:00:00', last_online: '2026-10-17', malware: 'QakBot' }]);
   // abuse.ch closed the keyless ThreatFox export on 21 October 2026.
@@ -248,12 +248,16 @@ function call(file, query, headers = { 'x-vercel-oidc-token': 'test.oidc.token' 
   r = await call('admin.js', { op: 'sha' });
   const built = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(TF, 'neon', 'collector.mjs'))).digest('hex');
   ok(r.code === 200 && r.body.assets.code.sha256 === built && r.body.assets.atlas.bytes > 500000, 'admin sha is the joined parts, identical to the tested build');
-  r = await call('admin.js', { op: 'push', asset: 'code', u: 'https://evil.example/ti-docs/code/collector.mjs?sig=1' });
-  ok(r.code === 400, 'push refuses foreign hosts');
-  r = await call('admin.js', { op: 'push', asset: 'code', u: 'https://br-summer-scene-b8t048y2.storage.c-14.us-east-1.aws.neon.tech/ti-docs/ref/num2iso.json?sig=1' });
-  ok(r.code === 400, 'push refuses a URL for a different object');
-  r = await call('admin.js', { op: 'push', asset: 'code', u: 'https://br-summer-scene-b8t048y2.storage.c-14.us-east-1.aws.neon.tech/ti-docs/code/collector.mjs?X-Amz-Signature=abc' });
-  ok(r.code === 200 && r.body.sha256 === built && state.puts.length === 1 && state.puts[0].type === 'text/javascript', 'push uploads the collector');
+  r = await call('admin.js', { op: 'push', asset: 'code', u: 'https://bucket.example.test/ti-docs/code/collector.mjs?sig=1' });
+  ok(r.code === 400 && r.body.error === 'unknown op', 'the retired push operation is refused');
+  // Without TI_COLLECTOR_URL nothing is called: the store reports it and the live paths still serve.
+  delete process.env.TI_COLLECTOR_URL;
+  const asked = state.seenAuth.length;
+  r = await call('admin.js', { op: 'doc', name: 'threatmap' });
+  ok(r.code === 502 && r.body.reason === 'collector_not_configured' && state.seenAuth.length === asked, 'no collector address: reported, no request sent');
+  r = await call('threatmap.js', {});
+  ok(r.code === 200 && r.body.served_from === 'live' && state.seenAuth.length === asked, 'no collector address: the map falls back to live');
+  process.env.TI_COLLECTOR_URL = COLLECTOR + '/';
   r = await call('admin.js', { op: 'run', job: 'gdelt', backfill: '1' });
   ok(r.code === 200 && r.body.jobs[0].job === 'gdelt', 'run relayed');
   r = await call('admin.js', { op: 'doc', name: 'threatmap', kind: 'node', n: '5' });
@@ -262,8 +266,6 @@ function call(file, query, headers = { 'x-vercel-oidc-token': 'test.oidc.token' 
   // ---------------------------------------------------------------- the public host
   r = await call('admin.js', { op: 'whoami' }, undefined, PUBLIC);
   ok(r.code === 404 && r.body.error === 'not_found', 'admin does not exist on the public host');
-  r = await call('admin.js', { op: 'push', asset: 'code', u: 'https://br-summer-scene-b8t048y2.storage.c-14.us-east-1.aws.neon.tech/ti-docs/code/collector.mjs?X-Amz-Signature=abc' }, undefined, PUBLIC);
-  ok(r.code === 404 && state.puts.length === 1, 'admin push refused on the public host, nothing uploaded');
   r = await call('admin.js', { op: 'whoami' }, undefined, 'threat-feeds.vercel.app.example.org');
   ok(r.code === 404, 'a host that only contains vercel.app is public');
   r = await call('index.js', {}, undefined, PUBLIC);

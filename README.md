@@ -12,14 +12,14 @@ GitHub (skilfoy/kti-dashboard, public since 22 November 2026)
   pipeline/             builds the machine-collected datasets and the site data
   public/               the static site: page, runtime, styles, vendored d3
   api/ lib/             threat-feeds: the site's live-data service (Vercel functions)
-  neon/                 the collector (a Neon Function every 15 minutes, with Postgres and a bucket); its entities job
+  neon/                 the collector (every 15 minutes, with Postgres and a document store; the folder keeps the name
+                        of its first host, retired 29 December 2026); its entities job
                         builds the entity graph over everything collected (docs/entity-graph.md); its sigma job
                         drafts Sigma rules from current reporting under deterministic checks (docs/sigma-drafts.md); its
                         foresight job threatcasts each high-level theater's futures and signposts (docs/threatcasting.md); its
                         translate job puts non-English titles into English for search and matching (docs/non-english.md); its
                         osswatch job sets open-source disclosures against their CVE records (docs/oss-disclosure-watch.md)
-  .github/workflows/    Site: build, test, deploy; Collector alerts and Reassessment watch: issues without a model;
-                        Collector deploy: build and approval gate
+  .github/workflows/    Site: build, test, deploy; Collector alerts and Reassessment watch: issues without a model
 
 GitHub Actions (Site workflow)
   02:23, 10:23, 18:23 UTC  rebuild every machine-collected dataset from its public sources (cached between runs)
@@ -30,17 +30,17 @@ Vercel (Hobby, project threat-feeds)
   https://intel.kilfoycyber.com    the site and /api on one origin, public
   https://*.vercel.app             the same deployment, behind Vercel Authentication (operator side)
 
-Neon (project threat-intel)
-  Function ti + Postgres + bucket ti-docs: collects the live feeds the map and the service read
+Self-hosted collector (address in the Vercel variable TI_COLLECTOR_URL)
+  collector + Postgres + document store: collects the live feeds the map and the service read
 ```
 
 The page in `public/` was written for a dashboard runtime; `public/runtime/dash.js` provides that interface here: datasets listed in `site.json` (built JSON files under `/data`, and live queries to `/api`), derived tables recomputed in dependency order, per-viewer filters, refresh. Built files carry a content hash in their URL and are cached for a year; `site.json` is revalidated on every load.
 
 ## Open by design
 
-Every page, dataset and service route is public and readable from any origin: `/site.json` lists the datasets, `/data/<id>.json` serves each built one, and `/api/...` serves the live ones (the map's hosts with their addresses, on-demand enrichment through every analyzer. The one exception is `/api/admin`, the collector's control plane (run jobs, push code, read raw documents), which answers only on the project's `*.vercel.app` addresses behind Vercel Authentication (Standard Protection). Keep that protection on, and keep the Vercel project's name: the collector accepts this project's Vercel OIDC token by its owner, project and environment claims.
+Every page, dataset and service route is public and readable from any origin: `/site.json` lists the datasets, `/data/<id>.json` serves each built one, and `/api/...` serves the live ones (the map's hosts with their addresses, on-demand enrichment through every analyzer. The one exception is `/api/admin`, the collector's control plane (run jobs, read raw documents), which answers only on the project's `*.vercel.app` addresses behind Vercel Authentication (Standard Protection). Keep that protection on, and keep the Vercel project's name: the collector accepts this project's Vercel OIDC token by its owner, project and environment claims.
 
-Secrets live only where they are used: the collector's keys in the Neon Function environment, the deploy token in the repository's Actions secrets. None is in this repository.
+Secrets live only where they are used: the collector's keys in its own environment on its host, the deploy token in the repository's Actions secrets. None is in this repository.
 
 ## Run it locally
 
