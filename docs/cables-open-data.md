@@ -63,7 +63,7 @@ attribution "© OpenStreetMap contributors" is also in the data sources page's a
 1. Apply the two `CREATE TABLE` statements at the end of `neon/schema.sql` as the owner role (the `cables` lease row
    already exists in production). `ti_app` gets DML through the schema's default privileges; check with
    `has_table_privilege('ti_app', 'ti.cable', 'INSERT')`.
-2. Deploy the collector (the auto-deploy workflow, or the manual procedure in runbook section 8).
+2. Deploy the collector (runbook section 8).
 3. Run `/api/admin?op=run&job=cables` once rather than waiting for Sunday, and check the run detail (counts, mirror,
    Wikidata matches).
 

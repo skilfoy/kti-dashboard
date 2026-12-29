@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.16.0 (29 December 2026)
+
+- **Neon removed.** The collector, its database and its documents run on the owner's own machine, and the Neon project is deleted.
+  - **Address.** `lib/store.js` no longer carries a default collector address. It reads `TI_COLLECTOR_URL` from Vercel; without it the service sends no collector request and answers from its live fallbacks.
+  - **Deploys.** The "Collector auto-deploy" and "Collector deploy" workflows are gone, with their script, the Neon loader, the deploy plan and their tests. No workflow deploys the collector.
+  - **Operator endpoint.** `op=push`, which uploaded code to the Neon bucket, is removed from `/api/admin`.
+  - **Docs.** The README, runbook and secrets list describe the self-hosted collector. The collector's source stays in `neon/`.
+
 ## 3.14.0 (29 November 2026)
 
 - **Weakness base rates by product family.** The Vulnerabilities page now gives the exploitation rate of each weakness in each kind of product. It covers CVEs published in the 36 months that end 90 days before the build, so every CVE counted has had at least 90 days for exploitation evidence to appear.

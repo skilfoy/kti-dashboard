@@ -1,5 +1,5 @@
 # Joins threat-feeds/neon/parts/*.mjs (in lib/collector.js PARTS order) into threat-feeds/neon/collector.mjs, the build
-# the tests import and whose SHA-256 goes into the Neon function's TI_CODE_SHA256. Prints per-file SHA-1 for Vercel.
+# the tests import and whose SHA-256 identifies the bundle. Prints per-file SHA-1 for Vercel.
 import hashlib, os, re, sys
 root = sys.argv[1] if len(sys.argv) > 1 else 'threat-feeds'
 parts = re.search(r"PARTS = \[([^\]]+)\]", open(os.path.join(root, 'lib/collector.js')).read()).group(1)
