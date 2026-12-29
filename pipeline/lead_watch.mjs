@@ -18,7 +18,15 @@ const GENERIC = new Set(('group groups gang gangs hacker hackers actor actors th
   + 'campaign botnet stealer trojan spyware north south korean korea russian russia chinese china iranian iran israeli israel ukrainian ukraine american us usa uk european pro the and of new '
   + 'fbi cisa nsa doj europol interpol ncsc microsoft google apple amazon aws cisco fortinet ivanti citrix vmware oracle sap meta openai github cloudflare okta crowdstrike mandiant unit42 talos kaspersky sophos').split(' '));
 export const isNamedActor = (a) => String(a || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).some((x) => !GENERIC.has(x) && (x.length >= 3 || /\d/.test(x)));
-const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// True when `needle` occurs in `hay` with no letter or digit on either side. A plain scan, so no pattern is built from data.
+const isAlnum = (c) => /[a-z0-9]/.test(c || '');
+export function hasWord(hay, needle) {
+  if (!needle) return false;
+  for (let i = hay.indexOf(needle); i !== -1; i = hay.indexOf(needle, i + 1)) {
+    if (!isAlnum(hay[i - 1]) && !isAlnum(hay[i + needle.length])) return true;
+  }
+  return false;
+}
 
 // Leads worth an analyst's first look: relevance 3 and a KEV CVE, or an actor named in a ranked judgment's text.
 export function watchLeads(doc, judgments) {
@@ -31,8 +39,8 @@ export function watchLeads(doc, judgments) {
     if ((r.kev || []).length) why.push('names ' + r.kev.join(', ') + ', listed in CISA KEV');
     for (const a of r.actors || []) {
       if (String(a).length < 4 || !isNamedActor(a)) continue;
-      const re = new RegExp('(^|[^a-z0-9])' + esc(a.toLowerCase()) + '([^a-z0-9]|$)');
-      const js = ranked.filter((j) => re.test(text(j).toLowerCase())).map((j) => j.judgment_id);
+      const needle = a.toLowerCase();
+      const js = ranked.filter((j) => hasWord(text(j).toLowerCase(), needle)).map((j) => j.judgment_id);
       if (js.length) why.push(`names ${a}, which ${js.join(', ')} ${js.length > 1 ? 'name' : 'names'}`);
     }
     // A lead the tier ties to a theater that a ranked judgment is about (never the catch-all T-GLB).

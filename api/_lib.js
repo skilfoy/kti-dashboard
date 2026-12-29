@@ -3,6 +3,7 @@ const UA = 'threat-feeds/1.0 (+https://github.com/skilfoy; OSINT dashboard proxy
 
 // Open to any origin: the data is public and any page or tool may read it.
 function cors(res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
