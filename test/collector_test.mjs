@@ -995,6 +995,30 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   await db.query(`DELETE FROM ti.feed_volume WHERE feed LIKE 'vol_%'`);
 }
 
+// NASA FIRMS job through runJob: two UTC dates are asked for, the document counts only the last 24 hours, and the daily
+// cells keep both dates.
+{
+  const prevFetch = globalThis.fetch, prevKey = process.env.FIRMS_MAP_KEY, asked = [];
+  process.env.FIRMS_MAP_KEY = 'testkey';
+  const row = (hoursAgo, lat) => { const t = new Date(Date.now() - hoursAgo * 3600e3).toISOString(); return `${lat},30.0,330,0.4,0.4,${t.slice(0, 10)},${t.slice(11, 13) + t.slice(14, 16)},N20,VIIRS,n,2.0NRT,290,5,D`; };
+  const head = 'latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight';
+  globalThis.fetch = async (url, opts) => {
+    const u = String(url);
+    if (!u.startsWith('https://firms.modaps.eosdis.nasa.gov/')) return prevFetch(url, opts);
+    asked.push(u);
+    return new Response([head].concat(u.includes('/21.8,8.6,38.7,22.3/') ? [row(2, 13.05), row(23, 13.55), row(26, 14.05)] : []).join('\n'), { status: 200 });
+  };
+  const r = await M.runJob('fires', {});
+  globalThis.fetch = prevFetch;
+  if (prevKey === undefined) delete process.env.FIRMS_MAP_KEY; else process.env.FIRMS_MAP_KEY = prevKey;
+  const sdn = (r.aois || []).find((x) => x.id === 'T-SDN');
+  ok(r.ok && asked.length === M.FIRMS_AOI.length && asked.every((u) => u.endsWith('/2')), 'FIRMS asked for two UTC dates per area ' + JSON.stringify(r).slice(0, 300));
+  ok(sdn && sdn.n === 2, 'only the last 24 hours are counted ' + JSON.stringify(sdn));
+  const cells = (await db.query(`SELECT count(*)::int AS n FROM ti.fire_cell WHERE aoi = 'T-SDN'`)).rows[0].n;
+  const vol = (await db.query(`SELECT n FROM ti.feed_volume WHERE feed = 'firms_24h'`)).rows;
+  ok(cells === 3 && vol.length === 1 && Number(vol[0].n) === 2, 'daily cells keep both dates; the 24-hour count is recorded ' + JSON.stringify({ cells, vol }));
+}
+
 // Infra collapse guard: URLhaus answers with a handful of hosts against a baseline near 100 at this hour. The layer keeps
 // its hosts from the last 3 hours (flagged stale) beside the new ones, names the collapse, and records what the answer held.
 {

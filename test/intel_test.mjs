@@ -42,6 +42,11 @@ ok(doc.rows.filter((r) => r.novel).length === 1 && doc.rows.every((r) => r.kind 
 const young = M.firmsDoc({ per: [{ aoi, ok: true, pts: pts.map((p) => ({ ...p })) }], prior: [], series: [], firstDay: { 'T-UKR': '2026-10-20' }, now });
 ok(young.aois[0].novelty_judged === false && young.aois[0].novel_cells === 0, 'novelty withheld until 7 days of cells exist');
 ok(/acknowledge/.test(doc.credit) && /many causes/.test(doc.method), 'FIRMS credit line and cause caveat');
+// Just after 00:00 UTC the last 24 hours are still yesterday's detections: the layer must not restart from zero.
+const at24 = (iso) => M.firmsLast24h(f.rows, Date.parse(iso)).length;
+ok(M.FIRMS_DAYS === 2 && at24('2026-10-22T00:30:00Z') === 3, 'after midnight UTC the previous evening and day still count');
+ok(at24('2026-10-22T03:00:00Z') === 1 && at24('2026-10-22T10:48:00Z') === 0 && at24('2026-10-21T02:00:00Z') === 2, 'only the last 24 hours count, nothing older or later');
+ok(M.firmsLast24h([{ at: null }], now).length === 0, 'a detection without a time is left out');
 
 // ---------------------------------------------------------------- maritime (MARAD table rows as listed 22 October 2026)
 const MARAD = `<table><thead><tr><th>Title</th><th>Status</th><th>Effective Date</th><th>Expire Date</th></tr></thead><tbody>
