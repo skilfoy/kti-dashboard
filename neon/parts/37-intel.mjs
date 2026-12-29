@@ -125,15 +125,19 @@ export function firmsDoc({ per, prior, series, firstDay, now = Date.now() }) {
     method: 'Detections in the last 24 hours inside each area of interest, kept to the theater countries by point-in-polygon. A cell is 0.1 degree. Novel means a cell with a detection in the last 48 hours and none in the 30 days before; it is judged once the collector holds 7 days of cells. Thermal anomalies have many causes (agricultural burning, wildfire, gas flares, industry); a detection is a fire or hot spot of any cause, and only corroboration ties one to a strike.',
     generated: new Date(now).toISOString(), served_from: 'store', today, aois, count: rows.length, rows };
 }
+// The area API counts days by UTC date: a range of 1 is today only, so it empties at 00:00 UTC until the day's first
+// passes are published. The collector asks for two dates and keeps the detections of the last 24 hours.
+export const FIRMS_DAYS = 2;
+export const firmsLast24h = (pts, now = Date.now()) => pts.filter((p) => { const t = Date.parse(p.at || ''); return t > now - IX_DAY && t <= now; });
 async function firmsArea(key, aoi, src) {
-  const r = await get(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/${src}/${aoi.bbox.join(',')}/1`, { timeout: 30000 });
+  const r = await get(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/${src}/${aoi.bbox.join(',')}/${FIRMS_DAYS}`, { timeout: 30000 });
   const redact = (s) => String(s || '').split(key).join('***');
   if (!r.ok) return { ok: false, error: redact(r.error || `HTTP ${r.status}: ${(r.text || '').slice(0, 160)}`) };
   const p = parseFirmsCsv(r.text);
   return p.ok ? p : { ok: false, error: redact(p.error) };
 }
 export async function jobFires() {
-  const t0 = Date.now(), key = ENV().FIRMS_MAP_KEY;
+  const t0 = Date.now(), now = t0, key = ENV().FIRMS_MAP_KEY;
   if (!key) throw new Error('FIRMS_MAP_KEY is not set');
   const G = await geo();
   const per = await pool(FIRMS_AOI, 3, async (aoi) => {
@@ -142,11 +146,12 @@ export async function jobFires() {
     if (!res.ok) return { aoi, ok: false, error: res.error, source: used, pts: [] };
     const allow = new Set(aoi.cc), pts = [];
     for (const p of res.rows) { const cc = isoAt(G, p.lon, p.lat); if (allow.has(cc)) pts.push({ ...p, cc, cell: firmsCell(p.lat, p.lon) }); }
-    return { aoi, ok: true, source: used, raw: res.rows.length, pts };
+    // `all` feeds the daily cells (both dates, so passes published after midnight still reach yesterday's count).
+    return { aoi, ok: true, source: used, raw: res.rows.length, all: pts, pts: firmsLast24h(pts, now) };
   });
   if (!per.some((a) => a.ok)) throw new Error('FIRMS: no area answered: ' + per.map((a) => a.aoi.id + ' ' + a.error).join('; ').slice(0, 400));
   const agg = new Map();
-  for (const a of per) for (const p of a.pts) {
+  for (const a of per) for (const p of a.all || []) {
     if (!p.day) continue;
     const k = a.aoi.id + '|' + p.cell + '|' + p.day;
     const c = agg.get(k) || { aoi: a.aoi.id, cell: p.cell, day: p.day, n: 0, frp: 0, cc: p.cc };
@@ -164,8 +169,9 @@ export async function jobFires() {
       WHERE day > (now() AT TIME ZONE 'UTC')::date - 31 GROUP BY 1, 2 ORDER BY 1, 2`],
     [`SELECT aoi, to_char(min(day), 'YYYY-MM-DD') AS first FROM ti.fire_cell GROUP BY 1`],
   ]);
-  const doc = firmsDoc({ per, prior, series, firstDay: Object.fromEntries(firsts.map((f) => [f.aoi, f.first])) });
-  await recordVolume([['firms', doc.aois.reduce((s, a) => s + a.detections, 0)]]);
+  const doc = firmsDoc({ per, prior, series, firstDay: Object.fromEntries(firsts.map((f) => [f.aoi, f.first])), now });
+  // Its own volume name: the old `firms` counts restarted at 00:00 UTC, so their hourly baselines do not fit.
+  await recordVolume([['firms_24h', doc.aois.reduce((s, a) => s + a.detections, 0)]]);
   return { aois: doc.aois.map((a) => ({ id: a.id, ok: a.ok, n: a.detections, novel: a.novel_cells, error: a.error || undefined })), cells: cellRows.length,
     published: await putDoc('fires', doc), ms: Date.now() - t0 };
 }

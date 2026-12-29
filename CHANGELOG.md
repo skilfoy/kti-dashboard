@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.16.1 (29 December 2026)
+
+- **Thermal anomalies no longer empty at midnight UTC.** The collector asked NASA FIRMS for one day, which its API defines as today's UTC date, while the page says 24 hours. The layer read 0 on every run between 00:00 and 03:00 UTC over the 30 days checked. It now asks for two dates and keeps the last 24 hours.
+  - Daily counts per area also gain passes that NASA publishes after midnight, so yesterday's total can rise slightly against older days.
+  - The health page's volume row is now `firms_24h`, with a baseline of its own.
+- Collector 2026-12-29.1.
+
 ## 3.16.0 (29 December 2026)
 
 - **Neon removed.** The collector, its database and its documents run on the owner's own machine, and the Neon project is deleted.
