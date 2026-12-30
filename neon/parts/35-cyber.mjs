@@ -131,3 +131,33 @@ export function cyberattackDoc(arr, generated = new Date().toISOString()) {
     recoded: rows.filter((r) => r.cc && r.cc !== r.cc_feed).length, by_basis, rows };
 }
 
+
+// ---------------------------------------------------------------- live leak-site claims (ransomware.live)
+// /v2/recentvictims returns only the newest 100 claims, about four days of them. The month lists
+// (/v2/victims/YYYY/MM) hold every claim, filed under the month of the attack, so a claim discovered this month may
+// sit in last month's list. The live set is the newest 100 plus both month lists, cut to `days` of discovery.
+// Victim names are dropped; rows keep group, country, sector and the discovery and publication times.
+export function victimMonths(now = new Date()) {
+  const y = now.getUTCFullYear(), m = now.getUTCMonth();
+  const f = (yy, mm) => yy + '/' + String(mm + 1).padStart(2, '0');
+  return [f(y, m), m === 0 ? f(y - 1, 11) : f(y, m - 1)];
+}
+export function liveVictimRows(recent, months, now = new Date(), days = 8) {
+  const cut = new Date(now.getTime() - days * 86400e3).toISOString().slice(0, 19).replace('T', ' ');
+  const seen = new Set(), rows = [];
+  for (const arr of [recent, ...(months || [])]) {
+    for (const v of Array.isArray(arr) ? arr : []) {
+      if (!v || typeof v !== 'object') continue;
+      const group = String(v.group_name || v.group || '').toLowerCase();
+      const discovered = String(v.discovered || v.published || '').slice(0, 19).replace('T', ' ');
+      // The newest 100 are kept whatever their age; month lists only add claims inside the window.
+      if (arr !== recent && !(discovered >= cut)) continue;
+      const key = [group, String(v.victim || v.post_title || '').toLowerCase(), discovered].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({ group, country: v.country || '', sector: v.activity || v.sector || '', discovered, published: String(v.published || '').slice(0, 19) });
+    }
+  }
+  rows.sort((a, b) => b.discovered.localeCompare(a.discovered));
+  return rows;
+}

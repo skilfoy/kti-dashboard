@@ -183,9 +183,14 @@ export async function jobSnap(opts = {}) {
       const r = await get('https://api.ransomware.live/v2/recentvictims', { as: 'json', timeout: 25000 });
       if (!r.ok || !r.json) throw new Error('ransomware.live HTTP ' + r.status);
       const arr = Array.isArray(r.json) ? r.json : (r.json.data || []);
-      const rows = arr.map((v) => ({ group: String(v.group_name || v.group || '').toLowerCase(), country: v.country || '', sector: v.activity || v.sector || '',
-        discovered: String(v.discovered || v.published || '').slice(0, 19), published: String(v.published || '').slice(0, 19) }));
-      return { source: 'ransomware.live', type: 'recentvictims', generated: new Date().toISOString(), count: rows.length, rows };
+      // Month lists add the claims the newest-100 list has already dropped; a month that fails only shortens the window.
+      const months = [];
+      for (const m of victimMonths()) {
+        const mr = await get('https://api.ransomware.live/v2/victims/' + m, { as: 'json', timeout: 25000 }).catch(() => null);
+        if (mr && mr.ok && mr.json) months.push(Array.isArray(mr.json) ? mr.json : (mr.json.data || []));
+      }
+      const rows = liveVictimRows(arr, months);
+      return { source: 'ransomware.live', type: 'recentvictims', generated: new Date().toISOString(), count: rows.length, months_read: months.length, rows };
     },
     'snap-cyberattacks': async () => {
       // Normalized by 35-cyber.mjs, the same code /api/ransomware runs; an empty answer keeps the last good copy.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.16.4 (30 December 2026)
+
+- **"Leak-site claims, 7 days" counts a full week.** ransomware.live's newest-claims list returns only 100 rows, about four days, so the tile could never pass 100. The live set is now that list plus ransomware.live's month lists (current and previous month, since a claim is filed under its attack month), cut to 8 days of discovery, with duplicates removed and victim names still dropped. Checked on 30 December: the month lists carry 313 claims for 23 to 27 December, the days the collector did not run.
+  - If a month list does not answer, the count falls back to the newest 100 and the tile says "partial: since <date>" instead of passing it off as a week.
+  - The by-group, sector and country tables built from the live set now cover the same week.
 ## 3.16.3 (30 December 2026)
 
 - **The header shows when the theaters were really assessed.** It said "Reassessed daily, 06:45 CT" while all 17 assessments dated from 22 December. It now reads the newest last-reviewed date from the theaters and how many theaters carry it, so it stays right whenever the reassessment runs again.
