@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.17.0 (30 December 2026)
+
+- **Reported ship attacks on the Theaters page.** A new table under "Maritime security sources" lists attacks on ships reported in the maritime trade press and by UKMTO over 14 days, with date, theater, the headline and its link, how many reports cover it and who reported it.
+  - **Reported, not confirmed.** The table says so. No official source answers the collector today (MARAD and UKMTO refuse it, NGA's site is down), so a headline is the evidence. The Joint Maritime Information Center advisories are not used: MSCIO's terms bar republishing its content, and UKMTO's PDFs sit behind a Cloudflare challenge that the collector does not try to pass.
+  - **One attack, one row.** Headlines in the same theater within two days that share two distinctive words are grouped, so several outlets covering one attack count once. The theater counts and the maritime row on each theater now count incidents, not headlines.
+  - **Headlines missed before.** "Hit", "projectile" and "struck by" now count as incident wording, so a headline such as "Car Carrier Hit and Damaged Off Fujairah by Projectile" is no longer left out.
+  - **UKMTO warnings.** UKMTO's feed gives every warning the same headline. They were collapsed into one; each day's warning now stays its own row.
+- Collector 2026-12-30.1.
+
 ## 3.16.3 (30 December 2026)
 
 - **The header shows when the theaters were really assessed.** It said "Reassessed daily, 06:45 CT" while all 17 assessments dated from 22 December. It now reads the newest last-reviewed date from the theaters and how many theaters carry it, so it stays right whenever the reassessment runs again.

@@ -463,6 +463,16 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const pb = M.pressIncidents([{ title: 'Two ships struck in the Black Sea', summary: 'Insurers compare the risk with the Red Sea.' }, { title: 'Hong Kong drops criminal damage case against captain over Baltic pipeline incident' },
     { title: 'Previous Ukraine port calls could put ships in Black Sea firing line', summary: 'Owners weigh drone attacks and missile strikes.' }]);
   ok(pb.length === 1 && pb[0].theater === 'T-UKR', 'maritime: the headline places before the summary, needs an incident word itself, and court cases are left out ' + JSON.stringify(pb));
+  const pc = M.pressIncidents([
+    { title: 'Chinese Car Carrier Hit and Damaged Off Fujairah by Projectile', host: 'maritime-executive.com', link: 'https://a.example/1', published: '2026-12-30T10:00:00Z' },
+    { title: 'Projectile hits Chinese vehicle carrier off Fujairah, UKMTO says', host: 'reuters.com', link: 'https://b.example/2', published: '2026-12-30T12:00:00Z' },
+    { title: 'Tanker attacked by drone near Hodeida', host: 'gcaptain.com', link: 'https://c.example/3', published: '2026-12-29T09:00:00Z' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'ukmto.org', link: 'https://d.example/4', published: '2026-12-29T04:30:00Z', region: 'T-RSY' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'ukmto.org', link: 'https://d.example/5', published: '2026-12-30T15:40:00Z', region: 'T-RSY' },
+    { title: 'GPS jamming reported near Hodeida', host: 'splash247.com', link: 'https://e.example/6', published: '2026-12-30T08:00:00Z' }]);
+  const pcA = pc.filter((r) => r.attack);
+  ok(pcA.filter((r) => r.theater === 'T-HRM').length === 1 && pcA.find((r) => r.theater === 'T-HRM').reports === 2 && pcA.find((r) => r.theater === 'T-HRM').publishers.length === 2, 'maritime: two outlets on one attack are one incident with two reports ' + JSON.stringify(pc));
+  ok(pc.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2 && pc.some((r) => !r.attack && /GPS/.test(r.title)) && pc.every((r) => r.id), 'maritime: identical UKMTO headlines on different days stay apart, GNSS is not an attack, rows carry an id');
   ok(pi.map((r) => r.theater).join() === 'T-EUH,T-HOA,T-RSY,T-UKR', 'maritime: live headlines of 18 to 21 November 2026 placed ' + JSON.stringify(pi.map((r) => r.theater)));
   await db.query(`DELETE FROM ti.item WHERE fp LIKE 'fp-mx-%'`);
   NGA_DOWN = null;
