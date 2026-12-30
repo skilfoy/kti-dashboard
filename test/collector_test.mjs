@@ -483,6 +483,16 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
     { title: 'UKMTO WARNING - UKMTO', host: 'f.example', link: 'https://f.example/7', published: '2026-12-30T09:00:00Z', region: 'T-RSY' }]);
   ok(pd.filter((r) => r.attack && r.theater === 'T-HRM').length === 3 && !pd.some((r) => /refinery|considers/.test(r.title) && r.attack), 'maritime: place names do not merge different Hormuz attacks, refinery and policy stories are not ship attacks ' + JSON.stringify(pd.map((r) => [r.title, r.attack, r.reports])));
   ok(pd.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2, 'maritime: UKMTO warnings the same day stay separate rows');
+  const pe = M.pressIncidents([
+    ['Ukraine Starts Auction for Seized Cargo Ship Damaged by Drone', 'T-UKR'], ['Romania Says It Has Proof of Russian Attacks on Black Sea Shipping', 'T-UKR'], ['Iran Reports US Attacks on Vessels to IMO as It Seeks to Pressure Blockade', 'T-HRM'],
+    ['Oil holds gains as Iran tanker attacks fuel supply disruption concerns', 'T-HRM'], ['Middle East war: Oil above $90/bbl as more vessels come under attack', 'T-HRM'], ['Danish Shipping: Piracy off Somalia nearly quadruples in 2026', 'T-HOA'],
+    ['Gulf Shipping Attacks Reach Wartime High', 'T-HRM'], ['Another Drone-Damaged Cargo Ship Drifts Aground on Turkish Shores', 'T-UKR'], ['Deadly Christmas Attacks on Shipping Push Gulf Maritime Crisis Past 250 Incidents', 'T-HRM'],
+    ['Drone Attack Kills Indian Seafarer in Strait of Hormuz', 'T-HRM'], ['Tanker hit at Jizan as Houthis renew threat to Saudi Red Sea ports', 'T-RSY'], ['Eight tankers hit as Iran escalates Hormuz campaign', 'T-HRM'],
+    ['Djibouti provides updates on tanker attack as search for missing seafarers continues', 'T-HOA'], ['Saudi operated tanker sunk in attack off Djibouti', 'T-HOA'], ['Suspected pirates seize fishing vessel off Somalia', 'T-HOA'], ['New Piracy Warning Off Somalia After Fishing Vessel is Seized', 'T-HOA'],
+  ].map(([title, region], i) => ({ title, region, host: 'h' + i + '.example', link: 'https://h' + i + '.example/' + i, published: '2026-12-30T10:00:00Z' })));
+  const peA = pe.filter((r) => r.attack);
+  ok(peA.length === 5 && peA.every((r) => /Indian Seafarer|Jizan|Eight tankers|Djibouti|fishing vessel/i.test(r.title)) && peA.filter((r) => /Djibouti|fishing/i.test(r.title)).every((r) => r.reports === 2),
+    'maritime: auctions, roundups, price and statistics stories are not attacks; the same Djibouti attack and the same seizure group ' + JSON.stringify(peA.map((r) => [r.title, r.reports])));
   ok(pi.map((r) => r.theater).join() === 'T-EUH,T-HOA,T-RSY,T-UKR', 'maritime: live headlines of 18 to 21 November 2026 placed ' + JSON.stringify(pi.map((r) => r.theater)));
   await db.query(`DELETE FROM ti.item WHERE fp LIKE 'fp-mx-%'`);
   NGA_DOWN = null;

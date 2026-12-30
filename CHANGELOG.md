@@ -6,6 +6,7 @@
   - Place names (strait, Hormuz, Black Sea, Yemen and the like) no longer count as words in common, and a group keeps only its first headline's words, so it no longer widens as it grows.
   - A headline is listed as a ship attack only if it names a ship, crew or UKMTO, and not a refinery, probe, test, price or policy story.
   - UKMTO warnings are one row each, keyed by their link, so several on one day stay apart.
+  - A read of every row on live data (30 December) also dropped auctions, groundings, oil-price and war roundups, record and statistics stories and policy statements from the attack list, and stopped aggregate stories joining single-attack groups.
 - Collector 2026-12-30.2.
 
 ## 3.17.0 (30 December 2026)
