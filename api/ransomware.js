@@ -30,17 +30,19 @@ module.exports = handle(async (req, res) => {
     return sendJson(res, 200, doc, 600, 3600);
   }
   let rows = arr;
+  let extra = {};
   if (type === 'recentvictims') {
-    // Victim names are dropped here; the dashboard aggregates claims by group, sector and country.
-    rows = arr.map((v) => ({
-      group: String(v.group_name || v.group || '').toLowerCase(),
-      country: v.country || '',
-      sector: v.activity || v.sector || '',
-      discovered: String(v.discovered || v.published || '').slice(0, 19),
-      published: String(v.published || '').slice(0, 19),
-    }));
+    // The newest-100 list covers about four days; the month lists fill in the rest of the week (35-cyber.mjs).
+    const c = await cyber();
+    const months = [];
+    for (const m of c.victimMonths()) {
+      const mr = await upstream('https://api.ransomware.live/v2/victims/' + m, { timeout: 25000 }).catch(() => null);
+      if (mr && mr.ok && mr.json) months.push(Array.isArray(mr.json) ? mr.json : (mr.json.data || []));
+    }
+    rows = c.liveVictimRows(arr, months);
+    extra = { months_read: months.length };
   } else if (type === 'groups') {
     rows = arr.map((g) => ({ group: String(g.name || '').toLowerCase(), altname: g.altname || '', url_count: (g.locations || []).length }));
   }
-  sendJson(res, 200, { source: 'ransomware.live', type, generated: new Date().toISOString(), count: rows.length, rows }, 60, 600);
+  sendJson(res, 200, { source: 'ransomware.live', type, generated: new Date().toISOString(), count: rows.length, ...extra, rows }, 60, 600);
 });
