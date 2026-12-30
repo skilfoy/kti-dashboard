@@ -463,6 +463,16 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const pb = M.pressIncidents([{ title: 'Two ships struck in the Black Sea', summary: 'Insurers compare the risk with the Red Sea.' }, { title: 'Hong Kong drops criminal damage case against captain over Baltic pipeline incident' },
     { title: 'Previous Ukraine port calls could put ships in Black Sea firing line', summary: 'Owners weigh drone attacks and missile strikes.' }]);
   ok(pb.length === 1 && pb[0].theater === 'T-UKR', 'maritime: the headline places before the summary, needs an incident word itself, and court cases are left out ' + JSON.stringify(pb));
+  const pc = M.pressIncidents([
+    { title: 'Chinese Car Carrier Hit and Damaged Off Fujairah by Projectile', host: 'maritime-executive.com', link: 'https://a.example/1', published: '2026-12-30T10:00:00Z' },
+    { title: 'Projectile hits Chinese vehicle carrier off Fujairah, UKMTO says', host: 'reuters.com', link: 'https://b.example/2', published: '2026-12-30T12:00:00Z' },
+    { title: 'Tanker attacked by drone near Hodeida', host: 'gcaptain.com', link: 'https://c.example/3', published: '2026-12-29T09:00:00Z' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'ukmto.org', link: 'https://d.example/4', published: '2026-12-29T04:30:00Z', region: 'T-RSY' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'ukmto.org', link: 'https://d.example/5', published: '2026-12-30T15:40:00Z', region: 'T-RSY' },
+    { title: 'GPS jamming reported near Hodeida', host: 'splash247.com', link: 'https://e.example/6', published: '2026-12-30T08:00:00Z' }]);
+  const pcA = pc.filter((r) => r.attack);
+  ok(pcA.filter((r) => r.theater === 'T-HRM').length === 1 && pcA.find((r) => r.theater === 'T-HRM').reports === 2 && pcA.find((r) => r.theater === 'T-HRM').publishers.length === 2, 'maritime: two outlets on one attack are one incident with two reports ' + JSON.stringify(pc));
+  ok(pc.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2 && pc.some((r) => !r.attack && /GPS/.test(r.title)) && pc.every((r) => r.id), 'maritime: identical UKMTO headlines on different days stay apart, GNSS is not an attack, rows carry an id');
   ok(pi.map((r) => r.theater).join() === 'T-EUH,T-HOA,T-RSY,T-UKR', 'maritime: live headlines of 18 to 21 November 2026 placed ' + JSON.stringify(pi.map((r) => r.theater)));
   await db.query(`DELETE FROM ti.item WHERE fp LIKE 'fp-mx-%'`);
   NGA_DOWN = null;
@@ -893,11 +903,37 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const s2 = await M.runJob('sources', { holder: 'manual' });
   ok(s2.ok && seenIfNone === 1 && s2.unchanged >= 1 && s2.failed === 0 && (await db.query(`SELECT count(*)::int AS n FROM ti.item`)).rows[0].n === items.length, 'a second read sends the stored ETag and adds no duplicate');
   // A feed read again in full (no ETag) sends only the entries not stored yet (3.2.2).
-  ok(s1.new_entries === s1.entries && s1.entries > 0, 'a first read sends every entry ' + JSON.stringify({ e: s1.entries, n: s1.new_entries }));
+  ok(s1.new_entries === items.length && s1.entries === items.length + 1, 'a first read sends every entry, the story read twice once ' + JSON.stringify({ e: s1.entries, n: s1.new_entries }));
   await db.query(`UPDATE ti.feed SET next_at = now() - interval '1 minute', etag = NULL, last_modified = NULL`);
   const s3 = await M.runJob('sources', { holder: 'manual' });
   ok(s3.ok && s3.entries > 0 && s3.new_entries === 0 && (await db.query(`SELECT count(*)::int AS n FROM ti.item`)).rows[0].n === items.length && s3.db.sent_kb < s1.db.sent_kb,
     'a full re-read sends no stored entry ' + JSON.stringify({ e: s3.entries, n: s3.new_entries, sent: s3.db.sent_kb, first: s1.db.sent_kb }));
+  // A title that comes back is a new entry, not a copy (3.17.1): UKMTO names every warning alike, CERTs reuse titles.
+  {
+    const H = 3600000, t0 = Date.now(), iso = (h) => new Date(t0 - h * H).toISOString();
+    const xml = (rows) => `<rss><channel>${rows.map(([t, l, h, pub, host]) => `<item><title>${t} - ${pub}</title><link>${l}</link><pubDate>${new Date(t0 - h * H).toUTCString()}</pubDate><source url="https://${host}">${pub}</source></item>`).join('')}</channel></rss>`;
+    const gn = (id) => 'https://news.google.com/rss/articles/' + id, U = ['UKMTO', 'ukmto.org'], C = ['CERT', 'cert.example'], J = ['Janes | News', 'janes.example'];
+    let list = [['UKMTO WARNING', gn('u1'), 40, ...U], ['UKMTO WARNING', gn('u2'), 36, ...U], ['UKMTO WARNING', gn('u3'), 3, ...U], // three warnings, two of them on one day
+      ['OpenBSD: several flaws', gn('c1'), 200, ...C], ['OpenBSD: several flaws', gn('c2'), 50, ...C], ['OpenBSD: several flaws', gn('c3'), 45, ...C], // two advisories and a copy of the second
+      ['', gn('j1'), 90, ...J], ['', gn('j2'), 10, ...J]]; // pages without a headline
+    const before = EXTRA, n = async (host) => (await db.query(`SELECT link, title, fp FROM ti.item WHERE host = $1 ORDER BY published`, [host])).rows;
+    EXTRA = async (u, opts, h) => (u.startsWith('https://news.google.com/rss/search') && /data breach/.test(new URL(u).searchParams.get('q') || '') ? resp(200, xml(list)) : before(u, opts, h));
+    const read = async () => { await db.query(`UPDATE ti.feed SET next_at = now() - interval '1 minute', etag = NULL, last_modified = NULL`); return M.runJob('sources', { holder: 'manual' }); };
+    // The state the old rule left: one warning and one advisory from weeks ago hold the plain fingerprint.
+    await db.query(`INSERT INTO ti.item (link, fp, feed, source, host, title, published, category, region) VALUES ('https://ukmto.example/old', md5('ukmtowarning|ukmto.org'), 'gn-1', 'UKMTO', 'ukmto.org', 'UKMTO WARNING', $1, 'maritime', 'T-RSY')`, [iso(24 * 40)]);
+    const r1 = await read(), u1 = await n('ukmto.org'), c1 = await n('cert.example'), j1 = await n('janes.example');
+    ok(r1.ok && u1.map((r) => r.link).join() === ['https://ukmto.example/old', gn('u1'), gn('u2'), gn('u3')].join() && new Set(u1.map((r) => r.fp)).size === 4, 'every UKMTO warning is stored although all share one title and an old one is stored ' + JSON.stringify(u1));
+    ok(c1.map((r) => r.link).join() === [gn('c1'), gn('c2')].join(), 'a title used again days later is a new entry; its copy within a day is not ' + JSON.stringify(c1));
+    ok(j1.length === 1 && j1[0].link === gn('j1'), 'pages without a headline of their own stay stored once ' + JSON.stringify(j1));
+    const r2 = await read();
+    ok(r2.ok && r2.new_entries === 0 && (await n('ukmto.org')).length === 4 && (await n('cert.example')).length === 2 && (await n('janes.example')).length === 1, 'reading the same feed again adds nothing ' + r2.new_entries);
+    // A stored link with a moved date is the same entry, and one more warning is one more row.
+    list = [['UKMTO WARNING', gn('u3'), 1, ...U], ['UKMTO WARNING', gn('u4'), 0.5, ...U], ['OpenBSD: several flaws', gn('c2'), 2, ...C]];
+    const r3 = await read();
+    ok(r3.ok && r3.new_entries === 1 && (await n('ukmto.org')).length === 5 && (await n('cert.example')).length === 2, 'a stored link whose date moved is not stored again, the next warning is ' + r3.new_entries);
+    EXTRA = before;
+    await db.query(`DELETE FROM ti.item WHERE host IN ('ukmto.org', 'cert.example', 'janes.example')`);
+  }
   const sdoc = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/sources.json.gz')).toString());
   ok(sdoc.feeds === 4 && sdoc.feeds_ok === 4 && sdoc.healed === 2 && sdoc.rows.length === 4 && sdoc.rejected === 1, 'the source network document lists every feed and its healed route');
   // Search: whole words, prefixes, phrases; the triage label rides along.

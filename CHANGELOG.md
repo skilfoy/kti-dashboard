@@ -1,10 +1,27 @@
 # Changelog
 
-## 3.16.4 (30 December 2026)
+## 3.17.2 (30 December 2026)
 
 - **"Leak-site claims, 7 days" counts a full week.** ransomware.live's newest-claims list returns only 100 rows, about four days, so the tile could never pass 100. The live set is now that list plus ransomware.live's month lists (current and previous month, since a claim is filed under its attack month), cut to 8 days of discovery, with duplicates removed and victim names still dropped. Checked on 30 December: the month lists carry 313 claims for 23 to 27 December, the days the collector did not run.
   - If a month list does not answer, the count falls back to the newest 100 and the tile says "partial: since <date>" instead of passing it off as a week.
   - The by-group, sector and country tables built from the live set now cover the same week.
+## 3.17.1 (30 December 2026)
+
+- **A title that comes back is a new entry.** The collector stored one entry per title and publisher for as long as it kept the first one, so later items with the same title were taken for copies and lost.
+  - **What was missed.** In one read of 907 feeds on 30 December, 153 entries still in their feeds had been lost this way: 20 from CERT-Bund, 13 from CISA, 10 from HKCERT, and all seven UKMTO warnings of 29 and 30 December, because UKMTO titles every warning "UKMTO WARNING".
+  - **The new rule.** The same title from the same publisher counts as a copy only when both were published within 24 hours. For UKMTO, which sends several warnings a day, only within the same minute. A story read directly and through Google News is still stored once.
+  - **Pages without a headline.** Items that Google News lists as "- Publisher" stay stored once.
+- Collector 2026-12-30.2.
+
+## 3.17.0 (30 December 2026)
+
+- **Reported ship attacks on the Theaters page.** A new table under "Maritime security sources" lists attacks on ships reported in the maritime trade press and by UKMTO over 14 days, with date, theater, the headline and its link, how many reports cover it and who reported it.
+  - **Reported, not confirmed.** The table says so. No official source answers the collector today (MARAD and UKMTO refuse it, NGA's site is down), so a headline is the evidence. The Joint Maritime Information Center advisories are not used: MSCIO's terms bar republishing its content, and UKMTO's PDFs sit behind a Cloudflare challenge that the collector does not try to pass.
+  - **One attack, one row.** Headlines in the same theater within two days that share two distinctive words are grouped, so several outlets covering one attack count once. The theater counts and the maritime row on each theater now count incidents, not headlines.
+  - **Headlines missed before.** "Hit", "projectile" and "struck by" now count as incident wording, so a headline such as "Car Carrier Hit and Damaged Off Fujairah by Projectile" is no longer left out.
+  - **UKMTO warnings.** UKMTO's feed gives every warning the same headline. They were collapsed into one; each day's warning now stays its own row.
+- Collector 2026-12-30.1.
+
 ## 3.16.3 (30 December 2026)
 
 - **The header shows when the theaters were really assessed.** It said "Reassessed daily, 06:45 CT" while all 17 assessments dated from 22 December. It now reads the newest last-reviewed date from the theaters and how many theaters carry it, so it stays right whenever the reassessment runs again.
