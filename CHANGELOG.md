@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.16.3 (30 December 2026)
+
+- **The header shows when the theaters were really assessed.** It said "Reassessed daily, 06:45 CT" while all 17 assessments dated from 22 December. It now reads the newest last-reviewed date from the theaters and how many theaters carry it, so it stays right whenever the reassessment runs again.
+
 ## 3.16.2 (29 December 2026)
 
 - **Machine-built datasets refresh again.** About 30 datasets, CISA KEV, early warning, ATT&CK, ransomware groups and ICS advisories among them, had stood still since 7 December.

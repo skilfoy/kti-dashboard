@@ -94,6 +94,16 @@ dash.calc('posture', {
   }],
 });
 
+dash.calc('last_assessment', {
+  title: 'Last theater assessment',
+  description: 'The newest last-reviewed date across the theaters and how many theaters carry it, so the header shows when the assessments were really written.',
+  inputs: ['theaters'],
+  fn: (theaters) => {
+    const newest = theaters.reduce((m, t) => (t.last_reviewed && t.last_reviewed > m ? t.last_reviewed : m), '');
+    return [{ date: newest, theaters_on_date: theaters.filter((t) => t.last_reviewed === newest).length, theaters: theaters.length }];
+  },
+});
+
 dash.calc('indicator_rollup', {
   title: 'Warning indicators by theater',
   description: 'Escalation indicators observed or confirmed, emerging, and not observed, per theater.',
