@@ -58,7 +58,7 @@
         const src = kindRows('live_maritime', 'source').filter((s) => s.id !== 'PRESS');
         const okSrc = src.filter((s) => s.ok);
         const counts = mt && okSrc.length ? `${int(mt.advisories)} advisories in force, ${int(mt.incidents_30d)} ASAM incidents in 30 days, ${int(mt.warnings)} navigational warnings (${int(mt.warn_hostile)} hostile, ${int(mt.warn_mines)} mines, ${int(mt.warn_gnss)} GNSS, ${int(mt.warn_military)} military). ` : '';
-        const press = mt && +mt.press_14d ? `${int(mt.press_7d)} maritime press reports of security incidents in 7 days (${int(mt.press_14d)} in 14; one outlet's headline each, so one incident can count more than once). ` : '';
+        const press = mt && +mt.press_14d ? `${int(mt.press_7d)} maritime press incidents in 7 days (${int(mt.press_14d)} in 14; reports of one incident are counted once). ` : '';
         const down = src.filter((s) => !s.ok).map((s) => `${s.id} ${s.stale ? 'stale' : 'unavailable'}`).join(', ');
         row('Maritime security', h('span', {}, counts, press, okSrc.length ? '' : 'No official maritime source is current: ', down ? down + '. ' : ''),
           h('span', { class: 'ti-ctx-note', text: 'The Theaters page lists what each source answered.' }));
@@ -119,6 +119,19 @@
         { field: 'newest', label: 'Newest record', fmt: 'date', hideSm: true },
         { field: 'error', label: 'What it answered', cls: 'ti-wrap' },
       ], { empty: 'The maritime document lists no sources.' });
+    }
+    const ta = sec.querySelector('#tbl-maritime-attacks');
+    if (ta && TI.tableState(ta, ['live_maritime'])) {
+      const atk = kindRows('live_maritime', 'press').filter((r) => r.attack);
+      const ev = atk.reduce((n, r) => n + (+r.reports || 1), 0);
+      note(sec, 'maritime-attacks-note', `${int(atk.length)} reported ship attacks in 14 days, from ${int(ev)} press and UKMTO reports. These are reports of attacks, not confirmed ones: one attack covered by several outlets counts once, and each row links its reports. The official sources above would confirm them.`);
+      TI.table(ta, atk, [
+        { field: 'date', label: 'Date', fmt: 'date' },
+        { field: 'theater', label: 'Theater', get: (r) => (tnames().get(r.theater) || {}).name || r.theater, hideSm: true },
+        { field: 'title', label: 'Reported as', link: 'url', cls: 'ti-wrap' },
+        { field: 'reports', label: 'Reports', num: true, fmt: 'int' },
+        { field: 'publishers', label: 'Reported by', get: (r) => (Array.isArray(r.publishers) ? r.publishers.slice(0, 3).join(', ') + (r.publishers.length > 3 ? ` +${r.publishers.length - 3}` : '') : r.publisher || ''), cls: 'ti-wrap', hideSm: true },
+      ], { sort: 'date', dir: 'desc', limit: 100, empty: 'No ship attack was reported in the maritime press or by UKMTO in the last 14 days.' });
     }
     const to = sec.querySelector('#tbl-lanes-outlets');
     if (to && TI.tableState(to, ['live_lanesreg'])) {
