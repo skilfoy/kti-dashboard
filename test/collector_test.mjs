@@ -473,6 +473,16 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const pcA = pc.filter((r) => r.attack);
   ok(pcA.filter((r) => r.theater === 'T-HRM').length === 1 && pcA.find((r) => r.theater === 'T-HRM').reports === 2 && pcA.find((r) => r.theater === 'T-HRM').publishers.length === 2, 'maritime: two outlets on one attack are one incident with two reports ' + JSON.stringify(pc));
   ok(pc.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2 && pc.some((r) => !r.attack && /GPS/.test(r.title)) && pc.every((r) => r.id), 'maritime: identical UKMTO headlines on different days stay apart, GNSS is not an attack, rows carry an id');
+  const pd = M.pressIncidents([
+    { title: 'Two oil tankers hit naval mines in Strait of Hormuz', host: 'a.example', link: 'https://a.example/1', published: '2026-12-30T10:00:00Z' },
+    { title: 'Drone attack kills Indian seafarer in Strait of Hormuz', host: 'b.example', link: 'https://b.example/2', published: '2026-12-30T11:00:00Z' },
+    { title: 'Qatari gas transport company confirms tanker hit near Strait of Hormuz', host: 'c.example', link: 'https://c.example/3', published: '2026-12-30T12:00:00Z' },
+    { title: 'Drone attacks hit Russian refinery near Black Sea port', host: 'd.example', link: 'https://d.example/4', published: '2026-12-30T12:00:00Z', region: 'T-UKR' },
+    { title: 'Germany considers boarding shadow fleet tankers in the Baltic', host: 'e.example', link: 'https://e.example/5', published: '2026-12-30T12:00:00Z', region: 'T-EUH' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'f.example', link: 'https://f.example/6', published: '2026-12-30T08:00:00Z', region: 'T-RSY' },
+    { title: 'UKMTO WARNING - UKMTO', host: 'f.example', link: 'https://f.example/7', published: '2026-12-30T09:00:00Z', region: 'T-RSY' }]);
+  ok(pd.filter((r) => r.attack && r.theater === 'T-HRM').length === 3 && !pd.some((r) => /refinery|considers/.test(r.title) && r.attack), 'maritime: place names do not merge different Hormuz attacks, refinery and policy stories are not ship attacks ' + JSON.stringify(pd.map((r) => [r.title, r.attack, r.reports])));
+  ok(pd.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2, 'maritime: UKMTO warnings the same day stay separate rows');
   ok(pi.map((r) => r.theater).join() === 'T-EUH,T-HOA,T-RSY,T-UKR', 'maritime: live headlines of 18 to 21 November 2026 placed ' + JSON.stringify(pi.map((r) => r.theater)));
   await db.query(`DELETE FROM ti.item WHERE fp LIKE 'fp-mx-%'`);
   NGA_DOWN = null;

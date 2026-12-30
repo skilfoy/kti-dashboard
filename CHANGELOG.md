@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.17.1 (30 December 2026)
+
+- **Reported ship attacks: fewer wrong merges and wrong entries.** The first live run showed different Strait of Hormuz attacks merged into one row and some stories that are not attacks on ships.
+  - Place names (strait, Hormuz, Black Sea, Yemen and the like) no longer count as words in common, and a group keeps only its first headline's words, so it no longer widens as it grows.
+  - A headline is listed as a ship attack only if it names a ship, crew or UKMTO, and not a refinery, probe, test, price or policy story.
+  - UKMTO warnings are one row each, keyed by their link, so several on one day stay apart.
+- Collector 2026-12-30.2.
+
 ## 3.17.0 (30 December 2026)
 
 - **Reported ship attacks on the Theaters page.** A new table under "Maritime security sources" lists attacks on ships reported in the maritime trade press and by UKMTO over 14 days, with date, theater, the headline and its link, how many reports cover it and who reported it.

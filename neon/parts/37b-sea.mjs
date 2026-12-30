@@ -201,7 +201,10 @@ export const SEA_PRESS_NOT = /\b(attack craft|attack submarines?|attack boats? (
 // Headlines that report a hostile act against a ship (3.17.0), a narrower test than SEA_PRESS_RE: GNSS interference,
 // stowaways and the like stay in the press counts but are not listed as ship attacks.
 export const SEA_ATTACK_RE = /\b(attack(?:ed|s)?|hijack\w*|boarded|boarding|pirac\w*|pirates?|armed robbery|seiz(?:ed|ure|es)|missiles?|drones?|UAVs?|USVs?|projectiles?|explosions?|limpet|sea ?mines?|naval mines?|UKMTO|struck|shot|shoots?|fired (?:on|at|upon)|rocket|torpedo\w*|ablaze|sinks?|sank|projectiles?|hits?[ \w]{0,24}(?:ships?|vessels?|tankers?|carriers?|bulkers?|freighters?|boats?)|(?:ships?|vessels?|tankers?|carriers?|bulkers?|freighters?|boats?)[ \w]{0,24}\bhit\b|struck by)\b/i;
-const CLUSTER_STOP = new Set('ukmto jmic warning advisory with from that this after over near off into amid says said report reports reported hits hit struck strike strikes attack attacked attacks attacking ship ships vessel vessels tanker tankers cargo carrier damaged damage drone drones missile missiles projectile crew crews sea gulf port coast waters police official officials news under says what when where have been will than their'.split(' '));
+// A ship attack names a ship, a crew or UKMTO; refinery, port-blast, test and policy stories that use the same words do not.
+export const SEA_SHIP_RE = /\b(ships?|vessels?|tankers?|carriers?|bulkers?|freighters?|container ?ships?|cargo|boats?|skiffs?|trawlers?|dhows?|yachts?|ferr(?:y|ies)|crew\w*|seafarers?|mariners?|merchant|shipping|sailors?|UKMTO)\b/i;
+export const SEA_NOT_ATTACK = /\b(refiner(?:y|ies)|oil depots?|probe|inquiry|investigation|anniversary|considers?|considering|weigh\w*|plans? to|test(?:s|ed|ing)?|trial|exercise|price|prices|stocks?|shares|insurers?|war[- ]risk)\b/i;
+const CLUSTER_STOP = new Set('bulker bulkers container containers vehicle freighter freighters strait hormuz bosphorus suez canal red black baltic arabian persian oman aden yemen yemeni houthi houthis iran iranian iraq saudi israel israeli lebanon russia russian ukraine ukrainian china chinese indian somalia somali libya sudan eritrea gulf africa asia east west north south offshore coastal international global naval navy military mines mine seafarer seafarers killed injured fire crew attack drone ukmto jmic warning advisory oil gas crude price prices with from that this after over near off into amid says said report reports reported hits hit struck strike strikes attack attacked attacks attacking ship ships vessel vessels tanker tankers cargo carrier damaged damage drone drones missile missiles projectile crew crews sea gulf port coast waters police official officials news under says what when where have been will than their'.split(' '));
 const clusterTokens = (t) => new Set(String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length >= 4 && !CLUSTER_STOP.has(w)));
 // One attack is covered by several outlets, so the press rows are grouped into incidents: the same theater, dates
 // within two days of each other and at least two distinctive words in common. Words are compared across languages only
@@ -218,22 +221,21 @@ export function pressIncidents(items = []) {
     const d = it.published || it.seen_at;
     const date = d ? new Date(d).toISOString().slice(0, 10) : null;
     // UKMTO's own warnings all carry one headline, so the day is part of their identity.
-    const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80) + (/^UKMTO (?:warning|advisory|incident)\b/i.test(title) ? '|' + date : '');
+    const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80) + (/^UKMTO (?:warning|advisory|incident)\b/i.test(title) ? '|' + (it.link || date) : '');
     if (seen.has(key)) continue;
     seen.add(key);
-    rows.push({ kind: 'press', title, date, url: it.link, publisher: it.host || null, theater, lang: it.lang || null, attack: SEA_ATTACK_RE.test(title) });
+    rows.push({ kind: 'press', title, date, url: it.link, publisher: it.host || null, theater, lang: it.lang || null, attack: SEA_ATTACK_RE.test(title) && SEA_SHIP_RE.test(title) && !SEA_NOT_ATTACK.test(title) });
   }
   rows.sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const out = [];
   for (const r of rows) {
     const tok = clusterTokens(r.title), day = r.date ? Date.parse(r.date) : NaN;
     const hit = r.attack ? out.find((c) => c.attack && c.theater === r.theater && isFinite(day) && isFinite(c._day) && Math.abs(c._day - day) <= 2 * IX_DAY
-      && [...tok].filter((w) => c._tok.has(w)).length >= 2) : null;
+      && (() => { const sh = [...tok].filter((w) => c._tok.has(w)); return sh.length >= 2 || sh.some((w) => w.length >= 7); })()) : null;
     if (hit) {
       hit.reports++;
       if (r.publisher && !hit.publishers.includes(r.publisher)) hit.publishers.push(r.publisher);
       if (r.url && hit.links.length < 4 && !hit.links.includes(r.url)) hit.links.push(r.url);
-      for (const w of tok) hit._tok.add(w);
       continue;
     }
     out.push({ ...r, reports: 1, publishers: r.publisher ? [r.publisher] : [], links: r.url ? [r.url] : [], _day: day, _tok: tok });
