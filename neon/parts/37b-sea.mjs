@@ -216,8 +216,10 @@ export function pressIncidents(items = []) {
     // The headline must report the incident; the summary only helps place it, after the headline's own place names
     // (3.13.1: "Black Sea firing line" was placed in the Red Sea from its summary).
     if (!title || !SEA_PRESS_RE.test(title) || SEA_PRESS_NOT.test(title)) continue;
-    const theater = seaTheater(title) || pressPlace(title) || seaTheater(text) || pressPlace(text) || (/^T-[A-Z]{3}$/.test(it.region || '') ? it.region : null);
-    if (!theater) continue;
+    const bareUkmto = /^UKMTO (?:warning|advisory|incident)s?(?:\s*[-–—:]\s*UKMTO)?\s*$/i.test(title);
+    // UKMTO's own warnings carry no place in the headline, so the feed's default region is not evidence of where they happened.
+    const theater = seaTheater(title) || pressPlace(title) || (bareUkmto ? null : seaTheater(text) || pressPlace(text) || (/^T-[A-Z]{3}$/.test(it.region || '') ? it.region : null));
+    if (!theater && !bareUkmto) continue;
     const d = it.published || it.seen_at;
     const date = d ? new Date(d).toISOString().slice(0, 10) : null;
     // UKMTO's own warnings all carry one headline, so the day is part of their identity.
@@ -249,7 +251,7 @@ export function maritimeDoc({ marad, asam, navwarn, ukmto, press, status, now = 
   const d30 = isoDay(now - 30 * IX_DAY);
   const T = (id) => (byTheater[id] = byTheater[id] || { advisories: 0, incidents_90d: 0, incidents_30d: 0, warnings: 0, warn_hostile: 0, warn_mines: 0, warn_gnss: 0, warn_military: 0, press_7d: 0, press_14d: 0, attacks_7d: 0, attacks_14d: 0 });
   const d7 = isoDay(now - 7 * IX_DAY);
-  for (const r of press || []) { const t = T(r.theater); t.press_14d++; if (r.date >= d7) t.press_7d++; if (r.attack) { t.attacks_14d++; if (r.date >= d7) t.attacks_7d++; } }
+  for (const r of (press || []).filter((x) => x.theater)) { const t = T(r.theater); t.press_14d++; if (r.date >= d7) t.press_7d++; if (r.attack) { t.attacks_14d++; if (r.date >= d7) t.attacks_7d++; } }
   for (const a of adv) if (a.in_force && a.theater) T(a.theater).advisories++;
   for (const r of inc) if (r.theater) { const t = T(r.theater); t.incidents_90d++; if (r.date >= d30) t.incidents_30d++; }
   for (const [id, c] of Object.entries((navwarn && navwarn.by_theater) || {})) { const t = T(id); for (const k of ['hostile', 'mines', 'gnss', 'military']) { t['warn_' + k] += c[k] || 0; t.warnings += c[k] || 0; } }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.17.4 (30 December 2026)
+
+- **UKMTO warnings with no place name no longer count for the Red Sea.** UKMTO's own feed titles most warnings only "UKMTO WARNING", so each took the feed's default region, and seven of them made up 7 of the Red Sea's 12 listed attacks with no evidence. They are now listed under "Location not given" and left out of every theater's counts. At least one was about the Strait of Hormuz. They may repeat an attack listed beside them, and the table's note says so.
+- Collector 2026-12-30.4.
+
 ## 3.17.3 (30 December 2026)
 
 - **"Leak-site claims, 7 days" counts a full week.** ransomware.live's newest-claims list returns only 100 rows, about four days, so the tile could never pass 100. The live set is now that list plus ransomware.live's month lists (current and previous month, since a claim is filed under its attack month), cut to 8 days of discovery, with duplicates removed and victim names still dropped. Checked on 30 December: the month lists carry 313 claims for 23 to 27 December, the days the collector did not run.
