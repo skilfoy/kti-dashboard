@@ -5,9 +5,9 @@
 // budget. A feed that fails heals itself in order: its stored alternate, a feed found on the publisher's own pages, then a
 // Google News site: feed for the publisher (titles and links as Google syndicates them). A healed feed tries its own
 // address again every twelve hours. Titles are fingerprinted with the publisher host, so a story read both directly and
-// through Google News is stored once.
+// through Google News is stored once. A title that comes back later is a new entry, not a copy (3.17.1): see freshEntries.
 export const SOURCE_LIMITS = { BUDGET_MS: 170000, CONCURRENCY: 28, TIMEOUT_MS: 15000, MAX_PER_RUN: 520, KEEP_DAYS: 45, SUMMARY: 420,
-  EVERY_MIN: { 1: 20, 2: 60, 3: 240 }, RETRY_PRIMARY_H: 12, MAX_BACKOFF_MIN: 720 };
+  EVERY_MIN: { 1: 20, 2: 60, 3: 240 }, RETRY_PRIMARY_H: 12, MAX_BACKOFF_MIN: 720, REPEAT_H: 24, REPEAT_HOSTS: ['ukmto.org'] };
 export const gnewsUrl = (q, days = 2) => 'https://news.google.com/rss/search?' + new URLSearchParams({ q: `${q} when:${days}d`, hl: 'en-US', gl: 'US', ceid: 'US:en' });
 export const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const stripTags = (s) => unent(String(s || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -32,6 +32,45 @@ export function parseEntries(xml) {
   return out;
 }
 const fp = (title, host) => createHash('md5').update(String(title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') + '|' + host).digest('hex');
+// One story, or the same title again (3.17.1)? Until now a title and publisher host were stored once for as long as the
+// row was kept, so every later "UKMTO WARNING" and every second "[NEU] [hoch] OpenBSD: Mehrere Schwachstellen" was taken
+// for a copy and lost. An entry is now a copy only if the stored one was published within REPEAT_H hours of it. For a
+// publisher that gives every notice the same title and sends several a day (REPEAT_HOSTS), only one published in the same
+// minute is. The first entry keeps the plain fingerprint, a later one carries its day (or minute) behind it, so the
+// unique index on fp still holds and every check is an index lookup. An item without a headline of its own (Google News
+// lists some pages as "- Publisher") stays stored once.
+const byMinute = (r, L) => (L.REPEAT_HOSTS || []).includes(r.host);
+const stampFp = (r, t, L) => r.fp + ':' + new Date(t).toISOString().slice(0, byMinute(r, L) ? 16 : 10);
+const sameEntry = (r, t, L) => (byMinute(r, L) ? Math.floor(t / 60000) === Math.floor(Date.parse(r.published) / 60000) : Math.abs(t - Date.parse(r.published)) <= L.REPEAT_H * 3600000);
+async function storedAt(fps) {
+  const at = new Map(), all = [...new Set(fps)];
+  for (let i = 0; i < all.length; i += 5000)
+    for (const r of await sql(`SELECT i.fp, i.published FROM unnest(string_to_array($1, ',')) AS k(fp) JOIN ti.item i ON i.fp = k.fp`, [all.slice(i, i + 5000).join(',')])) at.set(r.fp, Date.parse(r.published));
+  return at;
+}
+export async function freshEntries(cand, L = SOURCE_LIMITS) {
+  const base = await storedAt(cand.map((r) => r.fp)), out = [], again = [], kept = new Map();
+  for (const r of cand) {
+    if (base.has(r.fp) && (r.bare || sameEntry(r, base.get(r.fp), L))) continue;
+    again.push(r);
+  }
+  // Only titles stored before need the second look: their later copies, and links that are stored already.
+  const seen = again.filter((r) => base.has(r.fp)), near = (r) => (byMinute(r, L) ? [0] : [-86400000, 0, 86400000]).map((d) => stampFp(r, Date.parse(r.published) + d, L));
+  const later = seen.length ? await storedAt(seen.flatMap(near)) : new Map(), links = new Set();
+  for (let i = 0; i < seen.length; i += 1000)
+    for (const r of await sql(`SELECT i.link FROM jsonb_array_elements_text($1::jsonb) AS k(link) JOIN ti.item i ON i.link = k.link`, [seen.slice(i, i + 1000).map((x) => x.link)])) links.add(r.link);
+  // Oldest first, so that of several copies in one read the first is kept.
+  for (const r of again.sort((a, b) => Date.parse(a.published) - Date.parse(b.published))) {
+    if (links.has(r.link)) continue;
+    const mine = kept.get(r.fp) || [];
+    if (mine.length && r.bare) continue;
+    if (mine.some((t) => sameEntry(r, t, L)) || (base.has(r.fp) && near(r).some((k) => later.has(k) && sameEntry(r, later.get(k), L)))) continue;
+    kept.set(r.fp, [...mine, Date.parse(r.published)]);
+    const { bare, ...row } = r;
+    out.push(base.has(r.fp) || mine.length ? { ...row, fp: stampFp(r, Date.parse(r.published), L) } : row);
+  }
+  return out;
+}
 let REG = null;
 export async function sourceRegistry(force = false) {
   if (REG && !force && Date.now() - REG.at < 3600000) return REG;
@@ -109,7 +148,7 @@ export async function jobSources(opts = {}) {
       if (!e.published || Date.now() - Date.parse(e.published) > L.KEEP_DAYS * 86400000 || Date.parse(e.published) > Date.now() + 3600000) continue;
       const ph = e.phost || (f.gnews ? (f.publisher || '') : host);
       items.push({ link: e.link, fp: fp(e.title, ph || host), feed: f.id, source: e.publisher || (f.gnews && !f.publisher ? '' : f.name.replace(/ \(via Google News\)$/, '')), host: ph || host,
-        title: e.title, summary: e.summary || null, published: e.published, category: f.category, region: f.region, lang: entryLang(e.title, e.summary, f.lang) });
+        title: e.title, summary: e.summary || null, published: e.published, category: f.category, region: f.region, lang: entryLang(e.title, e.summary, f.lang), bare: !!e.publisher && e.title === '- ' + e.publisher });
     }
     upd.push({ id: f.id, ok: !!got, via: got ? via : st.via, alt: got && via !== 'primary' ? url : st.alt, url_used: got ? url : st.url_used,
       etag: got && !got.unchanged ? got.etag || null : st.etag, last_modified: got && !got.unchanged ? got.last_modified || null : st.last_modified,
@@ -118,17 +157,8 @@ export async function jobSources(opts = {}) {
   });
   const byLink = new Map();
   for (const i of items) if (!byLink.has(i.link)) byLink.set(i.link, i);
-  // Only entries whose fingerprint is not stored yet are sent (3.2.2). Until then every run sent every entry of every
-  // feed it read, summaries included, and let ON CONFLICT drop the known ones: about 4.2 MB of request body a run, which
-  // Neon counts as function egress against the plan's transfer. The check sends 12 characters of each fingerprint and
-  // gets back the new ones; a 48-bit prefix collision against the stored items would skip one new entry about once in a
-  // million runs.
-  const cand = [...byLink.values()], pre = [...new Set(cand.map((r) => r.fp.slice(0, 12)))], fresh = new Set();
-  for (let i = 0; i < pre.length; i += 5000) {
-    const got = await sql(`SELECT p FROM unnest(string_to_array($1, ',')) AS p EXCEPT SELECT left(fp, 12) FROM ti.item`, [pre.slice(i, i + 5000).join(',')]);
-    for (const r of got) fresh.add(r.p);
-  }
-  const rows = cand.filter((r) => fresh.has(r.fp.slice(0, 12)));
+  // Only entries that are not stored yet are sent (3.2.2), which keeps the request small: a run reads thousands of known ones.
+  const cand = [...byLink.values()], rows = await freshEntries(cand, L);
   const CH = 800;
   for (let i = 0; i < rows.length; i += CH)
     await sql(`INSERT INTO ti.item (link, fp, feed, source, host, title, summary, published, category, region, lang)
