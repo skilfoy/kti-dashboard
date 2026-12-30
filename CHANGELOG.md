@@ -3,7 +3,7 @@
 ## 3.17.1 (30 December 2026)
 
 - **A title that comes back is a new entry.** The collector stored one entry per title and publisher for as long as it kept the first one, so later items with the same title were taken for copies and lost.
-  - **What was missed.** One read of 907 feeds on 30 December found 331 such entries from 73 publishers, about 1.5% of the entries recent enough to keep: repeated CERT-Bund, CISA and HKCERT advisory titles, and UKMTO, which titles every warning "UKMTO WARNING".
+  - **What was missed.** In one read of 907 feeds on 30 December, 153 entries still in their feeds had been lost this way: 20 from CERT-Bund, 13 from CISA, 10 from HKCERT, and all seven UKMTO warnings of 29 and 30 December, because UKMTO titles every warning "UKMTO WARNING".
   - **The new rule.** The same title from the same publisher counts as a copy only when both were published within 24 hours. For UKMTO, which sends several warnings a day, only within the same minute. A story read directly and through Google News is still stored once.
   - **Pages without a headline.** Items that Google News lists as "- Publisher" stay stored once.
 - Collector 2026-12-30.2.
