@@ -172,7 +172,8 @@
     // Conflict-event dots (inside the zoom layer so they pan and scale with the map).
     if (showCells && gdReady()) {
       const cells = gdCells();
-      const win = hourWin == null ? Infinity : hourWin;
+      const rh = TI.pew && TI.pew.rangeHours ? TI.pew.rangeHours() : null;
+      const win = Math.min(hourWin == null ? Infinity : hourWin, rh == null ? Infinity : rh);
       const shown = cells.filter((c) => c.h < win);
       const maxN = Math.max(1, window.d3.max(shown, (c) => c.n) || 1);
       const rad = window.d3.scaleSqrt([0, maxN], [1.4, 10]);
@@ -507,10 +508,38 @@
     stopPlay();
     TI.draw('map');
   });
+  // Find a layer: type to narrow every layer button (shading, live layers, overlays) by name, what it shows or a keyword;
+  // Enter switches on or off the one that is left; Escape clears.
+  const finder = () => document.getElementById('map-layer-find');
+  const layerChips = () => [...document.querySelectorAll('[data-layerpick] .ti-chip')];
+  function findLayers() {
+    const q = ((finder() || {}).value || '').trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    let n = 0;
+    const chips = layerChips();
+    for (const c of chips) {
+      const hay = ((c.textContent || '') + ' ' + (c.getAttribute('title') || '') + ' ' + (c.getAttribute('data-kw') || '')).toLowerCase();
+      const hit = words.every((w) => hay.includes(w));
+      c.hidden = !hit;
+      if (hit) n++;
+    }
+    for (const g of document.querySelectorAll('[data-layerpick]')) g.hidden = !!words.length && !g.querySelector('.ti-chip:not([hidden])');
+    const note = document.getElementById('map-layer-find-note');
+    if (note) note.textContent = words.length ? (n === 0 ? 'No layer matches.' : n === 1 ? '1 layer matches. Enter switches it.' : `${n} layers match.`) : '';
+  }
   TI.root.addEventListener('input', (ev) => {
+    if (ev.target.id === 'map-layer-find') { findLayers(); return; }
     if (ev.target.id !== 'map-hours') return;
     stopPlay();
     hourWin = +ev.target.value;
     TI.draw('map');
+  });
+  TI.root.addEventListener('keydown', (ev) => {
+    if (ev.target.id !== 'map-layer-find') return;
+    if (ev.key === 'Escape') { ev.target.value = ''; findLayers(); return; }
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    const left = layerChips().filter((c) => !c.hidden);
+    if (left.length === 1) left[0].click();
   });
 })();
