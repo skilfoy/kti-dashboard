@@ -46,6 +46,8 @@ TYPES.osswatch = { snap: 'osswatch', freshMin: 300, store: true };
 // Cloudflare Radar hourly, Global Fishing Watch every second hour with each area refreshed daily (3.15.0).
 TYPES.radar = { snap: 'radar', freshMin: 150, store: true };
 TYPES.gfw = { snap: 'gfw', freshMin: 1560, store: true };
+// Cloud, identity and security-vendor service status (3.20.0); every quarter hour.
+TYPES.status = { snap: 'status', freshMin: 60, store: true };
 const CABLE_TERMS = { licence: 'ODbL-1.0', licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: '© OpenStreetMap contributors',
   attribution_url: 'https://www.openstreetmap.org/copyright', licence_note: '/open-data/cables-LICENSE.txt', coverage: 'partial' };
 function cablesGeojson(doc) {

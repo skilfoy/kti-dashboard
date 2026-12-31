@@ -1150,14 +1150,14 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok((await call('/status', { headers: { 'x-ti-key': 'k'.repeat(48) } })).status === 200, 'operator key accepted when configured');
   const t = await call('/', { method: 'POST', headers: { 'x-neon-trigger-invocation-id': 'abc', 'content-type': 'application/json' }, body: JSON.stringify({ version: 1, trigger: { type: 'schedule' }, data: { scheduled_at: '2026-10-17T18:15:00Z' } }) });
   const tj = await t.json();
-  ok(t.status === 200 && tj.jobs.map((j) => j.job).join() === 'gdelt,health,ioda,sources,translate,triage,lists,leaksites,links,triageeval,score,entities,watch,reports', 'trigger plan at :15 ' + tj.jobs.map((j) => j.job));
+  ok(t.status === 200 && tj.jobs.map((j) => j.job).filter((j) => j !== 'status').join() === 'gdelt,health,ioda,sources,translate,triage,lists,leaksites,links,triageeval,score,entities,watch,reports', 'trigger plan at :15 ' + tj.jobs.map((j) => j.job));
   const st = await (await call('/status', bearer(mint()))).json();
   ok(st.gdelt_files.files >= 288 && st.version === M.VERSION && st.runs.length > 0, 'status ' + JSON.stringify(st.gdelt_files));
-  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:34:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","reports"]'
-    && JSON.stringify(M.plan(new Date('2026-10-17T19:34:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","gfw","reports"]',
+  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:34:00Z')).filter((j) => j !== 'status')) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","reports"]'
+    && JSON.stringify(M.plan(new Date('2026-10-17T19:34:00Z')).filter((j) => j !== 'status')) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","gfw","reports"]',
     'sources in every slot, Sigma drafts and Cloudflare Radar at :34, Global Fishing Watch at :34 in odd hours, reports last');
-  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:00:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","foresight","reports"]' && JSON.stringify(M.plan(new Date('2026-10-17T18:45:00Z'))) === '["gdelt","health","ioda","retention","fires","maritime","sources","translate","triage","cyphys","entities","watch","reports"]'
-    && M.plan(new Date('2026-10-17T07:19:00Z')).includes('psirt') && !M.plan(new Date('2026-10-17T08:19:00Z')).includes('psirt') && M.plan(new Date('2026-10-17T08:19:00Z')).includes('triageeval') && !M.plan(new Date('2026-10-17T08:49:00Z')).includes('triageeval'), 'plan');
+  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:00:00Z')).filter((j) => j !== 'status')) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","foresight","reports"]' && JSON.stringify(M.plan(new Date('2026-10-17T18:45:00Z')).filter((j) => j !== 'status')) === '["gdelt","health","ioda","retention","fires","maritime","sources","translate","triage","cyphys","entities","watch","reports"]'
+    && M.plan(new Date('2026-10-17T07:19:00Z')).filter((j) => j !== 'status').includes('psirt') && !M.plan(new Date('2026-10-17T08:19:00Z')).filter((j) => j !== 'status').includes('psirt') && M.plan(new Date('2026-10-17T08:19:00Z')).filter((j) => j !== 'status').includes('triageeval') && !M.plan(new Date('2026-10-17T08:49:00Z')).filter((j) => j !== 'status').includes('triageeval'), 'plan');
 }
 
 console.log(`PASS ${pass} checks; sql calls ${sqlCalls}; ip-api calls ${ipapiCalls}; geojs calls ${geojsCalls}; bucket objects ${bucket.size}`);

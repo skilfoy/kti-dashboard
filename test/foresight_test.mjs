@@ -159,7 +159,7 @@ siteUp = false; M.resetForesight();
 const r4 = await M.runJob('foresight', { chat: async () => ({ ok: true, msg: { content: '{"futures": []}' } }), models: ['m:free'] });
 ok(r4.ok && r4.attempt.theater_id === 'T-LEV', 'with the site down the inputs come from the bucket ' + JSON.stringify(r4).slice(0, 300));
 siteUp = true; M.resetForesight();
-ok(M.plan(new Date('2026-11-20T10:04:00Z')).includes('foresight') && !M.plan(new Date('2026-11-20T10:34:00Z')).includes('foresight'), 'foresight runs in the :04 quarter hour');
+ok(M.plan(new Date('2026-11-20T10:04:00Z')).filter((j) => j !== 'status').includes('foresight') && !M.plan(new Date('2026-11-20T10:34:00Z')).filter((j) => j !== 'status').includes('foresight'), 'foresight runs in the :04 quarter hour');
 
 // ---------------------------------------------------------------- the signpost watch
 M.resetWatches();
