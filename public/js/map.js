@@ -514,7 +514,7 @@
         { field: 'attributed', label: 'Attributed actors named', cls: 'ti-wrap', hideSm: true },
       ], { sort: 'elevated', dir: 'desc', limit: 40, empty: 'No country has an elevated signal in 72 hours.' });
     }
-    // Country scores and the country page (37s-countries.mjs).
+    // Country scores and the country page (37u-countries.mjs).
     const tcs = sec.querySelector('#tbl-countries');
     if (tcs && TI.tableState(tcs, ['live_countries'])) {
       const all = TI.rows('live_countries') || [], meta = all.find((r) => r.kind === 'meta') || {};
@@ -538,6 +538,8 @@
       ], { sort: 'rank', dir: 'asc', limit: 60, selected: sel, empty: 'No country has a score yet.', onClick: (r) => { pickedCountry = r.cc; TI.draw('map'); } });
       drawCountryPage(sec.querySelector('#country-page'), rows.find((r) => r.cc === sel), meta);
     }
+    // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
+    if (TI.intel) TI.intel.radarCard(sec);
     // On-demand enrichment of one public indicator (intel.js).
     if (TI.intel) TI.intel.enrichCard(sec);
   });

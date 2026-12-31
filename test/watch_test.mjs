@@ -185,7 +185,7 @@ ok(M.plan(new Date('2026-11-19T10:04:00Z')).join() === 'gdelt,infra,snap,sources
   ok(w4.length === 1 && w4[0].subject === 'country:UA' && /outage, conflict, cyber elevated together/.test(w4[0].headline), 'W-4A: the coincidence becomes a change alert ' + JSON.stringify(w4));
 }
 
-// ---------------------------------------------------------------- country scores (37s-countries.mjs)
+// ---------------------------------------------------------------- country scores (37u-countries.mjs)
 {
   ok(M.placeOf(0, [1, 2]) === 0 && M.placeOf(5, [5]) === 5 && M.placeOf(9, [1, 5, 9]) === 25 && M.placeOf(100, Array.from({ length: 20 }, (_, i) => i + 1)) === 100, 'place: zero stays zero, a lone country is not read as 100, the top of 20 is 100');
   const P = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? { ok: false, place: null } : { ok: true, place: v }]));

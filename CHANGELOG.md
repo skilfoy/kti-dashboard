@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.18.0 (31 December 2026)
+## 3.19.0 (31 December 2026)
 
 - **Source chips on headlines.** Each machine-triage lead now shows how many publishers carry the story, whether a wire service is among them, whether any carrier is state-linked, and the Admiralty reliability the source registry gives the publisher that led it.
   - **Where.** The leads table on the Intel page, the theater leads on the Theaters page, and the search results (there as wire and state-linked marks only, since a search returns just the entries that match).
@@ -13,7 +13,18 @@
   - **24-hour change and 7-day line** are the collector's own earlier readings (new table `ti.country_score`, 45 days). The change stays empty until a reading 21 to 27 hours old exists.
   - **Not inputs:** leak-site victims by country and sanctions (the collector keeps neither per country) and travel advisories (not built).
   - New collector job `countries` at :49, after the triage run it reads; document `countries`, `/api/context?type=countries`, dataset `live_countries`. The job creates its table if missing; the `countries` lease row is in `neon/schema.sql`.
-- Collector 2026-12-31.1.
+- Collector 2026-12-31.2.
+
+## 3.18.0 (31 December 2026)
+
+- **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.
+  - **Source.** A collector job reads the Radar API hourly at :34 with a free token. The data is CC BY-NC 4.0 with attribution to Cloudflare Radar, non-commercial use.
+  - **Limits of the read.** A week holds about 250 high-confidence hijacks and over 1,000 route leaks. The card shows the newest 100 hijacks and the largest 50 leaks. A week with no outage row means the Outage Center annotated none.
+  - **Reading it.** A hijack is routing evidence, not a statement of intent: many are misconfigurations. Unverified anomalies have not been reviewed by Cloudflare.
+- **Global Fishing Watch on the Theaters page.** A new card, "Vessel activity at the chokepoints and in the theaters' seas", covers the eight oil-transit chokepoints and ten theater seas: vessels a day and the change in vessel-hours over the last 7 days against the 28 before, for all vessels and for cargo and carrier, fishing and passenger vessels; the share of radar-detected vessels that broadcast no AIS; and loitering events. Each maritime theater's detail gains a line with the same figures.
+  - **Source.** A collector job reads the Global Fishing Watch API every second hour, each area once a day, one request at a time, with a free token. The data is CC BY-NC 4.0, non-commercial use, and every page that shows it says "Powered by Global Fishing Watch." AIS presence runs about four days behind and radar detections about five.
+  - **What it does not have.** GFW has no tanker class, so there is no tanker figure. Its gap dataset returned no event inside any of these areas in a direct check, so the AIS gap table is empty until it reports one.
+- Both jobs publish a "not connected" document and make no request until their token is saved.
 
 ## 3.17.4 (30 December 2026)
 
