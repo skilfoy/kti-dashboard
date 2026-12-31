@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.20.0 (31 December 2026)
+
+- **Connect your own AI to the dashboard's data.** Three public pieces, all read-only and keyless:
+  - **`/mcp`**, a Model Context Protocol server with twelve tools: search headlines, change alerts, standing watches, the entity graph, indicator lookup, threatcasting futures, context feeds, history, ransomware claims, the KEV catalogue, EPSS and service status.
+  - **`/openapi.json`**, an OpenAPI 3.1 description of the public routes, and **`/llms.txt`**, a short map for AI clients.
+  - **What it costs the collector.** Each tool is one GET of an existing public route, so the CDN answers repeats and super2 sees only cache misses. No model runs on super2 and nothing reaches Hermes. Limits: 20 tool calls and 60 requests a minute per address, 12 calls in flight, answers cut at 60 KB. Details in docs/ai-access.md.
+- No new Vercel function: the server is a route of `api/index.js`.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.

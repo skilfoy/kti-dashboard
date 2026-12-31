@@ -1,0 +1,674 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kilfoy Threat Intelligence: public read-only API",
+    "version": "1.0.0",
+    "description": "Read-only JSON over the dashboard's own data: headlines and advisories (45 days), ransomware claims, vulnerabilities, ship attacks, outages, an entity graph and standing-watch alerts. No key, no account. Answers are cached at the CDN for one to fifteen minutes. Labels on headlines are machine-made and unreviewed. Please keep to a few requests a minute; /mcp serves the same data to AI clients.",
+    "license": {
+      "name": "See each dataset's source terms at /data-sources",
+      "url": "https://intel.kilfoycyber.com/data-sources"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://intel.kilfoycyber.com"
+    }
+  ],
+  "paths": {
+    "/api/search": {
+      "get": {
+        "summary": "Search headlines and advisories",
+        "description": "Full text over the last 45 days; each hit has a machine category and region label.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search words, 2-200 characters",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Look back 1-45 days",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 45,
+              "default": 30
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Category label",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "description": "Theater or region label",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Hits to return",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Skip hits",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "summary": "Change alerts, last 30 days",
+        "description": "Machine leads from standing watches. format=atom returns an Atom feed.",
+        "parameters": [
+          {
+            "name": "pir",
+            "in": "query",
+            "required": false,
+            "description": "Priority intelligence requirement, e.g. PIR-2",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "atom for an Atom feed",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "atom"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/watch": {
+      "get": {
+        "summary": "What changed for up to 25 entities",
+        "description": "New entries, first co-mentions and KEV additions for the entities.",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "description": "Comma-separated entity ids, e.g. actor:G0007,cve:CVE-2026-1111",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "ISO time",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "atom for an Atom feed",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "atom"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/graph": {
+      "get": {
+        "summary": "Entity graph",
+        "description": "No parameter: rising and new entities. id: one entity. a and b: entries naming both. q: find by name or alias.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Entity id",
+            "schema": {
+              "type": "string",
+              "pattern": "^(actor|extortion|malware|tool|campaign|vendor|product|cve|country):[A-Za-z0-9:._\\-]{1,120}$"
+            }
+          },
+          {
+            "name": "a",
+            "in": "query",
+            "required": false,
+            "description": "First entity id",
+            "schema": {
+              "type": "string",
+              "pattern": "^(actor|extortion|malware|tool|campaign|vendor|product|cve|country):[A-Za-z0-9:._\\-]{1,120}$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": false,
+            "description": "Second entity id",
+            "schema": {
+              "type": "string",
+              "pattern": "^(actor|extortion|malware|tool|campaign|vendor|product|cve|country):[A-Za-z0-9:._\\-]{1,120}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Name or alias",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "t",
+            "in": "query",
+            "required": false,
+            "description": "Entity type filter for q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Window 7-400 days",
+            "schema": {
+              "type": "integer",
+              "minimum": 7,
+              "maximum": 400,
+              "default": 90
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/enrich": {
+      "get": {
+        "summary": "Look up one public indicator",
+        "description": "ASN, IP, domain, hash or actor name in open-source analyzers. Private addresses are refused. Slow (up to 40 s).",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "description": "Indicator type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asn",
+                "ip",
+                "domain",
+                "hash",
+                "actor"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "The value",
+            "schema": {
+              "type": "string",
+              "maxLength": 253
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/foresight": {
+      "get": {
+        "summary": "Threatcasting futures",
+        "description": "Drafted futures and signpost readings per theater. A reading counts signposts; it is not a forecast.",
+        "parameters": [
+          {
+            "name": "theater",
+            "in": "query",
+            "required": false,
+            "description": "Theater id such as T-HRM",
+            "schema": {
+              "type": "string",
+              "pattern": "^T-[A-Z]{2,4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/context": {
+      "get": {
+        "summary": "Reference and context feeds",
+        "description": "One feed by type.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "description": "Feed",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lanes",
+                "ofac",
+                "fires",
+                "maritime",
+                "leaksites",
+                "lists",
+                "blogs",
+                "links",
+                "unit42",
+                "genioc",
+                "lanesreg",
+                "ransompay",
+                "sec8k",
+                "cables"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "geojson for cables",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "geojson"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "summary": "Stored history series",
+        "description": "conflict, infra, uptime or outages.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "description": "Series",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "conflict",
+                "infra",
+                "uptime",
+                "outages"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/ransomware": {
+      "get": {
+        "summary": "Ransomware leak-site claims",
+        "description": "recentvictims, groups or recentcyberattacks.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Which list",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recentvictims",
+                "groups",
+                "recentcyberattacks"
+              ],
+              "default": "recentvictims"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/cisa-kev": {
+      "get": {
+        "summary": "CISA Known Exploited Vulnerabilities",
+        "description": "The catalogue.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/epss": {
+      "get": {
+        "summary": "FIRST EPSS scores",
+        "description": "One CVE, or the top scores.",
+        "parameters": [
+          {
+            "name": "cve",
+            "in": "query",
+            "required": false,
+            "description": "CVE id",
+            "schema": {
+              "type": "string",
+              "pattern": "^CVE-\\d{4}-\\d{4,7}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows without cve",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Feed and collector status",
+        "description": "Upstream feed checks, uptime and the collector's job runs. Use it to judge freshness.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON answer. Carries its own generation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or malformed"
+          },
+          "502": {
+            "description": "The collector did not answer"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "summary": "Model Context Protocol endpoint (stateless streamable HTTP)",
+        "description": "JSON-RPC 2.0 over POST. Methods: initialize, ping, tools/list, tools/call. Twelve read-only tools that wrap the routes above. Rate limited to 20 tool calls a minute per address.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC answer"
+          },
+          "202": {
+            "description": "Notification accepted"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        }
+      }
+    }
+  }
+}
