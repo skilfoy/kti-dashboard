@@ -110,7 +110,7 @@
     const m = metaOf('live_radar'), on = configuredDoc('live_radar');
     setCount(sec, 'radar-asof', fresh(m));
     const down = kindRows('live_radar', 'source').filter((x) => !yes(x.ok)).map((x) => x.id);
-    note(sec, 'radar-note', on ? ['Seen from Cloudflare\'s network over 7 days: disruptions Radar\'s Outage Center annotated with a cause, traffic anomalies its detection flagged for a location or a network (verified ones were reviewed by Cloudflare, unverified ones were not), BGP origin hijacks Radar scores 8 to 10 out of 10, and the week\'s largest route leaks by prefixes leaked. Radar\'s confidence is in the routing evidence; a hijack event says nothing of intent, and many are misconfigurations. ',
+    note(sec, 'radar-note', on ? ['Seen from Cloudflare\'s network over 7 days: disruptions Radar\'s Outage Center annotated with a cause, traffic anomalies its detection flagged for a location or a network (verified ones were reviewed by Cloudflare, unverified ones were not), BGP origin hijacks Radar scores 8 or higher for confidence, and the week\'s largest route leaks by prefixes leaked. Radar\'s confidence is in the routing evidence; a hijack event says nothing of intent, and many are misconfigurations. ',
       down.length ? `Not answered at the last run: ${down.join(', ')}. ` : ''] : 'Cloudflare Radar is not connected yet: the collector reads it once its API token is installed.');
     const where = (r) => (r.kind === 'anomaly' && r.signal === 'AS' ? `${r.name || 'AS' + r.asn}${r.cc ? ' (' + cname(r.cc) + ')' : ''}` : cname(r.cc) || r.name || '');
     TI.table(te, kindRows('live_radar', 'outage').concat(kindRows('live_radar', 'anomaly')), [
