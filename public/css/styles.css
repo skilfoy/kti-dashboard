@@ -417,6 +417,7 @@
 .ti-ctx-h { margin-top: var(--cds-gap-md); }
 .ti-dl.ti-ctx dd a { white-space: nowrap; }
 .ti-dl.ti-ctx dd a.ti-wrap { white-space: normal; }
+@media (max-width: 520px) { .ti-dl.ti-ctx dd a { white-space: normal; } }
 .ti-ctx-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 .ti-chart#lanes-chart { min-height: 200px; }
 .ti-chart .ti-ctx-line { fill: none; stroke: var(--color-fg); stroke-width: 1.4; opacity: 0.8; }
