@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.18.1 (31 December 2026)
+## 3.18.2 (31 December 2026)
 
 - **Malware hosts: named hosts now count, and "new" matches "listed".** The layer kept only URLs whose host is a bare address, 10 of the newest 1,000 malicious links, so it listed 6 hosts. It also said "119 new": that count included hosts kept for 3 hours after a thin feed answer (flagged stale), which the "listed" figure leaves out.
   - URLhaus's online URLs on named hosts are now looked up by name through a public DNS-over-HTTPS resolver (the name only: nothing is fetched from the host). A lookup is kept for 6 hours, a name that did not answer for 2, and at most 150 names are asked per run.
@@ -9,7 +9,13 @@
 - **Vendor advisories: the full 14 days.** The list stopped at 900 rows, which covered about 12 days. It now holds up to 4,000, and the document states the days its rows reach (`covers_days`) and whether it was cut (`truncated`). The note above the table says both. The exploited-vulnerability watchlist draws on the same, longer list.
 - **Internet outages: limit raised.** A week held 394 events against a limit of 400. The limit is now 2,000, and the document says when it cut (`truncated`).
 - **ThreatFox: three days, not one.** The live indicator table read only the last day, so it covered the hours since midnight UTC. It now reads 3 days, keeps up to 2,000 rows, and states the span it holds (`newest`, `oldest`, `covers_hours`) and whether it was cut. The map layer still reads one day. The page's table and dataset take the newest 1,500.
-- Collector 2026-12-31.1.
+- Collector 2026-12-31.2.
+
+## 3.18.1 (31 December 2026)
+
+- **Theaters page: one loitering table, not two.** The Global Fishing Watch card showed a second, empty "Loitering events, 14 days" table under the first, from a doubled block in the page.
+- **Theaters page: no sideways scroll on phones.** The Global Fishing Watch credit link in a theater's "Vessel activity" line could not wrap, which pushed the page 3 pixels wider than a 390-pixel screen. It now wraps, and rows in these lists may shrink below their longest word.
+- **Radar card wording.** The note said Radar scores hijacks 8 to 10 out of 10; its confidence scores run higher (up to 12 in the week's data), so it now says 8 or higher.
 
 ## 3.18.0 (31 December 2026)
 

@@ -49,11 +49,14 @@ for (const [w, h] of [[1400, 900], [390, 844]]) {
       await page.waitForTimeout(t === 'map' ? 2500 : 900);
       const st = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - window.innerWidth,
+        wide: document.documentElement.scrollWidth - window.innerWidth > 1
+          ? [...document.querySelectorAll('.ti-page:not([hidden]) *, .ti-header *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && e.getBoundingClientRect().width > 0 && e.offsetParent !== null)
+            .slice(0, 8).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).slice(0, 30)} right=${e.getBoundingClientRect().right.toFixed(1)} in ${(e.closest('.ti-card') || {}).id || '?'}`) : [],
         failed: [...document.querySelectorAll('.ti-page:not([hidden]) .ti-failed')].map((e) => (e.closest('[id]') || {}).id || '?'),
         skeleton: [...document.querySelectorAll('.ti-page:not([hidden]) .dash-skeleton')].map((e) => e.id || (e.closest('[id]') || {}).id || '?'),
         csp: window.__csp.slice(),
       }));
-      if (st.overflow > 1) problems.push(`${w}px ${scheme} ${t}: page scrolls sideways by ${st.overflow}px`);
+      if (st.overflow > 1) problems.push(`${w}px ${scheme} ${t}: page scrolls sideways by ${st.overflow}px` + (st.wide.length ? ' (wider than the page: ' + st.wide.join('; ') + ')' : ''));
       if (st.csp.length) problems.push(`${w}px ${scheme} ${t}: CSP violations: ${[...new Set(st.csp)].join(' | ')}`);
       if (st.failed.length && !LIVE_OPTIONAL) problems.push(`${w}px ${scheme} ${t}: failed panels: ${[...new Set(st.failed)].join(', ')}`);
       report.push({ w, scheme, tab: t, failed: [...new Set(st.failed)], loading: [...new Set(st.skeleton)].slice(0, 8) });
