@@ -184,4 +184,34 @@ ok(M.plan(new Date('2026-11-19T10:04:00Z')).join() === 'gdelt,infra,snap,sources
   const w4 = (await db.query(`SELECT headline, subject FROM ti.alert WHERE watch = 'W-4A'`)).rows;
   ok(w4.length === 1 && w4[0].subject === 'country:UA' && /outage, conflict, cyber elevated together/.test(w4[0].headline), 'W-4A: the coincidence becomes a change alert ' + JSON.stringify(w4));
 }
+
+// ---------------------------------------------------------------- country scores (37s-countries.mjs)
+{
+  ok(M.placeOf(0, [1, 2]) === 0 && M.placeOf(5, [5]) === 5 && M.placeOf(9, [1, 5, 9]) === 25 && M.placeOf(100, Array.from({ length: 20 }, (_, i) => i + 1)) === 100, 'place: zero stays zero, a lone country is not read as 100, the top of 20 is 100');
+  const P = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? { ok: false, place: null } : { ok: true, place: v }]));
+  ok(M.scoreOf(P({ conflict: 80, reporting: 40, disruption: null, cyber: 0 })) === 40 && M.scoreOf(P({ conflict: null, reporting: null, disruption: null, cyber: null })) === null, 'score: mean of the parts whose source answered, none answered gives none');
+  // Ukraine from the coincidence test above carries conflict, outage and cyber; add labelled stories and a few quieter countries.
+  const T = [['https://u/1', 'Sandworm wiper hits Ukrainian grid', 'Reuters', 3, null], ['https://u/2', 'APT28 targets Ukraine again', 'BleepingComputer', 2, 'https://u/1'], ['https://u/3', 'Ukrainian CERT warns of APT28', 'CERT-UA', 2, null]];
+  for (const [link, title, source, rel, cluster] of T) await db.query(`INSERT INTO ti.triage (link, kind, source, title, published, relevance, vector, theater, cluster) VALUES ($1, 'news', $2, $3, now() - interval '3 hours', $4, 'none', 'T-RSY', $5)`, [link, source, title, rel, cluster]);
+  for (const [cc, m] of [['SY', 40], ['IR', 25], ['FR', 3]]) await db.query(`INSERT INTO ti.gdelt_country (slot, iso2, n, m) VALUES (now() - interval '2 hours', $1, 100, $2)`, [cc, m]);
+  await db.query(`INSERT INTO ti.fire_cell (aoi, cell, day, n, frp, cc) VALUES ('T-UKR', 'c1', (now() AT TIME ZONE 'UTC')::date, 30, 100, 'UA'), ('T-UKR', 'c2', (now() AT TIME ZONE 'UTC')::date - 5, 5, 10, 'UA'), ('T-UKR', 'c3', (now() AT TIME ZONE 'UTC')::date - 6, 5, 10, 'UA')`);
+  // An earlier reading of Ukraine 24 hours ago gives the change; Syria has none and reads as new.
+  await db.query(`INSERT INTO ti.country_score (cc, at, score, parts) VALUES ('UA', now() - interval '24 hours', 10, '{}'), ('XX', now() - interval '24 hours', 5, '{}')`);
+  const rc = await M.runJob('countries');
+  const cd = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/countries.json.gz')).toString());
+  const ua = cd.rows.find((r) => r.cc === 'UA'), sy = cd.rows.find((r) => r.cc === 'SY');
+  ok(rc.ok && cd.parts_ok.conflict && cd.parts_ok.reporting && cd.parts_ok.disruption && cd.parts_ok.cyber && ua && cd.rows[0].cc === 'UA' && cd.rows[0].rank === 1, 'Ukraine ranks first with every part answering ' + JSON.stringify(cd.rows.map((r) => [r.cc, r.score])));
+  ok(ua.parts.reporting.value === 2 && ua.parts.reporting.publishers === 3 && ua.parts.disruption.outage_hours === 3 && ua.parts.disruption.thermal_2d === 30 && ua.parts.cyber.value === 3 && ua.parts.conflict.value === 120, 'raw values: two stories (one clustered) from three publishers, 3 outage hours, 30 thermal, 3 cyber publishers, 120 conflict events ' + JSON.stringify(ua.parts));
+  ok(ua.delta_24h === Math.round((ua.score - 10) * 10) / 10 && sy && sy.delta_24h === sy.score, 'change since 24 hours ago from the stored reading; a country with none before reads as new ' + JSON.stringify([ua.delta_24h, sy && sy.delta_24h]));
+  ok(ua.headlines.length === 2 && ua.headlines[0].link === 'https://u/1' && ua.headlines[0].n_sources === 2 && ua.headlines[0].carriers.includes('BleepingComputer') && ua.headlines.every((h) => h.title && h.link), 'headlines: one per story, the clustered pair merged with its two sources named ' + JSON.stringify(ua.headlines.map((h) => [h.link, h.n_sources])));
+  ok(ua.conflict > sy.conflict && ua.parts.conflict.z != null, 'Ukraine places above Syria on conflict, with a z score against its own days');
+  ok(!cd.rows.some((r) => r.cc === 'FR' && r.score === 0) && JSON.stringify(cd).indexOf('sk-') < 0, 'only countries with a score above zero are listed');
+  const stored = (await db.query(`SELECT count(*)::int AS n FROM ti.country_score WHERE at > now() - interval '1 minute'`)).rows[0].n;
+  ok(stored === cd.countries && /not a forecast/.test(cd.method), 'each run stores every scored country, and the method says what the score is not');
+  // A silent source leaves its part out instead of scoring zero.
+  await db.query(`DELETE FROM ti.disruption`); await db.query(`DELETE FROM ti.fire_cell`);
+  await M.runJob('countries');
+  const cd2 = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/countries.json.gz')).toString());
+  ok(cd2.parts_ok.disruption === false && cd2.rows.find((r) => r.cc === 'UA').parts.disruption.place === null && cd2.rows.find((r) => r.cc === 'UA').disruption === null, 'with no outage or thermal source answering, the part is left out of the score');
+}
 console.log(`watch_test: ${pass} checks passed`);

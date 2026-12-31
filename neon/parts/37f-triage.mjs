@@ -429,7 +429,11 @@ export async function triageDoc(extra = {}, win = null) {
   const rows = kept.map((k) => k.r).slice(0, TRIAGE.MAX_ROWS).map(({ cluster, ...r }) => {
     const also = others.get(r.link) || [];
     const cves = [...new Set([...(r.cves || []), ...also.flatMap((a) => a.cves || [])])];
-    return { ...r, cves, kev: cves.filter((c) => kev.has(c)), actors: [...new Set([...(r.actors || []), ...also.flatMap((a) => a.actors || [])])], also: also.length, also_sources: [...new Set(also.map((a) => a.source).filter(Boolean))].slice(0, 6) };
+    // Publishers carrying the story, the representative first (3.18.0): the page counts them, and marks wire services,
+    // state-linked outlets and the registry's reliability grade from the names. n_sources is the full count, carriers
+    // the first twelve.
+    const carriers = [...new Set([r.source, ...also.map((a) => a.source)].map((x) => String(x || '').trim()).filter(Boolean))];
+    return { ...r, cves, kev: cves.filter((c) => kev.has(c)), actors: [...new Set([...(r.actors || []), ...also.flatMap((a) => a.actors || [])])], also: also.length, also_sources: [...new Set(also.map((a) => a.source).filter(Boolean))].slice(0, 6), n_sources: Math.max(1, carriers.length), carriers: carriers.slice(0, 12) };
   });
   // Actor ledger: every name the tier kept (it occurs in the title and is not a generic phrase), over the stored 30 days.
   const act = await sql(`SELECT a.name AS actor, count(*)::int AS titles, count(DISTINCT COALESCE(t.cluster, t.link))::int AS stories, count(DISTINCT t.source)::int AS publishers,

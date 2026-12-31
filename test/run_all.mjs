@@ -36,6 +36,7 @@ const steps = [
   ['context feeds part', process.execPath, ['test/context_test.mjs', '.']],
   ['Vercel service routes', process.execPath, ['test/vercel_store_test.js', '.']],
   ...(fs.existsSync(path.join(ROOT, 'public', 'site.json')) ? [['page calculations on the built data', process.execPath, ['test/defense_test.js', '.']]] : []),
+  ['source chips', process.execPath, ['test/sourcechips_test.js']],
   ['site runtime', process.execPath, ['test/runtime_test.js', '.']],
 ];
 let failed = 0;

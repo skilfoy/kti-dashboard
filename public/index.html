@@ -305,6 +305,12 @@
         <p class="ti-card-note">Three signals per country, each against its own baseline:<br>&bull; an IODA outage at warning or critical level lasting an hour or more;<br>&bull; GDELT material-conflict events in the last day at a z score of 2 or more over the country's 30-day pattern;<br>&bull; collected entries naming the country beside a threat actor, extortion group or malware, from three or more publishers and at least twice the country's usual rate.<br>Two signals at once make a coincidence, shown first. The signals sit side by side for an analyst to read; none is evidence that another caused it. Actors attributed to a country are listed under that country (the attacker side), apart from the countries they were named beside.</p>
         <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-cyphys" data-source="live_cyphys" data-row-key="cc"></table></div>
       </div>
+      <div class="ti-card ti-section" id="map-countries-card">
+        <h3 class="ti-h3">Country scores, 24 hours <span class="ti-pir">PIR-4</span></h3>
+        <p class="ti-card-note" id="countries-note">Each country gets a score from 0 to 100, the mean of four parts: GDELT material-conflict events, labelled stories that name it, internet outages or thermal detections, and threat reporting that names it. A part is the country's place among the countries that show that signal in the last 24 hours, so a country that is always busy stays high. Nothing is set by hand. It ranks what this collection saw; it is not a forecast. Select a row for the country's page.</p>
+        <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-countries" data-source="live_countries" data-row-key="cc"></table></div>
+        <div id="country-page" class="ti-country-page" hidden aria-live="polite"></div>
+      </div>
       <div class="ti-card ti-section" id="map-att-card">
         <h3 class="ti-h3">Attributed targeting by origin <span class="ti-pir">MISP galaxy · CFR tracker</span></h3>
         <p class="ti-card-note">Origin and victim countries for named actors, as recorded in the MISP galaxy threat-actor cluster with the Council on Foreign Relations Cyber Operations Tracker fields. This is historical attribution from public reporting with each source's own confidence; it says where reporting placed targeting over the years, not what is happening now.</p>
@@ -1142,6 +1148,7 @@
 <script src="/js/worldgeo.js"></script>
 <script src="/js/app.js"></script>
 <script src="/js/calcs.js"></script>
+<script src="/js/sourcechips.js"></script>
 <script src="/js/tfwire.js"></script>
 <script src="/js/live.js"></script>
 <script src="/js/context.js"></script>

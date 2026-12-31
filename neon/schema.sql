@@ -177,3 +177,8 @@ CREATE TABLE IF NOT EXISTS ti.osw_seen (id text PRIMARY KEY, modified text NOT N
 CREATE TABLE IF NOT EXISTS ti.pkg_reach (system text NOT NULL, name text NOT NULL, ok boolean NOT NULL, critical boolean, rank real, dependents int, dependent_repos int,
   downloads bigint, checked_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (system, name));
 INSERT INTO ti.lease (job) VALUES ('osswatch') ON CONFLICT DO NOTHING;
+-- Added 2026-12-31 (collector 2026-12-31.1): country scores (37s-countries.mjs): each run's score and parts per country, so the
+-- 24-hour change and the 7-day line are the collector's own earlier readings. The job also creates the table if it is missing.
+CREATE TABLE IF NOT EXISTS ti.country_score (cc text NOT NULL, at timestamptz NOT NULL, score real NOT NULL, parts jsonb NOT NULL DEFAULT '{}'::jsonb, PRIMARY KEY (cc, at));
+CREATE INDEX IF NOT EXISTS country_score_at ON ti.country_score (at);
+INSERT INTO ti.lease (job) VALUES ('countries') ON CONFLICT DO NOTHING;
