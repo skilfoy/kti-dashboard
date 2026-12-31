@@ -1,12 +1,23 @@
 # Changelog
 
-## 3.18.0 (31 December 2026)
+## 3.19.0 (31 December 2026)
 
 - **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.
   - **States are worded, not coloured.** Cloudflare, GitHub and Google Cloud report a state (operational, degraded, outage, maintenance). Azure, Okta and Zscaler publish notices only, so their rows say "notice" (an item under 24 hours old) or "quiet", which does not say the service is healthy. A feed that does not answer is "unknown" with its last good state beside it, never "operational".
   - **Terms.** The vendors' pages and API documentation were read first (docs/service-status.md). None states a licence or bars reading the feed; Cloudflare asks for an identifying User-Agent, which the collector sends, and Google's text is CC BY 4.0, credited. Only titles and links are kept, cut to 140 characters. AWS, Duo, CrowdStrike, Microsoft Entra and Auth0 are not added, with the reasons in the same file.
   - **Lease row created on first use.** A job with no lease row now creates it, so a new job no longer waits for a hand-run schema statement.
-- Collector 2026-12-31.1.
+- Collector 2026-12-31.2.
+
+## 3.18.0 (31 December 2026)
+
+- **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.
+  - **Source.** A collector job reads the Radar API hourly at :34 with a free token. The data is CC BY-NC 4.0 with attribution to Cloudflare Radar, non-commercial use.
+  - **Limits of the read.** A week holds about 250 high-confidence hijacks and over 1,000 route leaks. The card shows the newest 100 hijacks and the largest 50 leaks. A week with no outage row means the Outage Center annotated none.
+  - **Reading it.** A hijack is routing evidence, not a statement of intent: many are misconfigurations. Unverified anomalies have not been reviewed by Cloudflare.
+- **Global Fishing Watch on the Theaters page.** A new card, "Vessel activity at the chokepoints and in the theaters' seas", covers the eight oil-transit chokepoints and ten theater seas: vessels a day and the change in vessel-hours over the last 7 days against the 28 before, for all vessels and for cargo and carrier, fishing and passenger vessels; the share of radar-detected vessels that broadcast no AIS; and loitering events. Each maritime theater's detail gains a line with the same figures.
+  - **Source.** A collector job reads the Global Fishing Watch API every second hour, each area once a day, one request at a time, with a free token. The data is CC BY-NC 4.0, non-commercial use, and every page that shows it says "Powered by Global Fishing Watch." AIS presence runs about four days behind and radar detections about five.
+  - **What it does not have.** GFW has no tanker class, so there is no tanker figure. Its gap dataset returned no event inside any of these areas in a direct check, so the AIS gap table is empty until it reports one.
+- Both jobs publish a "not connected" document and make no request until their token is saved.
 
 ## 3.17.4 (30 December 2026)
 

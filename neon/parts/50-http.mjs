@@ -21,7 +21,14 @@ Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, sig
 // Open-source disclosure watch (3.14.0, 37r-osswatch.mjs): every three hours in the :04 quarter hour (02:04, 05:04 ...).
 JOBS.osswatch = jobOsswatch;
 LEASE_S.osswatch = 240;
-// Cloud, identity and security-vendor service status (3.18.0, 37s-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
+// Cloudflare Radar (37s-radar.mjs), hourly in the :34 quarter hour. Publishes a "not configured" document and makes no request
+// until CLOUDFLARE_RADAR_TOKEN is set.
+JOBS.radar = jobRadar;
+LEASE_S.radar = 120;
+// Global Fishing Watch (37t-gfw.mjs), every second hour at :34 (01:34, 03:34 ...); each area is read once a day, inside a 270 s budget, one request at a time.
+JOBS.gfw = jobGfw;
+LEASE_S.gfw = 330;
+// Cloud, identity and security-vendor service status (3.19.0, 37u-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
 JOBS.status = jobStatus;
 LEASE_S.status = 60;
 export async function runJob(job, opts = {}) {
@@ -99,7 +106,9 @@ export function plan(at) {
   if (m < 15) jobs.push('foresight');
   // Open-source disclosures against the CVE record (37r-osswatch.mjs), every third hour at :04.
   if (m < 15 && h % 3 === 2) jobs.push('osswatch');
-  // Vendor service status (37s-status.mjs).
+  if (m >= 30 && m < 45) jobs.push('radar');
+  if (m >= 30 && m < 45 && h % 2 === 1) jobs.push('gfw');
+  // Vendor service status (37u-status.mjs).
   if (m < 45) jobs.push('status');
   jobs.push('reports');
   return jobs;

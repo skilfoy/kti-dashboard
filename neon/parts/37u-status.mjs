@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- service status (3.18.0)
+// ---------------------------------------------------------------- service status (3.19.0)
 // Whether the cloud, identity and security-vendor services the dashboard's readers depend on are up, read from each
 // vendor's own public status feed. One document ("status"), every 15 minutes, no database table: a failed read keeps
 // the vendor's last good state and marks it unknown, so a feed that goes dark never shows as "operational".

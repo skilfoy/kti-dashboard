@@ -1,4 +1,4 @@
-// Offline test for neon/parts/37s-status.mjs (cloud, identity and security-vendor service status): the three feed
+// Offline test for neon/parts/37u-status.mjs (cloud, identity and security-vendor service status): the three feed
 // parsers on fixtures shaped like each vendor's answer, link and title handling, the document's last-good rule and the
 // job against a stubbed fetch and store. Run from the working root: node test/status_test.mjs .   (after collector_build.py)
 // Fixtures are synthetic, built from the documented shapes (Statuspage v2 summary, Google Cloud incidents.json, RSS 2.0

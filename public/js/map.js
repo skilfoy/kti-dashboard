@@ -476,6 +476,8 @@
         { field: 'attributed', label: 'Attributed actors named', cls: 'ti-wrap', hideSm: true },
       ], { sort: 'elevated', dir: 'desc', limit: 40, empty: 'No country has an elevated signal in 72 hours.' });
     }
+    // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
+    if (TI.intel) TI.intel.radarCard(sec);
     // Cloud, identity and security-vendor service status (status.js).
     if (TI.svcStatus) { try { TI.svcStatus.draw(sec); } catch (e) { console.error('service status card', e); } }
     // On-demand enrichment of one public indicator (intel.js).
