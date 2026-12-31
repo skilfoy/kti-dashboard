@@ -32,7 +32,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
   };
-  const DEF = { c2: true, ioc: true, src: true, url: true, attacks: true, flows: true, outages: true, fires: true, attrib: false, cables: false, singles: false, motion: !reduced, family: '', folded: null };
+  const DEF = { c2: true, ioc: true, src: true, url: true, attacks: true, flows: true, outages: true, fires: true, attrib: false, cables: false, singles: false, motion: !reduced, family: '', folded: null, range: 'all' };
   const opt = Object.assign({}, DEF, store.get('ti-pew', {}));
   if (reduced && store.get('ti-pew', null) == null) opt.motion = false;
   P.opt = opt;
@@ -40,18 +40,28 @@
 
   // ------------------------------------------------------------------ data from the dashboard datasets
   const rows = (id) => (TI.ready(id) ? TI.rows(id) || [] : []);
-  P.nodes = () => rows('live_threatmap').filter((r) => r.kind === 'node' && r.lat != null && r.lon != null);
+  // One time range for every layer that carries a time. Each layer is cut on the time its own record has: a listed host
+  // by when its source last saw it (first seen when there is no later time), a conflict arc by the hour of its newest
+  // article, an outage by its end (an ongoing one always counts), a thermal anomaly by its detection time and a reported
+  // attack by its attack date, which ransomware.live gives by day, so "1 h" keeps the whole of today's. A record with no
+  // time stays. Attribution arcs and cables have no time and are never cut. 'all' changes nothing.
+  const RANGES = { '1h': 1, '6h': 6, '24h': 24, '7d': 168, '30d': 720, all: null };
+  P.RANGES = RANGES;
+  P.rangeHours = () => (RANGES[opt.range] == null ? null : RANGES[opt.range]);
+  const cutoff = () => (P.rangeHours() == null ? null : Date.now() - P.rangeHours() * 36e5);
+  const within = (iso, c) => { if (c == null) return true; const t = Date.parse(iso || ''); return !isFinite(t) || t >= c; };
+  P.nodes = () => { const c = cutoff(); return rows('live_threatmap').filter((r) => r.kind === 'node' && r.lat != null && r.lon != null && within(r.last_seen || r.first_seen, c)); };
   P.layerStats = () => Object.fromEntries(rows('live_threatmap').filter((r) => r.kind === 'layer').map((r) => [r.layer, r]));
   P.tmMeta = () => rows('live_threatmap').find((r) => r.kind === 'meta') || null;
-  P.flows = () => rows('live_gdelt_flows');
-  P.outages = () => rows('live_outages').filter((r) => r.kind === 'outage');
+  P.flows = () => { const h = P.rangeHours(); return h == null ? rows('live_gdelt_flows') : rows('live_gdelt_flows').filter((f) => f.h == null || f.h < h); };
+  P.outages = () => { const c = cutoff(); return rows('live_outages').filter((r) => r.kind === 'outage' && (c == null || r.ongoing || !r.end_at || within(r.end_at, c))); };
   // NASA FIRMS detections kept by the collector (novel cells first), and its areas of interest.
-  P.fires = () => rows('live_fires').filter((r) => r.kind === 'fire' && r.lat != null && r.lon != null);
+  P.fires = () => { const c = cutoff(); return rows('live_fires').filter((r) => r.kind === 'fire' && r.lat != null && r.lon != null && within(r.at, c)); };
   P.fireAois = () => rows('live_fires').filter((r) => r.kind === 'aoi');
   P.pairs = () => rows('live_attrib_pairs');
   P.actors = () => rows('live_actors').filter((r) => r.kind === 'actor');
   // Press-reported attacks (neon/parts/35-cyber.mjs): every row, and the rows whose country was settled.
-  P.attacksAll = () => rows('live_cyberattacks');
+  P.attacksAll = () => { const c = cutoff(); return c == null ? rows('live_cyberattacks') : rows('live_cyberattacks').filter((r) => within(r.date ? r.date + 'T23:59:59Z' : '', c)); };
   P.attacks = () => P.attacksAll().filter((r) => r.cc);
   // ransomware.live dates its additions by day (UTC here); "fresh" is added today or yesterday.
   const dayUTC = (back) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10);
@@ -809,7 +819,7 @@
     const st = P.layerStats(), nodes = P.nodes(), out = {};
     for (const l of LAYERS) {
       const s = st[l] || {};
-      out[l] = { listed: s.listed ?? nodes.filter((n) => n.layer === l).length, drawn: nodes.filter((n) => n.layer === l).length, fresh: s.new_24h ?? nodes.filter((n) => n.layer === l && n.new).length, ok: s.ok !== false };
+      out[l] = { listed: P.rangeHours() != null ? nodes.filter((n) => n.layer === l).length : (s.listed ?? nodes.filter((n) => n.layer === l).length), drawn: nodes.filter((n) => n.layer === l).length, fresh: s.new_24h ?? nodes.filter((n) => n.layer === l && n.new).length, ok: s.ok !== false };
     }
     const fl = P.flows();
     out.flows = { all: fl.length, corroborated: fl.filter((f) => (f.articles || 1) >= 2).length };
@@ -1002,6 +1012,10 @@
       const b = document.getElementById('map-' + k);
       if (b) b.setAttribute('aria-pressed', String(!!opt[k]));
     }
+    for (const b of document.querySelectorAll('[data-range]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === opt.range));
+    const rn = document.getElementById('map-range-note');
+    if (rn) rn.textContent = P.rangeHours() == null ? 'Every layer shows all it holds.'
+      : `Layers show the last ${opt.range === '7d' ? '7 days' : opt.range === '30d' ? '30 days' : opt.range.replace('h', ' h')}. Attacks are dated by day. Attribution arcs, cables, country shading and theaters have no time and stay as they are. A layer whose source holds less than the range shows all it has.`;
     const fam = document.getElementById('map-family');
     if (fam) fillFamilies(fam);
   }
@@ -1040,6 +1054,16 @@
     if (key === 'cables' && opt.cables) { if (CAB.state === 'error') CAB.state = 'idle'; loadCables(); }
     if (key === 'motion') { if (TI.globe && TI.globe.on()) { TI.globe.refresh(); return; } if (!opt.motion) { drawStatic(); } kick(); return; }
     P.redraw(); P.ticker();
+  });
+  // One time range for every layer.
+  TI.root.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-range]');
+    if (!b || !Object.prototype.hasOwnProperty.call(RANGES, b.getAttribute('data-range'))) return;
+    opt.range = b.getAttribute('data-range');
+    save();
+    syncControls();
+    P.redraw(); P.ticker();
+    TI.draw('map'); // the conflict-event overlay follows the same range
   });
   TI.root.addEventListener('change', (ev) => {
     if (ev.target.id !== 'map-family') return;

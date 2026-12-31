@@ -77,8 +77,10 @@
     if (st.some((d) => d.refreshing || d.status === 'loading')) { note.textContent = 'Refreshing…'; return; }
     if (pending && st.every((d) => d.status !== 'loading')) {
       pending = false;
-      const ok = st.filter((d) => d.status === 'ok').length;
-      note.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` + (ok < LIVE.length ? ` (${LIVE.length - ok} unavailable)` : '');
+      const kept = st.filter((d) => d.status === 'ok' && d.kept).length;
+      const ok = st.filter((d) => d.status === 'ok').length - kept;
+      note.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+        + (ok + kept < LIVE.length ? ` (${LIVE.length - ok - kept} unavailable)` : '') + (kept ? ` (${kept} showing the last good copy)` : '');
     }
   }
   TI.root.addEventListener('click', (ev) => {
