@@ -194,6 +194,22 @@ globalThis.fetch = async (url, opts = {}) => {
     if (u.includes('/api/bab/daily')) return resp(200, { days: [{ day: '2026-12-30', northbound: 14, southbound: 19, in_strait: 9, ships: 40, oil_bbl: 5000000 }] });
     if (u.includes('/api/bab/summary')) return resp(200, { northbound: 14, southbound: 19, total_crossings: 33, in_strait: 9, total_ships: 523, oil_barrels: 5454183, last_poll: new Date().toISOString() });
   }
+  // IMF PortWatch (3.19.0): the chokepoint list and the daily transits, newest day four days old.
+  if (u.startsWith('https://services9.arcgis.com/')) {
+    globalThis.__pwCalls = (globalThis.__pwCalls || 0) + 1;
+    if (NGA_DOWN === 'all') return resp(503, 'unavailable');
+    if (u.includes('PortWatch_chokepoints_database')) return resp(200, { features: [{ attributes: { portid: 'chokepoint6', portname: 'Strait of Hormuz', lat: 26.297, lon: 56.86 } }, { attributes: { portid: 'chokepoint4', portname: 'Bab el-Mandeb Strait', lat: 12.789, lon: 43.35 } }, { attributes: { portid: 'chokepoint9', portname: 'Dover Strait', lat: 51.03, lon: 1.506 } }] });
+    if (u.includes('Daily_Chokepoints_Data')) {
+      const feats = [];
+      for (let i = 0; i < 40; i++) {
+        const date = new Date(Date.now() - (4 + i) * 86400000).toISOString().slice(0, 10);
+        feats.push({ attributes: { date, portid: 'chokepoint6', portname: 'Strait of Hormuz', n_total: i < 7 ? 4 : 2, n_tanker: i < 7 ? 1 : 0, n_container: 0, n_dry_bulk: 3, n_cargo: 3, capacity: 74276 } });
+        feats.push({ attributes: { date, portid: 'chokepoint4', portname: 'Bab el-Mandeb Strait', n_total: 26, n_tanker: 10, n_container: 6, n_dry_bulk: 5, n_cargo: 16, capacity: 900000 } });
+        feats.push({ attributes: { date, portid: 'chokepoint9', portname: 'Dover Strait', n_total: 300, n_tanker: 40, n_container: 100, n_dry_bulk: 60, n_cargo: 260, capacity: 5000000 } });
+      }
+      return resp(200, { features: feats });
+    }
+  }
   if (u.startsWith('https://www.maritime.dot.gov/')) return resp(403, '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD></HTML>');
   if (u.startsWith('https://www.ukmto.org/')) return resp(403, 'Forbidden');
   if (u.startsWith('https://msi.nga.mil/api/publications/asam?filter=none&minOccurDate=')) return resp(200, { asam: [] });
@@ -445,6 +461,13 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(crow.length === 3 && crow.find((r) => r.id === 'hormuz-2026-12-30').a === 3 && crow.find((r) => r.id === 'hormuz-2026-12-30').in_strait === 4 && crow.find((r) => r.id === 'bab-2026-12-30').b === 19 && cnow.length === 2 && cnow.find((r) => r.id === 'bab').total === 33,
     'maritime: strait crossings parsed for both straits ' + JSON.stringify({ crow, cnow }));
   ok(M.parseUkmtoTable({ t: { c: ['id'], r: [] }, s: [] }) === null && M.parseUkmtoTable([]) === null && M.parseStraitDaily('hormuz', { nope: 1 }) === null && M.parseStraitNow('bab', { x: 1 }) === null, 'maritime: unknown shapes parse to nothing');
+  // 3.19.0: IMF PortWatch daily transits.
+  const pw = md.sources.find((x) => x.id === 'PORTWATCH'), tr = md.rows.filter((r) => r.kind === 'transit'), trd = md.rows.filter((r) => r.kind === 'transit_day');
+  const hz = tr.find((r) => r.id === 'chokepoint6');
+  ok(pw && pw.ok && pw.secondary && pw.n === 3 && tr.length === 3 && tr[0].id === 'chokepoint9' && hz.n_total === 4 && hz.avg7 === 4 && hz.avg_prior === 2 && hz.change_pct === 100 && hz.theater === 'T-HRM' && hz.lat === 26.297, 'maritime: PortWatch transits summarised per chokepoint ' + JSON.stringify({ pw, hz }));
+  ok(trd.length === 60 && trd.every((r) => /chokepoint(6|4)-/.test(r.id)) && md.portwatch.credit === 'Sources: UN Global Platform; IMF PortWatch' && md.portwatch.ok, 'maritime: daily rows only for the focus chokepoints, 30 days, credit carried ' + trd.length);
+  ok(M.parsePortwatch(null, { error: { code: 400, message: 'bad' } }) === null && M.parsePortwatch(null, { features: [] }).length === 0, 'maritime: PortWatch error and empty answers parse to nothing');
+  ok(globalThis.__pwCalls === 2, 'maritime: PortWatch is asked twice on the first run (list, daily) ' + globalThis.__pwCalls);
   const h2 = await M.runJob('health', {});
   const vr = Object.fromEntries(JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/health.json.gz')).toString()).rows.filter((x) => x.kind === 'volume').map((x) => [x.feed, x]));
   ok(h2.ok && vr.marad.state === 'known_gap' && vr.asam.state === 'known_gap' && vr.navwarn_security.state === 'known_gap' && !vr['snap-epss'].state, 'gap sources\' zero volumes marked known_gap');
@@ -477,6 +500,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const pr4 = md4.sources.find((x) => x.id === 'PRESS'), rows4 = md4.rows.filter((r) => r.kind === 'press');
   ok(mt4.ok && md4.degraded === true && pr4.ok && pr4.n === 2 && rows4.length === 2 && md4.by_theater['T-RSY'].press_7d === 1 && md4.by_theater['T-HOA'].press_14d === 1 && md4.by_theater['T-HOA'].press_7d === 0,
     'maritime: press-reported incidents keep the document current, one per headline, 14 days, placed by wording or feed theater ' + JSON.stringify({ mt4, pr4, by: md4.by_theater }).slice(0, 500));
+  ok(globalThis.__pwCalls === 2 && md4.rows.filter((r) => r.kind === 'transit').length === 3 && md4.portwatch.ok, 'maritime: PortWatch is not asked again within its refresh window, the last rows are kept ' + globalThis.__pwCalls);
   ok(!rows4.some((r) => /Container rates/.test(r.title)) && rows4.every((r) => r.publisher && r.url && r.lat === undefined), 'maritime: market news is not an incident, and press rows carry no position');
   ok(M.pressIncidents([{ title: 'Port strike ends at Rotterdam', region: 'T-EUH' }, { title: 'Determined crews mine data', region: 'T-EUH' }, { title: 'UK and Norway Commit Over £100M for Two New Fast Attack Craft for Ukraine' },
     { title: 'Equinor: Cyber-attack stopped in the Baltic' }, { title: 'Clean tankers freight slumps as Persian Gulf transits slow amid attacks' }]).length === 0, 'maritime: labour strikes, weapons programmes, cyber and market stories are not incidents');
