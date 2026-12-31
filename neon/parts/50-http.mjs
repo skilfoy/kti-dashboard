@@ -16,8 +16,8 @@ Object.assign(JOBS, { sources: jobSources, reports: jobReports });
 Object.assign(LEASE_S, { sources: 240, reports: 900 });
 // Entity graph (3.4.0, 37k-entities.mjs): every slot, after the sources job, so an entry is in the graph within the slot
 // that collected it.
-Object.assign(JOBS, { entities: jobEntities, watch: jobWatch, score: jobScore, cyphys: jobCyphys, sigma: jobSigma, foresight: jobForesight, translate: jobTranslate });
-Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, sigma: 330, foresight: 330, translate: 160 });
+Object.assign(JOBS, { entities: jobEntities, watch: jobWatch, score: jobScore, cyphys: jobCyphys, countries: jobCountries, sigma: jobSigma, foresight: jobForesight, translate: jobTranslate });
+Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, countries: 150, sigma: 330, foresight: 330, translate: 160 });
 // Open-source disclosure watch (3.14.0, 37r-osswatch.mjs): every three hours in the :04 quarter hour (02:04, 05:04 ...).
 JOBS.osswatch = jobOsswatch;
 LEASE_S.osswatch = 240;
@@ -87,8 +87,8 @@ export function plan(at) {
     // The track record (37m-score.mjs) hourly; the day's value is its last measurement.
     jobs.push('score');
   }
-  // Cyber-physical coincidences (37n-cyphys.mjs) hourly, before the watch job reads them.
-  if (m >= 45) jobs.push('retention', 'fires', 'maritime', 'sources', 'translate', 'triage', 'cyphys');
+  // Cyber-physical coincidences (37n-cyphys.mjs) hourly, before the watch job reads them; country scores (37u-countries.mjs) after the triage run they read.
+  if (m >= 45) jobs.push('retention', 'fires', 'maritime', 'sources', 'translate', 'triage', 'cyphys', 'countries');
   jobs.push('entities', 'watch');
   // Sigma drafts (37o-sigma.mjs) in the lightest quarter hour, after the entities and watches it reads.
   if (m >= 30 && m < 45) jobs.push('sigma');

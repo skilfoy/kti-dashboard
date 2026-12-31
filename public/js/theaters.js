@@ -152,11 +152,15 @@
         if (note) note.textContent = 'The triage tier labels headlines with a theater, but its labels stay off this page until its agreement with the analyst\'s own labels clears the published thresholds (Method, machine triage).';
         TI.table(tld, [], [{ field: 'title', label: 'Lead' }], { empty: 'Theater labels are not yet shown.' });
       } else {
+        const mk = sec.querySelector('#theater-marks'); if (mk) mk.textContent = TI.chips.NOTE;
+        const chipOf = (r) => TI.chips.chip(r.carriers && TI.list(r.carriers).length ? r.carriers : [r.source, ...TI.list(r.also_sources)], r.n_sources, r.link);
         TI.table(tld, all.filter((r) => r.kind === 'lead' && r.theater === selected && r.relevance >= 2), [
           { field: 'relevance', label: 'Rel.', num: true, fmt: 'int' },
           { field: 'published', label: 'Published', fmt: 'date', cls: 'ti-nowrap' },
           { field: 'title', label: 'Headline', link: 'link', cls: 'ti-wrap' },
           { field: 'source', label: 'Source', hideSm: true },
+          { field: 'n_sources', label: 'Sources', num: true, fmt: 'int', get: (r) => chipOf(r).count, hideSm: true },
+          { field: 'marks', label: 'Marks', get: (r) => chipOf(r).marks, attr: { 'data-status': (r) => (chipOf(r).flag ? 'review' : '') }, hideSm: true },
           { field: 'also', label: 'Also carried by', get: (r) => (r.also ? `${r.also} more` : ''), hideSm: true },
           { field: 'verify', label: 'Second model', get: (r) => (r.verify === 'confirmed' ? 'agrees' : r.verify === 'lowered' ? 'lowered from 3' : ''), hideSm: true },
         ], { sort: 'relevance', dir: 'desc', limit: 30, empty: 'No relevance 2 or 3 leads labelled with this theater in 72 hours.' });

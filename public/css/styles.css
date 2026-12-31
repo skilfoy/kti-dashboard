@@ -539,3 +539,10 @@ mark { background: color-mix(in srgb, var(--ti-elev) 40%, transparent); color: i
 .ti-fs-met { color: var(--color-fg-muted); }
 .ti-fs-met.ti-fs-met { font-variant-numeric: tabular-nums; }
 .ti-hit-o { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0; }
+
+/* Country page (3.18.0) */
+.ti-country-page { margin-top: var(--cds-gap-md); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
+.ti-plain { list-style: none; margin: 0 0 var(--cds-gap-sm); padding: 0; }
+.ti-plain li { margin: 2px 0; overflow-wrap: anywhere; }
+.ti-h5 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 var(--cds-gap-xs); text-transform: uppercase; letter-spacing: 0.04em; }
+.ti-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }

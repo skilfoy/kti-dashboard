@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.19.0 (31 December 2026)
+
+- **Source chips on headlines.** Each machine-triage lead now shows how many publishers carry the story, whether a wire service is among them, whether any carrier is state-controlled or publicly funded, and the Admiralty reliability the source registry gives the publisher that led it.
+  - **Where.** The leads table on the Intel page, the theater leads on the Theaters page, and the search results (there as wire, state-controlled and publicly funded marks only, since a search returns just the entries that match).
+  - **What the collector adds.** Every lead carries `n_sources` (distinct publishers in its story) and `carriers` (the first twelve names, lead first).
+  - **Grades come from the registry, not from a guess.** The registry (`data/authored/sources.json`) grades about 400 outlets; an outlet it does not list shows "not graded".
+  - **Two ownership marks, kept apart.** "State-controlled": a government or its organs own or direct the outlet (RT, TASS, Xinhua, China Daily, IRNA, Anadolu, TRT, Al Jazeera and the official agencies of their governments). "Publicly funded": paid mainly from public money or a levy under a statutory editorial charter (BBC, DW, France 24, NHK, ARD, NPR and comparable public broadcasters). The basis is State Media Monitor's typology: its State-Controlled and Captured classes are marked state-controlled, its Independent classes publicly funded. Names it does not cover are the governments' own agencies. Al Jazeera is state-controlled on that basis (the Emir of Qatar owns it; the network says it is editorially independent). Hezbollah's Al-Manar and Al Mayadeen are party outlets and carry neither mark. Both marks are explained under the tables. Neither says whether a story is accurate.
+  - A single-publisher story from an ungraded or below-C outlet, and any story only state-controlled outlets carry, is flagged for a second look; publicly funded outlets are not flagged.
+- **Country scores and a page for each country.** The Map page has a new table of country scores, 0 to 100, with a country page under it when a row is selected (also `#map?country=UA`).
+  - **Four parts, built only from what the collector holds:** GDELT material-conflict events, labelled stories of relevance 2 or 3 that name the country (once per story, with the publishers), the larger of IODA outage hours and thermal detections in the fire-watch areas, and publishers naming the country beside a threat entity.
+  - **No hand-set baselines.** A part is the country's place among the countries that show the signal in 24 hours (the share it exceeds, over at least ten countries so a lone country is not read as 100). The score is the mean of the parts whose source answered; a silent source is left out, never scored as zero. How unusual the day is for the country itself is shown apart, as a z score against its own 28 days, and is not in the score.
+  - **24-hour change and 7-day line** are the collector's own earlier readings (new table `ti.country_score`, 45 days). The change stays empty until a reading 21 to 27 hours old exists.
+  - **Not inputs:** leak-site victims by country and sanctions (the collector keeps neither per country) and travel advisories (not built).
+  - New collector job `countries` at :49, after the triage run it reads; document `countries`, `/api/context?type=countries`, dataset `live_countries`. The job creates its table if missing; the `countries` lease row is in `neon/schema.sql`.
+- Collector 2026-12-31.2.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.

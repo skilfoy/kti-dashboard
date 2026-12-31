@@ -4972,6 +4972,32 @@
    "source_ids": [],
    "added": "2026-11-22",
    "reviewed": "2026-11-22"
+  },
+  {
+   "id": "country-scores",
+   "name": "KTI country scores (GDELT, machine triage, IODA, fire watch, entity graph)",
+   "owner": "KTI",
+   "category": "Platform",
+   "feeds": [
+    "live_countries",
+    "page:map"
+   ],
+   "url": "https://github.com/skilfoy/kti-dashboard/blob/main/neon/parts/37u-countries.mjs",
+   "access": "open",
+   "secret": null,
+   "licence": "The project's own; built from GDELT, IODA (Georgia Tech), NASA FIRMS, the machine triage and the entity graph under their own terms",
+   "attribution": "",
+   "commercial_use": "",
+   "cadence": "hourly (at :49)",
+   "health_feed": null,
+   "jobs": [
+    "countries"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
   }
  ]
 }

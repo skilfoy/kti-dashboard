@@ -635,7 +635,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(ledger.length === 1 && ledger[0].actor === 'authentication' && ledger[0].stories === 1 && ledger[0].titles === F && ledger[0].publishers === F && ledger[0].top_relevance === 3 && /^https:/.test(ledger[0].latest_link) && tdocAll.actors === 1,
     'actor ledger: one row per kept name with its stories, publishers and latest title ' + JSON.stringify(ledger[0]));
   const tdoc = { ...tdocAll, rows: tdocAll.rows.filter((r) => r.kind === 'lead') };
-  ok(tdoc.marking === 'Machine triage, unreviewed' && tdoc.rows.length === F - 1 && tdoc.titles === 2 * F - 2 && tdoc.rows[0].relevance === 3 && tdoc.rows[0].also === F - 1 && tdoc.rows[0].also_sources.length === Math.min(F - 1, 6) && tdoc.rows[0].kev.includes('CVE-2026-11111') && tdoc.rows.every((r) => !r.actors.includes('Volt Typhoon') && r.model === 'test/free-model' && r.prompt_v === M.TRIAGE.PROMPT_V), 'triage document: provenance kept, actors absent from the title dropped');
+  ok(tdoc.marking === 'Machine triage, unreviewed' && tdoc.rows.length === F - 1 && tdoc.titles === 2 * F - 2 && tdoc.rows[0].relevance === 3 && tdoc.rows[0].also === F - 1 && tdoc.rows[0].n_sources === F && tdoc.rows[0].carriers.length === Math.min(F, 12) && tdoc.rows[0].also_sources.length === Math.min(F - 1, 6) && tdoc.rows[0].kev.includes('CVE-2026-11111') && tdoc.rows.every((r) => !r.actors.includes('Volt Typhoon') && r.model === 'test/free-model' && r.prompt_v === M.TRIAGE.PROMPT_V), 'triage document: provenance kept, actors absent from the title dropped');
   ok(tdoc.rows.some((r) => r.kind === 'lead' && r.cves.includes('CVE-2026-11111')) && tdoc.budget.used === 1 && !JSON.stringify(tdoc).includes('sk-or-test'), 'CVE identifiers come from the feed; budget counted; no key in the document');
   // Second run: only the two rejected titles remain; a structured refusal falls back to a plain request.
   llmMode = 'refuse-structured'; llm = [];
@@ -878,7 +878,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
     ('https://m.example/3', 'news', 'Arab News', 'Russian strikes hit two key bridges in Kyiv, disrupting water and power supplies', now(), '[]', 3, 'none', 'T-GLB', '[]', 'w', 'm', 'triage-1')`);
   const md = await M.triageDoc();
   const m1 = md.rows.find((r) => r.link === 'https://m.example/1');
-  ok(m1 && m1.also === 1 && m1.also_sources[0] === 'France 24' && !md.rows.some((r) => r.link === 'https://m.example/2') && md.rows.some((r) => r.link === 'https://m.example/3'),
+  ok(m1 && m1.also === 1 && m1.n_sources === 2 && m1.carriers.join() === 'Deutsche Welle,France 24' && m1.also_sources[0] === 'France 24' && !md.rows.some((r) => r.link === 'https://m.example/2') && md.rows.some((r) => r.link === 'https://m.example/3'),
     'same-story leads from different runs merge under one theater, not across theaters');
   delete process.env.OPENROUTER_API_KEY; delete process.env.TI_TRIAGE_VERIFY;
   EXTRA = prevExtra;
@@ -1143,7 +1143,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(JSON.stringify(M.plan(new Date('2026-10-17T18:34:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","reports"]'
     && JSON.stringify(M.plan(new Date('2026-10-17T19:34:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","sigma","radar","gfw","reports"]',
     'sources in every slot, Sigma drafts and Cloudflare Radar at :34, Global Fishing Watch at :34 in odd hours, reports last');
-  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:00:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","foresight","reports"]' && JSON.stringify(M.plan(new Date('2026-10-17T18:45:00Z'))) === '["gdelt","health","ioda","retention","fires","maritime","sources","translate","triage","cyphys","entities","watch","reports"]'
+  ok(JSON.stringify(M.plan(new Date('2026-10-17T18:00:00Z'))) === '["gdelt","infra","snap","sources","translate","triage","entities","watch","foresight","reports"]' && JSON.stringify(M.plan(new Date('2026-10-17T18:45:00Z'))) === '["gdelt","health","ioda","retention","fires","maritime","sources","translate","triage","cyphys","countries","entities","watch","reports"]'
     && M.plan(new Date('2026-10-17T07:19:00Z')).includes('psirt') && !M.plan(new Date('2026-10-17T08:19:00Z')).includes('psirt') && M.plan(new Date('2026-10-17T08:19:00Z')).includes('triageeval') && !M.plan(new Date('2026-10-17T08:49:00Z')).includes('triageeval'), 'plan');
 }
 

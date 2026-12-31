@@ -451,6 +451,45 @@
     }
   }
 
+  // The page of one country: score and rank, the four parts with the numbers behind them, the 7-day line and the top headlines
+  // with how many publishers carry each. Text only; nothing here is built from a publisher's markup.
+  let pickedCountry = null;
+  const BLOCKS = '\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588';
+  function drawCountryPage(box, r, meta) {
+    if (!box) return;
+    if (!r) { box.hidden = true; box.replaceChildren(); return; }
+    const parts = TI.obj(r.parts), P = (k) => TI.obj(parts[k]);
+    const line = (label, p, text) => TI.h('li', { text: `${label}: ${p && p.ok ? (+p.place).toFixed(0) + ' of 100' : 'source silent, left out'}${p && p.ok ? ' \u2014 ' + text : ''}` });
+    const c = P('conflict'), rp = P('reporting'), d = P('disruption'), cy = P('cyber');
+    const z = (x) => (x == null ? '' : `, z ${(+x).toFixed(1)} against its own 28 days`);
+    const ser = TI.list(r.series).map((x) => +x[1]).filter((x) => isFinite(x));
+    const lo = Math.min(...ser), hi = Math.max(...ser);
+    const spark = ser.length > 1 ? ser.map((x) => BLOCKS[hi === lo ? 3 : Math.round(((x - lo) / (hi - lo)) * 7)]).join('') : 'building';
+    const heads = TI.list(r.headlines).map((x) => TI.obj(x));
+    const li = (hd) => {
+      const ch = TI.chips ? TI.chips.chip(TI.list(hd.carriers).length ? hd.carriers : [hd.source], hd.n_sources, hd.link) : null;
+      return TI.h('li', {}, [(/^https?:\/\//.test(String(hd.link)) ? TI.h('a', { href: hd.link, target: '_blank', rel: 'noopener noreferrer', text: hd.title }) : TI.h('span', { text: hd.title })),
+        TI.h('span', { class: 'ti-dim', text: ` \u2014 ${hd.source || ''}${ch ? ' \u00B7 ' + ch.text + (ch.gradeText && ch.grade ? ' \u00B7 reliability ' + ch.gradeText : '') : ''}` })]);
+    };
+    box.hidden = false;
+    box.replaceChildren(
+      TI.h('h4', { class: 'ti-h4', text: `${r.name}: score ${(+r.score).toFixed(1)}, rank ${r.rank}, ${r.delta_24h == null ? 'change over 24 hours building' : (+r.delta_24h >= 0 ? '+' : '') + (+r.delta_24h).toFixed(1) + ' over 24 hours'}` }),
+      TI.h('ul', { class: 'ti-plain' }, [
+        line('Conflict', c, `${int0(c.value)} GDELT material-conflict events in 24 hours${z(c.z)}`),
+        line('Reporting', rp, `${int0(rp.value)} labelled stories (relevance 2 or 3) naming it, carried by ${int0(rp.publishers)} publishers`),
+        line('Disruption', d, `${(+d.outage_hours || 0).toFixed(1)} h of IODA outage at warning or critical level, ${int0(d.thermal_2d)} thermal detections in two UTC days${d.thermal_ratio == null ? '' : ' (' + d.thermal_ratio + 'x its own 28-day rate)'}`),
+        line('Cyber', cy, `${int0(cy.value)} publishers naming it beside a threat actor, extortion group, malware or tool`),
+      ]),
+      TI.h('p', { class: 'ti-card-note', text: `Score over 7 days (every 6 hours): ${spark}. ${ser.length > 1 ? `Low ${lo.toFixed(1)}, high ${hi.toFixed(1)}.` : 'The collector has not stored a week of readings yet.'}` }),
+      heads.length ? TI.h('div', {}, [TI.h('h5', { class: 'ti-h5', text: 'Top headlines, 24 hours' }), TI.h('ul', { class: 'ti-plain' }, heads.map(li))]) : TI.h('p', { class: 'ti-card-note', text: 'No labelled story of relevance 2 or 3 names this country in 24 hours.' }),
+      TI.h('p', { class: 'ti-card-note', text: TI.chips ? TI.chips.NOTE : '' }),
+      TI.h('p', { class: 'ti-card-note' }, [TI.h('a', { href: '#graph?id=country%3A' + r.cc, text: 'Entity graph for ' + r.name }), ' \u00B7 ',
+        TI.h('button', { type: 'button', class: 'ti-link', id: 'country-close', text: 'Close' })]));
+    const x = box.querySelector('#country-close');
+    if (x) x.addEventListener('click', () => { pickedCountry = null; if (/^#map\?country=/.test(location.hash)) history.replaceState(null, '', '#map'); TI.draw('map'); });
+  }
+  const int0 = (v) => (v == null || !isFinite(+v) ? '0' : String(Math.round(+v)));
+
   TI.page('map', (sec) => {
     TI.fillMarks(sec);
     drawMap(sec);
@@ -475,6 +514,30 @@
         { field: 'threat', label: 'Named beside it', cls: 'ti-wrap', hideSm: true },
         { field: 'attributed', label: 'Attributed actors named', cls: 'ti-wrap', hideSm: true },
       ], { sort: 'elevated', dir: 'desc', limit: 40, empty: 'No country has an elevated signal in 72 hours.' });
+    }
+    // Country scores and the country page (37u-countries.mjs).
+    const tcs = sec.querySelector('#tbl-countries');
+    if (tcs && TI.tableState(tcs, ['live_countries'])) {
+      const all = TI.rows('live_countries') || [], meta = all.find((r) => r.kind === 'meta') || {};
+      const rows = all.filter((r) => r.kind === 'country');
+      const hm = /^#map\?country=([A-Za-z]{2})/.exec(location.hash);
+      if (hm) { pickedCountry = hm[1].toUpperCase(); }
+      const sel = pickedCountry || null;
+      const nt = sec.querySelector('#countries-note');
+      if (nt && meta.method) nt.title = meta.method;
+      const delta = (r) => (r.delta_24h == null ? 'building' : (+r.delta_24h > 0 ? '\u25B2 +' : +r.delta_24h < 0 ? '\u25BC ' : '\u25AC ') + (+r.delta_24h).toFixed(1));
+      const part = (k) => (r) => (r[k] == null ? 'no data' : (+r[k]).toFixed(0));
+      TI.table(tcs, rows, [
+        { field: 'rank', label: '#', num: true, fmt: 'int' },
+        { field: 'name', label: 'Country' },
+        { field: 'score', label: 'Score', num: true, get: (r) => (+r.score).toFixed(1) },
+        { field: 'delta_24h', label: '24 h', get: delta, attr: { 'data-status': (r) => (r.delta_24h != null && +r.delta_24h >= 10 ? 'review' : '') } },
+        { field: 'conflict', label: 'Conflict', num: true, get: part('conflict'), hideSm: true },
+        { field: 'reporting', label: 'Reporting', num: true, get: part('reporting'), hideSm: true },
+        { field: 'disruption', label: 'Disruption', num: true, get: part('disruption'), hideSm: true },
+        { field: 'cyber', label: 'Cyber', num: true, get: part('cyber'), hideSm: true },
+      ], { sort: 'rank', dir: 'asc', limit: 60, selected: sel, empty: 'No country has a score yet.', onClick: (r) => { pickedCountry = r.cc; TI.draw('map'); } });
+      drawCountryPage(sec.querySelector('#country-page'), rows.find((r) => r.cc === sel), meta);
     }
     // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
     if (TI.intel) TI.intel.radarCard(sec);
