@@ -41,8 +41,8 @@ card "Public breach list".
 
 ## Installing on the local collector
 
-1. Apply the new lease rows: `INSERT INTO ti.lease (job) VALUES ('advisories'), ('breaches') ON CONFLICT DO NOTHING;`
-   (they are also in `neon/schema.sql`). Without them a job reports that it cannot take its lease.
+1. Lease rows: a job with no row now creates it on first use (3.20.0), and they are in `neon/schema.sql`; applying
+   `INSERT INTO ti.lease (job) VALUES ('advisories'), ('breaches') ON CONFLICT DO NOTHING;` by hand is harmless.
 2. Install the built `collector.mjs`. Nothing else is needed: no key, no environment variable.
 3. After the first runs check `ti.run` for `advisories` and `breaches` and read the documents' `count`. The sandbox this
    was written in could not reach either host, so the field names are from the published formats and the first run on

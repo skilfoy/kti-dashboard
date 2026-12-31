@@ -32,6 +32,9 @@ LEASE_S.gfw = 330;
 // keyless reads in 37v-advisories.mjs; a failed read keeps the last good document.
 Object.assign(JOBS, { advisories: jobAdvisories, breaches: jobBreaches });
 Object.assign(LEASE_S, { advisories: 120, breaches: 120 });
+// Cloud, identity and security-vendor service status (3.20.0, 37u-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
+JOBS.status = jobStatus;
+LEASE_S.status = 60;
 export async function runJob(job, opts = {}) {
   const fn = JOBS[job];
   if (!fn) return { job, ok: false, error: 'unknown job' };
@@ -42,6 +45,13 @@ export async function runJob(job, opts = {}) {
   try {
     lease = await sql(`UPDATE ti.lease SET holder = $1, until = now() + make_interval(secs => $2) WHERE job = $3 AND (until < now() OR holder = $1) RETURNING job`, [holder, LEASE_S[job], job]);
   } catch (e) { return { job, ok: false, error: 'lease: ' + String(e.message || e) }; }
+  // A job added after the database was set up has no lease row yet: create it once, then take the lease.
+  if (!lease.length) {
+    try {
+      const made = await sql(`INSERT INTO ti.lease (job) VALUES ($1) ON CONFLICT DO NOTHING RETURNING job`, [job]);
+      if (made.length) lease = await sql(`UPDATE ti.lease SET holder = $1, until = now() + make_interval(secs => $2) WHERE job = $3 AND (until < now() OR holder = $1) RETURNING job`, [holder, LEASE_S[job], job]);
+    } catch (e) { return { job, ok: false, error: 'lease: ' + String(e.message || e) }; }
+  }
   if (!lease.length) return { job, ok: false, skipped: true, error: 'another run holds the lease' };
   let result, ok = true;
   try { result = await fn(opts); } catch (e) { ok = false; result = { error: String((e && e.message) || e) }; }
@@ -104,6 +114,8 @@ export function plan(at) {
   if (m >= 30 && m < 45 && h % 2 === 1) jobs.push('gfw');
   if (m >= 15 && m < 30 && h % 6 === 3) jobs.push('advisories');
   if (m >= 15 && m < 30 && h === 4) jobs.push('breaches');
+  // Vendor service status (37u-status.mjs).
+  if (m < 45) jobs.push('status');
   jobs.push('reports');
   return jobs;
 }

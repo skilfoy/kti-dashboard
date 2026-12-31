@@ -181,3 +181,5 @@ INSERT INTO ti.lease (job) VALUES ('osswatch') ON CONFLICT DO NOTHING;
 INSERT INTO ti.lease (job) VALUES ('radar'), ('gfw') ON CONFLICT DO NOTHING;
 -- Travel advisories and the HIBP breach list (37v-advisories.mjs).
 INSERT INTO ti.lease (job) VALUES ('advisories'), ('breaches') ON CONFLICT DO NOTHING;
+-- Cloud, identity and security-vendor service status (3.20.0, 37u-status.mjs): documents only, no table.
+INSERT INTO ti.lease (job) VALUES ('status') ON CONFLICT DO NOTHING;

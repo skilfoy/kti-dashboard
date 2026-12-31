@@ -5007,6 +5007,162 @@
    "source_ids": [],
    "added": "2026-11-22",
    "reviewed": "2026-11-22"
+  },
+  {
+   "id": "cloudflare-status",
+   "name": "Cloudflare status",
+   "owner": "Cloudflare",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://www.cloudflarestatus.com/api",
+   "access": "open",
+   "secret": null,
+   "licence": "No licence stated. Cloudflare documents the status page's public API for polling and asks for an identifying User-Agent with a contact URL (read 2026-12-31).",
+   "attribution": "Cloudflare Status",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
+   "id": "github-status",
+   "name": "GitHub status",
+   "owner": "GitHub",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://www.githubstatus.com/api",
+   "access": "open",
+   "secret": null,
+   "licence": "No licence stated. GitHub documents the status page's public API without usage limits (read 2026-12-31).",
+   "attribution": "GitHub Status",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
+   "id": "gcp-status",
+   "name": "Google Cloud Service Health",
+   "owner": "Google",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://docs.cloud.google.com/support/docs/dashboard",
+   "access": "open",
+   "secret": null,
+   "licence": "CC BY 4.0 (Google developer documentation licence; the feed's page gives no separate terms, read 2026-12-31)",
+   "attribution": "Google Cloud Service Health",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
+   "id": "azure-status",
+   "name": "Azure status feed",
+   "owner": "Microsoft",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://azure.status.microsoft/status",
+   "access": "open",
+   "secret": null,
+   "licence": "No licence stated. Microsoft Learn names the Azure status RSS feed for subscribing (read 2026-12-31).",
+   "attribution": "Microsoft Azure status",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
+   "id": "okta-status",
+   "name": "Okta status feed",
+   "owner": "Okta",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://status.okta.com/",
+   "access": "open",
+   "secret": null,
+   "licence": "No licence stated. Okta's support article offers the RSS feed without keys (read 2026-12-31).",
+   "attribution": "Okta Status",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
+   "id": "zscaler-trust",
+   "name": "Zscaler Trust feed",
+   "owner": "Zscaler",
+   "category": "Service status",
+   "feeds": [
+    "live_status",
+    "page:map"
+   ],
+   "url": "https://trust.zscaler.com/rss-feed",
+   "access": "open",
+   "secret": null,
+   "licence": "No licence stated. Zscaler Trust lists the feed publicly; the end of its page was not read (2026-12-31).",
+   "attribution": "Zscaler Trust",
+   "commercial_use": "Not stated; titles and links only, no copy of incident text",
+   "cadence": "every 15 minutes (collector status)",
+   "health_feed": null,
+   "jobs": [
+    "status"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
   }
  ]
 }

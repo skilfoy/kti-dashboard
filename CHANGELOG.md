@@ -1,10 +1,18 @@
 # Changelog
 
-## 3.20.0 (31 December 2026)
+## 3.21.0 (31 December 2026)
 
 - **Travel advisories on the Map page.** A new card, "Travel advisories", lists the U.S. State Department's advisory for every country it covers: level 1 (exercise normal precautions) to level 4 (do not travel), when it was last updated, the level it held before a change, the summary and a link. A collector job reads the Department's JSON list every six hours and falls back to its RSS feed. The level is advice to U.S. travellers and follows U.S. risk, not conditions in the country, and it is not an input of the country scores. U.S. government work, public domain.
 - **Public breach list on the Ransomware page.** A new card, "Public breach list", shows breaches added to Have I Been Pwned in the last 90 days, the 25 largest on the list and the data most often exposed. The collector reads the keyless public list daily. Fabricated breaches, spam lists and sensitive breaches are not listed. The data is CC BY 4.0 and every place it shows credits and links Have I Been Pwned.
 - Both jobs keep the last good copy when a read fails or comes back short. New lease rows (`advisories`, `breaches`) must exist before the first run. Collector 2026-12-31.3. Details: `docs/travel-advisories-and-breaches.md`.
+
+## 3.20.0 (31 December 2026)
+
+- **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.
+  - **States are worded, not coloured.** Cloudflare, GitHub and Google Cloud report a state (operational, degraded, outage, maintenance). Azure, Okta and Zscaler publish notices only, so their rows say "notice" (an item under 24 hours old) or "quiet", which does not say the service is healthy. A feed that does not answer is "unknown" with its last good state beside it, never "operational".
+  - **Terms.** The vendors' pages and API documentation were read first (docs/service-status.md). None states a licence or bars reading the feed; Cloudflare asks for an identifying User-Agent, which the collector sends, and Google's text is CC BY 4.0, credited. Only titles and links are kept, cut to 140 characters. AWS, Duo, CrowdStrike, Microsoft Entra and Auth0 are not added, with the reasons in the same file.
+  - **Lease row created on first use.** A job with no lease row now creates it, so a new job no longer waits for a hand-run schema statement.
+- Collector 2026-12-31.2.
 
 ## 3.19.0 (31 December 2026)
 

@@ -189,6 +189,6 @@ ok(c2.cve_state === 'complete' && c2.cve_complete_seen && d2.hacktivity_auth ===
 ok(!later.some((c) => c.u.includes('oss-fuzz/git/trees')), 'the OSS-Fuzz list is read once a day');
 const kvm = (await q(`SELECT v FROM ti.kv WHERE k = 'osw:h1cwe'`))[0];
 ok(kvm && kvm.v.map['core bypass thing'] === 'CWE-863', 'weakness names from the API are cached');
-ok(M.plan(new Date('2026-11-22T02:04:00Z')).includes('osswatch') && !M.plan(new Date('2026-11-22T02:19:00Z')).includes('osswatch') && !M.plan(new Date('2026-11-22T03:04:00Z')).includes('osswatch'),
+ok(M.plan(new Date('2026-11-22T02:04:00Z')).filter((j) => j !== 'status').includes('osswatch') && !M.plan(new Date('2026-11-22T02:19:00Z')).filter((j) => j !== 'status').includes('osswatch') && !M.plan(new Date('2026-11-22T03:04:00Z')).filter((j) => j !== 'status').includes('osswatch'),
   'scheduled every third hour at :04');
 console.log(`PASS ${pass} checks (open-source disclosure watch)`);

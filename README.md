@@ -18,7 +18,8 @@ GitHub (skilfoy/kti-dashboard, public since 22 November 2026)
                         drafts Sigma rules from current reporting under deterministic checks (docs/sigma-drafts.md); its
                         foresight job threatcasts each high-level theater's futures and signposts (docs/threatcasting.md); its
                         translate job puts non-English titles into English for search and matching (docs/non-english.md); its
-                        osswatch job sets open-source disclosures against their CVE records (docs/oss-disclosure-watch.md)
+                        osswatch job sets open-source disclosures against their CVE records (docs/oss-disclosure-watch.md); its
+                        status job reads cloud, identity and security-vendor status feeds (docs/service-status.md)
   .github/workflows/    Site: build, test, deploy; Collector alerts, Feeds watch and Reassessment watch: issues without a model
 
 GitHub Actions (Site workflow)
