@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.19.0 (31 December 2026)
+
+- **Every panel shows how old its data is, and a failed refresh keeps the last good copy.** A small mark in each card's heading says when this page last fetched its live sources or when the site build wrote its files ("Fetched 4 min ago", "Built 3 h ago"), and turns amber when the data is late (a live copy over an hour old, or a built file past its limit). A panel that mixes sources shows its oldest.
+  - **Last good copy.** When a refresh fails, the rows already on the page stay, the mark turns red and reads "Last good copy, 14 min old", and its tooltip names the failed source and the error. The next good answer clears it. Before, a failed refresh blanked the panel. A first load that fails, or a run for new filters, still shows "Failed to load". The copy lives in the page only: a reload while the service is down starts empty.
+  - The header's refresh note counts the sources showing a kept copy.
+- **One time range for every map layer, and a layer finder.** The Map page has a "Time range" row (1 h, 6 h, 24 h, 7 days, 30 days, All; All by default, remembered in the browser). Each layer is cut on its own record's time: listed hosts by when their source last saw them, conflict arcs and the conflict-event overlay by hour, outages by their end (ongoing ones stay), thermal anomalies by detection time, reported attacks by attack date (given by day). Records with no time stay, and attribution arcs, cables, country shading and theaters have none to cut. A layer whose source holds less than the range shows all it has.
+  - "Find a layer" narrows every layer button by name, what it shows or a keyword; Enter switches the one left, Escape clears.
+- Site only; the collector is unchanged.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.
