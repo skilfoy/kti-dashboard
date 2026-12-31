@@ -121,6 +121,25 @@ const routes = {
   ok(dash.data('live_a').refreshing === true && dash.data('live_a').status === 'ok', 'refresh keeps rows and marks refreshing');
   await tick(20);
   ok(dash.data('live_a').refreshing === false && dash.data('sum_twice').data[0].twice === 20, 'refresh lands and dependent calcs follow');
+  // A refresh that fails keeps the last good copy, marked, and the next good answer clears the mark.
+  const good = dash.data('live_a');
+  ok(good.fetchedAt > 0 && good.kept === false, 'a good answer records when it was fetched');
+  ok(dash.inputs('sum_twice').join() === 'live_a' && dash.inputs('live_a').join() === 'live_a' && dash.inputs('nope').length === 0, 'inputs walks calcs down to the files and queries');
+  const goodAt = good.fetchedAt;
+  const savedA = routes['/api/a'];
+  routes['/api/a'] = 'neterr';
+  dash.refresh('live_a');
+  await tick(20);
+  const kept = dash.data('live_a');
+  ok(kept.status === 'ok' && kept.kept === true && kept.fetchedAt === goodAt && kept.failedAt >= goodAt && /did not answer/.test(kept.lastError) && kept.refreshing === false, 'a failed refresh keeps the last good copy and says why');
+  ok(kept.data.length === 1 && dash.data('sum_twice').data[0].twice === 20 && dash.data('sum_twice').status === 'ok', 'the kept rows still feed the calcs');
+  ok(dash.datasets().find((d) => d.id === 'live_a').kept === true, 'the catalog reports a kept copy');
+  routes['/api/a'] = savedA;
+  dash.refresh('live_a');
+  await tick(20);
+  ok(dash.data('live_a').kept === false && dash.data('live_a').lastError === '' && dash.data('live_a').fetchedAt >= goodAt, 'the next good answer clears the mark');
+  // A first load, and a run for new filters, have no copy of the same request to keep.
+  ok(dash.data('live_down').status === 'error' && dash.data('live_down').kept === false, 'a first load that fails is still an error');
   dash.setLink('defense');
   ok(ctx.__link === '#defense', 'setLink sets the fragment');
   const cat = dash.datasets();
