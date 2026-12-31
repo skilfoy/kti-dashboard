@@ -199,7 +199,7 @@ const doc = () => JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/cables.jso
 
 // ---------------------------------------------------------------- schedule, health probes, known-gap classes, GreyNoise key
 {
-  ok(M.plan(new Date('2026-11-08T05:19:00Z')).includes('cables') && !M.plan(new Date('2026-11-07T05:19:00Z')).includes('cables') && !M.plan(new Date('2026-11-08T06:19:00Z')).includes('cables'), 'weekly: Sundays 05:19 UTC only');
+  ok(M.plan(new Date('2026-11-08T05:19:00Z')).filter((j) => j !== 'status').includes('cables') && !M.plan(new Date('2026-11-07T05:19:00Z')).filter((j) => j !== 'status').includes('cables') && !M.plan(new Date('2026-11-08T06:19:00Z')).filter((j) => j !== 'status').includes('cables'), 'weekly: Sundays 05:19 UTC only');
   const sch = fs.readFileSync(path.join(ROOT, 'neon', 'schema.sql'), 'utf8');
   ok(/CREATE TABLE IF NOT EXISTS ti\.cable \(/.test(sch) && /CREATE TABLE IF NOT EXISTS ti\.cable_station/.test(sch), 'schema adds the two tables');
   // feedState: the GDELT DOC API alternates between 429 and timeouts; both are one answer class. 200 lifts the gap.

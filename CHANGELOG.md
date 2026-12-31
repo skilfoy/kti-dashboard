@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.18.0 (31 December 2026)
+
+- **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.
+  - **States are worded, not coloured.** Cloudflare, GitHub and Google Cloud report a state (operational, degraded, outage, maintenance). Azure, Okta and Zscaler publish notices only, so their rows say "notice" (an item under 24 hours old) or "quiet", which does not say the service is healthy. A feed that does not answer is "unknown" with its last good state beside it, never "operational".
+  - **Terms.** The vendors' pages and API documentation were read first (docs/service-status.md). None states a licence or bars reading the feed; Cloudflare asks for an identifying User-Agent, which the collector sends, and Google's text is CC BY 4.0, credited. Only titles and links are kept, cut to 140 characters. AWS, Duo, CrowdStrike, Microsoft Entra and Auth0 are not added, with the reasons in the same file.
+  - **Lease row created on first use.** A job with no lease row now creates it, so a new job no longer waits for a hand-run schema statement.
+- Collector 2026-12-31.1.
+
 ## 3.17.4 (30 December 2026)
 
 - **UKMTO warnings with no place name no longer count for the Red Sea.** UKMTO's own feed titles most warnings only "UKMTO WARNING", so each took the feed's default region, and seven of them made up 7 of the Red Sea's 12 listed attacks with no evidence. They are now listed under "Location not given" and left out of every theater's counts. At least one was about the Strait of Hormuz. They may repeat an attack listed beside them, and the table's note says so.

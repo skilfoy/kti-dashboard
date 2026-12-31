@@ -476,6 +476,8 @@
         { field: 'attributed', label: 'Attributed actors named', cls: 'ti-wrap', hideSm: true },
       ], { sort: 'elevated', dir: 'desc', limit: 40, empty: 'No country has an elevated signal in 72 hours.' });
     }
+    // Cloud, identity and security-vendor service status (status.js).
+    if (TI.svcStatus) { try { TI.svcStatus.draw(sec); } catch (e) { console.error('service status card', e); } }
     // On-demand enrichment of one public indicator (intel.js).
     if (TI.intel) TI.intel.enrichCard(sec);
   });

@@ -177,3 +177,5 @@ CREATE TABLE IF NOT EXISTS ti.osw_seen (id text PRIMARY KEY, modified text NOT N
 CREATE TABLE IF NOT EXISTS ti.pkg_reach (system text NOT NULL, name text NOT NULL, ok boolean NOT NULL, critical boolean, rank real, dependents int, dependent_repos int,
   downloads bigint, checked_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (system, name));
 INSERT INTO ti.lease (job) VALUES ('osswatch') ON CONFLICT DO NOTHING;
+-- Cloud, identity and security-vendor service status (3.18.0, 37s-status.mjs): documents only, no table.
+INSERT INTO ti.lease (job) VALUES ('status') ON CONFLICT DO NOTHING;

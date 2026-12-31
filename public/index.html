@@ -305,6 +305,12 @@
         <p class="ti-card-note">Three signals per country, each against its own baseline:<br>&bull; an IODA outage at warning or critical level lasting an hour or more;<br>&bull; GDELT material-conflict events in the last day at a z score of 2 or more over the country's 30-day pattern;<br>&bull; collected entries naming the country beside a threat actor, extortion group or malware, from three or more publishers and at least twice the country's usual rate.<br>Two signals at once make a coincidence, shown first. The signals sit side by side for an analyst to read; none is evidence that another caused it. Actors attributed to a country are listed under that country (the attacker side), apart from the countries they were named beside.</p>
         <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-cyphys" data-source="live_cyphys" data-row-key="cc"></table></div>
       </div>
+      <div class="ti-card ti-section" id="map-status-card">
+        <h3 class="ti-h3">Service status: cloud, identity and security vendors <span class="ti-pir">vendor status feeds</span> <span class="ti-count" id="status-count"></span></h3>
+        <p class="ti-card-note" id="status-note">Whether the services readers depend on report an incident, read every 15 minutes from each vendor's own public status feed. Cloudflare, GitHub and Google Cloud report a state. Azure, Okta and Zscaler publish notices only: "notice" means one is under 24 hours old, "quiet" means none is, and neither says the service is healthy. "Unknown" means the feed did not answer, with the last good state beside it. Titles are the vendors' own words; each row links to the vendor's status page.</p>
+        <p class="ti-cap ti-muted" id="status-asof"></p>
+        <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-status" data-source="live_status" data-row-key="id"></table></div>
+      </div>
       <div class="ti-card ti-section" id="map-att-card">
         <h3 class="ti-h3">Attributed targeting by origin <span class="ti-pir">MISP galaxy · CFR tracker</span></h3>
         <p class="ti-card-note">Origin and victim countries for named actors, as recorded in the MISP galaxy threat-actor cluster with the Council on Foreign Relations Cyber Operations Tracker fields. This is historical attribution from public reporting with each source's own confidence; it says where reporting placed targeting over the years, not what is happening now.</p>
@@ -1151,6 +1157,7 @@
 <script src="/js/pew.js"></script>
 <script src="/js/globe.js"></script>
 <script src="/js/map.js"></script>
+<script src="/js/status.js"></script>
 <script src="/js/theaters.js"></script>
 <script src="/js/warning.js"></script>
 <script src="/js/vectors.js"></script>

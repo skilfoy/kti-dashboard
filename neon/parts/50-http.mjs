@@ -21,6 +21,9 @@ Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, sig
 // Open-source disclosure watch (3.14.0, 37r-osswatch.mjs): every three hours in the :04 quarter hour (02:04, 05:04 ...).
 JOBS.osswatch = jobOsswatch;
 LEASE_S.osswatch = 240;
+// Cloud, identity and security-vendor service status (3.18.0, 37s-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
+JOBS.status = jobStatus;
+LEASE_S.status = 60;
 export async function runJob(job, opts = {}) {
   const fn = JOBS[job];
   if (!fn) return { job, ok: false, error: 'unknown job' };
@@ -31,6 +34,13 @@ export async function runJob(job, opts = {}) {
   try {
     lease = await sql(`UPDATE ti.lease SET holder = $1, until = now() + make_interval(secs => $2) WHERE job = $3 AND (until < now() OR holder = $1) RETURNING job`, [holder, LEASE_S[job], job]);
   } catch (e) { return { job, ok: false, error: 'lease: ' + String(e.message || e) }; }
+  // A job added after the database was set up has no lease row yet: create it once, then take the lease.
+  if (!lease.length) {
+    try {
+      const made = await sql(`INSERT INTO ti.lease (job) VALUES ($1) ON CONFLICT DO NOTHING RETURNING job`, [job]);
+      if (made.length) lease = await sql(`UPDATE ti.lease SET holder = $1, until = now() + make_interval(secs => $2) WHERE job = $3 AND (until < now() OR holder = $1) RETURNING job`, [holder, LEASE_S[job], job]);
+    } catch (e) { return { job, ok: false, error: 'lease: ' + String(e.message || e) }; }
+  }
   if (!lease.length) return { job, ok: false, skipped: true, error: 'another run holds the lease' };
   let result, ok = true;
   try { result = await fn(opts); } catch (e) { ok = false; result = { error: String((e && e.message) || e) }; }
@@ -89,6 +99,8 @@ export function plan(at) {
   if (m < 15) jobs.push('foresight');
   // Open-source disclosures against the CVE record (37r-osswatch.mjs), every third hour at :04.
   if (m < 15 && h % 3 === 2) jobs.push('osswatch');
+  // Vendor service status (37s-status.mjs).
+  if (m < 45) jobs.push('status');
   jobs.push('reports');
   return jobs;
 }
