@@ -427,6 +427,12 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
     const s2 = await M.runJob('snap', {});
     ok(s2['snap-epss'].ok === false && /^collapsed: \d+ rows against a baseline of 100/.test(s2['snap-epss'].error) && s2['snap-threatfox'].ok === true, 'a collapsed snapshot is refused ' + JSON.stringify(s2['snap-epss']));
     ok(bucket.get('ti-docs/docs/snap-epss.json.gz') === keptEpss, 'the last good snapshot stays when the new one collapses');
+    // A feed that really shrank: after twelve refusals at a steady size the smaller size is accepted.
+    let last = s2;
+    for (let i = 0; i < 10; i++) last = await M.runJob('snap', {});
+    ok(last['snap-epss'].ok === false && /^collapsed/.test(last['snap-epss'].error), 'still refused on the eleventh run');
+    last = await M.runJob('snap', {});
+    ok(last['snap-epss'].ok === true && /accepted after 12 runs/.test(last['snap-epss'].shrank) && bucket.get('ti-docs/docs/snap-epss.json.gz') !== keptEpss, 'a steady smaller size is accepted on the twelfth run ' + JSON.stringify(last['snap-epss']));
     await db.query(`DELETE FROM ti.feed_volume WHERE feed = 'snap-epss' AND n = 100`);
   }
   const io = await M.runJob('ioda', {});
