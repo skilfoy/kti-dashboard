@@ -142,6 +142,23 @@ await page.waitForFunction(() => /newest source/.test((document.getElementById('
 const rm = await page.evaluate(() => (document.getElementById('report-meta') || {}).textContent || '');
 check(/newest source 3 h old when written, 8 h old now; 1 of its sources are undated/.test(rm), 'the report names its newest source age: ' + rm);
 
+// On a phone the age marks wrap and never push the page sideways.
+{
+  const ph = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await ph.route('**/api/**', (route) => {
+    const body = answers[new URL(route.request().url()).pathname];
+    return body ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }) : route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"offline in this test"}' });
+  });
+  await ph.goto(URL_ + '/', { waitUntil: 'load' });
+  await ph.waitForFunction(() => window.dash && window.dash.data('live_health').status === 'ok', null, { timeout: 30000 });
+  for (const t of ['brief', 'map', 'theaters', 'sources']) {
+    await ph.click('#tab-' + t);
+    await ph.waitForTimeout(900);
+    await ph.evaluate(() => TI.freshness.sweep());
+    const over = await ph.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(over <= 1, `390px ${t}: page scrolls sideways by ${over}px`);
+  }
+}
 await browser.close();
 if (server) server.kill();
 if (problems.length) { console.error('FAIL\n- ' + problems.join('\n- ')); process.exit(1); }

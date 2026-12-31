@@ -546,3 +546,4 @@ mark { background: color-mix(in srgb, var(--ti-elev) 40%, transparent); color: i
 .ti-age[data-state="kept"] { color: var(--color-bad); border-color: var(--color-bad); }
 .ti-card > .ti-age:first-child { display: block; width: max-content; margin: 0 0 var(--cds-gap-xs); }
 @media print { .ti-age { display: none; } }
+@media (max-width: 700px) { .ti-age { white-space: normal; max-width: 100%; } }
