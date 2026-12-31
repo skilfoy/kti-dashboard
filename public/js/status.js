@@ -1,4 +1,4 @@
-/* Service status (3.19.0): the card on the Map page that shows whether cloud, identity and security-vendor services
+/* Service status (3.20.0): the card on the Map page that shows whether cloud, identity and security-vendor services
    report an incident. Data is the collector's "status" document (live_status), one "meta" row and one "service" row per
    vendor, refreshed every 15 minutes. State is always written in words, never by colour alone. */
 (() => {

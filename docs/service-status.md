@@ -1,4 +1,4 @@
-# Service status panel (3.19.0)
+# Service status panel (3.20.0)
 
 A card on the Map page shows whether cloud, identity and security-vendor services report an incident. The collector job `status` (`neon/parts/37u-status.mjs`) reads each vendor's public status feed every 15 minutes (the :04, :19 and :34 slots) and publishes one document, `status`, served as `/api/context?type=status` and loaded by the page as `live_status`. There is no database table; the job's lease row is created on its first run.
 

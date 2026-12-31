@@ -28,7 +28,7 @@ LEASE_S.radar = 120;
 // Global Fishing Watch (37t-gfw.mjs), every second hour at :34 (01:34, 03:34 ...); each area is read once a day, inside a 270 s budget, one request at a time.
 JOBS.gfw = jobGfw;
 LEASE_S.gfw = 330;
-// Cloud, identity and security-vendor service status (3.19.0, 37u-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
+// Cloud, identity and security-vendor service status (3.20.0, 37u-status.mjs): every quarter hour, in the :04, :19 and :34 slots.
 JOBS.status = jobStatus;
 LEASE_S.status = 60;
 export async function runJob(job, opts = {}) {

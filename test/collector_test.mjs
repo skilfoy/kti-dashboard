@@ -398,6 +398,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const hd = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/health.json.gz')).toString());
   ok(hd.rows.find((x) => x.kind === 'feed' && x.feed === 'epss').failing_streak === 1 && !hd.rows.some((x) => x.feed === 'greynoise' || x.feed === 'hibp'), 'health doc');
   ok(hd.rows.some((x) => x.kind === 'job' && x.job === 'gdelt'), 'health doc lists jobs');
+  ok(hd.rows.filter((x) => x.kind === 'job').every((x) => !x.ok || x.last_ok) && hd.rows.filter((x) => x.kind === 'job' && x.ok).every((x) => Date.parse(x.last_ok) >= Date.parse(x.last_run) - 1000), 'health jobs carry the time of their last ok run');
   const fr = Object.fromEntries(hd.rows.filter((x) => x.kind === 'feed').map((x) => [x.feed, x]));
   ok(fr.marad_msci.state === 'known_gap' && fr.marad_msci.ok === false && /Akamai/.test(fr.marad_msci.gap) && fr.nga_msi.state === 'known_gap' && fr.nga_msi.ok === true
     && /2024-05-10/.test(fr.nga_msi.gap) && fr.epss.state === 'down' && fr.feodo.state === 'up' && JSON.stringify(hd.down) === JSON.stringify(h.down) && hd.known_gaps.length === 4 && hd.infocon === 'green',
@@ -416,6 +417,18 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
     && !/infostealer|ne pas garder|corbyrock\.ie/.test(JSON.stringify(ca)), 'snap-cyberattacks settles IR as Ireland and drops domain, summary and infostealer data');
   const rw = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/snap-ransomware.json.gz')).toString());
   ok(rw.rows[0].group === 'qilin' && !JSON.stringify(rw).includes('should be dropped'), 'snap drops victim names');
+  // A snapshot that collapses against its baseline is refused: the earlier copy stays and the run says why.
+  {
+    const hour = new Date(); hour.setUTCMinutes(4, 0, 0);
+    for (let d = 9; d >= 1; d--) for (let k = 0; k < 24; k++) {
+      await db.query(`INSERT INTO ti.feed_volume (feed, at, n) VALUES ('snap-epss', $1, 100) ON CONFLICT DO NOTHING`, [new Date(hour.getTime() - d * 864e5 - k * 3600e3).toISOString()]);
+    }
+    const keptEpss = bucket.get('ti-docs/docs/snap-epss.json.gz');
+    const s2 = await M.runJob('snap', {});
+    ok(s2['snap-epss'].ok === false && /^collapsed: \d+ rows against a baseline of 100/.test(s2['snap-epss'].error) && s2['snap-threatfox'].ok === true, 'a collapsed snapshot is refused ' + JSON.stringify(s2['snap-epss']));
+    ok(bucket.get('ti-docs/docs/snap-epss.json.gz') === keptEpss, 'the last good snapshot stays when the new one collapses');
+    await db.query(`DELETE FROM ti.feed_volume WHERE feed = 'snap-epss' AND n = 100`);
+  }
   const io = await M.runJob('ioda', {});
   ok(io.ok && io.events === 3, 'ioda keeps one row per signal ' + JSON.stringify(io));
   const mt = await M.runJob('maritime', {});

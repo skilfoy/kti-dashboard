@@ -193,25 +193,29 @@
       <div class="ti-section" id="map-sec">
         <h2 class="ti-h2">World threat map <span class="ti-pir">PIR-4</span></h2>
         <p class="ti-lede">One picture of the kinetic and cyber situation. Theaters sit at their locations, colored by ThreatCon calibrated for the selected vertical. Live layers add reported botnet C2 servers, ThreatFox IOC endpoints, DShield scanning sources and URLhaus malware hosts by IP geolocation, cyberattacks disclosed in the press at the victim's country, GDELT armed-conflict arcs from the actor's location to the action, IODA internet disruptions and, on request, attributed state-nexus targeting and the submarine cables OpenStreetMap maps (partial coverage). Hover anything for its record, click for the source, and use Replay to re-run the last 24 hours in reported order.</p>
-        <div class="ti-tools" role="group" aria-label="Country shading">
-          <span class="ti-tool-lbl">Shade:</span>
-          <button class="ti-chip" type="button" id="map-theater" aria-pressed="true">Theater level</button>
-          <button class="ti-chip" type="button" id="map-ransomware" aria-pressed="false">Ransomware claims</button>
-          <button class="ti-chip" type="button" id="map-conflict" aria-pressed="false">Conflict intensity <span class="ti-live-dot" title="live via threat-feeds"></span></button>
-          <button class="ti-chip" type="button" id="map-infra" aria-pressed="false">Hostile infrastructure <span class="ti-live-dot" title="live via threat-feeds"></span></button>
+        <div class="ti-tools" role="search">
+          <label class="ti-ctl ti-ctl-inline"><span class="ti-ctl-lbl">Find a layer</span><input class="ti-input ti-input-sm" id="map-layer-find" type="search" placeholder="e.g. fires, outages" aria-label="Find a map layer" autocomplete="off" spellcheck="false"></label>
+          <span class="ti-ctl-note" id="map-layer-find-note" role="status" aria-live="polite"></span>
         </div>
-        <div class="ti-tools" role="group" aria-label="Live cyber and conflict layers">
+        <div class="ti-tools" role="group" aria-label="Country shading" data-layerpick>
+          <span class="ti-tool-lbl">Shade:</span>
+          <button class="ti-chip" type="button" id="map-theater" data-kw="threatcon level calibrated vertical" aria-pressed="true">Theater level</button>
+          <button class="ti-chip" type="button" id="map-ransomware" data-kw="leak site claims extortion countries" aria-pressed="false">Ransomware claims</button>
+          <button class="ti-chip" type="button" id="map-conflict" data-kw="gdelt war armed" aria-pressed="false">Conflict intensity <span class="ti-live-dot" title="live via threat-feeds"></span></button>
+          <button class="ti-chip" type="button" id="map-infra" data-kw="c2 botnet hosting ip" aria-pressed="false">Hostile infrastructure <span class="ti-live-dot" title="live via threat-feeds"></span></button>
+        </div>
+        <div class="ti-tools" role="group" aria-label="Live cyber and conflict layers" data-layerpick>
           <span class="ti-tool-lbl">Live layers:</span>
-          <button class="ti-chip ti-chip-c2" type="button" id="map-c2" aria-pressed="true">C2 servers</button>
-          <button class="ti-chip ti-chip-ioc" type="button" id="map-ioc" aria-pressed="true">IOC endpoints</button>
-          <button class="ti-chip ti-chip-src" type="button" id="map-src" aria-pressed="true">Scanning sources</button>
-          <button class="ti-chip ti-chip-url" type="button" id="map-url" aria-pressed="true">Malware hosts</button>
-          <button class="ti-chip ti-chip-atk" type="button" id="map-attacks" aria-pressed="true" title="Cyberattacks disclosed in the press, collected by ransomware.live, at the victim's country">Reported attacks</button>
-          <button class="ti-chip ti-chip-flow" type="button" id="map-flows" aria-pressed="true">Conflict arcs</button>
-          <button class="ti-chip ti-chip-out" type="button" id="map-outages" aria-pressed="true">Internet outages</button>
-          <button class="ti-chip ti-chip-fire" type="button" id="map-fires" aria-pressed="true" title="NASA FIRMS VIIRS thermal anomalies in the kinetic theaters, last 24 hours">Thermal anomalies</button>
-          <button class="ti-chip ti-chip-att" type="button" id="map-attrib" aria-pressed="false">Attribution arcs</button>
-          <button class="ti-chip ti-chip-cab" type="button" id="map-cables" aria-pressed="false" title="Submarine cables and landing stations from OpenStreetMap, partial coverage, updated weekly. © OpenStreetMap contributors (ODbL)">Submarine cables</button>
+          <button class="ti-chip ti-chip-c2" type="button" id="map-c2" data-kw="botnet command control feodo" aria-pressed="true">C2 servers</button>
+          <button class="ti-chip ti-chip-ioc" type="button" id="map-ioc" data-kw="indicators threatfox" aria-pressed="true">IOC endpoints</button>
+          <button class="ti-chip ti-chip-src" type="button" id="map-src" data-kw="dshield scanners attackers sans" aria-pressed="true">Scanning sources</button>
+          <button class="ti-chip ti-chip-url" type="button" id="map-url" data-kw="urlhaus malware distribution" aria-pressed="true">Malware hosts</button>
+          <button class="ti-chip ti-chip-atk" type="button" id="map-attacks" data-kw="ransomware victims press breach" aria-pressed="true" title="Cyberattacks disclosed in the press, collected by ransomware.live, at the victim's country">Reported attacks</button>
+          <button class="ti-chip ti-chip-flow" type="button" id="map-flows" data-kw="gdelt war actors arrows" aria-pressed="true">Conflict arcs</button>
+          <button class="ti-chip ti-chip-out" type="button" id="map-outages" data-kw="ioda internet shutdown blackout" aria-pressed="true">Internet outages</button>
+          <button class="ti-chip ti-chip-fire" type="button" id="map-fires" data-kw="nasa firms satellite wildfire burning" aria-pressed="true" title="NASA FIRMS VIIRS thermal anomalies in the kinetic theaters, last 24 hours">Thermal anomalies</button>
+          <button class="ti-chip ti-chip-att" type="button" id="map-attrib" data-kw="apt actors state nexus" aria-pressed="false">Attribution arcs</button>
+          <button class="ti-chip ti-chip-cab" type="button" id="map-cables" data-kw="undersea subsea submarine landing" aria-pressed="false" title="Submarine cables and landing stations from OpenStreetMap, partial coverage, updated weekly. © OpenStreetMap contributors (ODbL)">Submarine cables</button>
         </div>
         <div class="ti-tools" role="group" aria-label="Live layer options">
           <span class="ti-tool-lbl">Options:</span>
@@ -222,13 +226,23 @@
           <button class="ti-chip" type="button" id="map-globe" aria-pressed="false" title="Orthographic globe of the same layers; drag to turn it">Globe</button>
           <button class="ti-chip" type="button" id="map-wall" aria-pressed="false" title="Full-screen situation display">Wall mode</button>
         </div>
-        <div class="ti-tools">
+        <div class="ti-tools" data-layerpick>
           <span class="ti-tool-lbl">Overlay:</span>
-          <button class="ti-chip" type="button" id="map-cells" aria-pressed="false">Conflict events</button>
-          <button class="ti-chip" type="button" id="map-chokes" aria-pressed="false">Oil chokepoints</button>
+          <button class="ti-chip" type="button" id="map-cells" data-kw="gdelt armed conflict events dots" aria-pressed="false">Conflict events</button>
+          <button class="ti-chip" type="button" id="map-chokes" data-kw="oil strait hormuz suez shipping eia" aria-pressed="false">Oil chokepoints</button>
           <span class="ti-ctl-spacer"></span>
           <button class="ti-chip" type="button" id="map-labels" aria-pressed="true">Labels</button>
           <button class="ti-chip" type="button" id="map-reset">Reset zoom</button>
+        </div>
+        <div class="ti-tools" role="group" aria-label="Time range for every layer">
+          <span class="ti-tool-lbl">Time range:</span>
+          <button class="ti-chip" type="button" data-range="1h" aria-pressed="false">1 h</button>
+          <button class="ti-chip" type="button" data-range="6h" aria-pressed="false">6 h</button>
+          <button class="ti-chip" type="button" data-range="24h" aria-pressed="false">24 h</button>
+          <button class="ti-chip" type="button" data-range="7d" aria-pressed="false">7 days</button>
+          <button class="ti-chip" type="button" data-range="30d" aria-pressed="false">30 days</button>
+          <button class="ti-chip" type="button" data-range="all" aria-pressed="true">All</button>
+          <span class="ti-ctl-note" id="map-range-note"></span>
         </div>
         <div class="ti-tools" id="map-time" hidden>
           <button class="ti-chip" type="button" id="map-play">Play</button>
@@ -419,8 +433,6 @@
           <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-gfw-areas" data-source="live_gfw theaters" data-row-key="id"></table></div>
           <h4 class="ti-h4">AIS gaps classed as likely intentional, 14 days</h4>
           <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-gfw-gaps" data-source="live_gfw" data-row-key="id"></table></div>
-          <h4 class="ti-h4">Loitering events, 14 days</h4>
-          <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-gfw-loiter" data-source="live_gfw" data-row-key="id"></table></div>
           <h4 class="ti-h4">Loitering events, 14 days</h4>
           <div class="ti-tbox ti-short"><table class="ti-table" id="tbl-gfw-loiter" data-source="live_gfw" data-row-key="id"></table></div>
           <p class="ti-card-note"><a href="https://globalfishingwatch.org" target="_blank" rel="noopener noreferrer">Powered by Global Fishing Watch.</a> CC BY-NC 4.0, non-commercial use.</p>
@@ -1163,6 +1175,7 @@
   </section>
 </div>
 <footer class="site-foot" id="site-foot">
+  <p class="ti-coverage" id="ti-coverage" role="status"></p>
   <p>Open-source intelligence analysis by Sean Kilfoy, built from cited public sources. Grading, source terms and how the site is built are on the Sources and Method pages; live feeds are read from the providers named there. Every upstream, its licence and its attribution: <a href="/data-sources">data sources</a>.</p>
 </footer>
 <script src="/vendor/d3.min.js"></script>
@@ -1198,6 +1211,7 @@
 <script src="/js/foresight.js"></script>
 <script src="/js/catalog.js"></script>
 <script src="/js/controls.js"></script>
+<script src="/js/freshness.js"></script>
 <script src="/js/boot.js"></script>
 </body>
 </html>

@@ -1,12 +1,32 @@
 # Changelog
 
-## 3.19.0 (31 December 2026)
+## 3.20.0 (31 December 2026)
 
 - **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.
   - **States are worded, not coloured.** Cloudflare, GitHub and Google Cloud report a state (operational, degraded, outage, maintenance). Azure, Okta and Zscaler publish notices only, so their rows say "notice" (an item under 24 hours old) or "quiet", which does not say the service is healthy. A feed that does not answer is "unknown" with its last good state beside it, never "operational".
   - **Terms.** The vendors' pages and API documentation were read first (docs/service-status.md). None states a licence or bars reading the feed; Cloudflare asks for an identifying User-Agent, which the collector sends, and Google's text is CC BY 4.0, credited. Only titles and links are kept, cut to 140 characters. AWS, Duo, CrowdStrike, Microsoft Entra and Auth0 are not added, with the reasons in the same file.
   - **Lease row created on first use.** A job with no lease row now creates it, so a new job no longer waits for a hand-run schema statement.
 - Collector 2026-12-31.2.
+
+## 3.19.0 (31 December 2026)
+
+- **Every panel shows how old its data is, and a failed refresh keeps the last good copy.** A small mark in each card's heading says when this page last fetched its live sources or when the site build wrote its files ("Fetched 4 min ago", "Built 3 h ago"), and turns amber when the data is late (a live copy over an hour old, or a built file past its limit). A panel that mixes sources shows its oldest.
+  - **Last good copy.** When a refresh fails, the rows already on the page stay, the mark turns red and reads "Last good copy, 14 min old", and its tooltip names the failed source and the error. The next good answer clears it. Before, a failed refresh blanked the panel. A first load that fails, or a run for new filters, still shows "Failed to load". The copy lives in the page only: a reload while the service is down starts empty.
+  - The header's refresh note counts the sources showing a kept copy.
+- **One time range for every map layer, and a layer finder.** The Map page has a "Time range" row (1 h, 6 h, 24 h, 7 days, 30 days, All; All by default, remembered in the browser). Each layer is cut on its own record's time: listed hosts by when their source last saw them, conflict arcs and the conflict-event overlay by hour, outages by their end (ongoing ones stay), thermal anomalies by detection time, reported attacks by attack date (given by day). Records with no time stay, and attribution arcs, cables, country shading and theaters have none to cut. A layer whose source holds less than the range shows all it has.
+  - "Find a layer" narrows every layer button by name, what it shows or a keyword; Enter switches the one left, Escape clears.
+- **Age comes from the collector's own record.** A live panel's mark reads "Collector stored 12 min ago", taken from the collector's last ok run of the job that stores it, so a stopped collector reads as old data even though the page just fetched an answer ("Fetched" stands in only when the health answer is missing). Late means over three of the job's usual intervals, and never under an hour. The tooltip gives both times. The health answer's job rows now carry `last_ok`.
+- **Footer coverage line.** "Collector: 940 of 955 source feeds answering at its last check (…); 33 of 35 jobs on schedule (…). Checked 4 min ago", from the health answer, with a warning when its own check is over 90 minutes old.
+- **Generated reports name their newest source.** "newest source 3 h old when written, 8 h old now", and how many sources carry no date.
+- **A last good copy survives a reload.** Each live panel's newest good answer is kept in the browser (IndexedDB, at most every five minutes, used up to a week); a reload while the service is down shows it, marked "Last good copy".
+- **The collector refuses a collapsed snapshot.** A snapshot (ransomware claims, reported attacks, EPSS, ThreatFox) under a fifth of its feed's baseline, once seven days of runs exist, is not stored: the earlier copy stays with its own time, and the run records the refusal. The threat-map layers and the blogs document already had such guards.
+- Collector 2026-12-31.1.
+
+## 3.18.1 (31 December 2026)
+
+- **Theaters page: one loitering table, not two.** The Global Fishing Watch card showed a second, empty "Loitering events, 14 days" table under the first, from a doubled block in the page.
+- **Theaters page: no sideways scroll on phones.** The Global Fishing Watch credit link in a theater's "Vessel activity" line could not wrap, which pushed the page 3 pixels wider than a 390-pixel screen. It now wraps, and rows in these lists may shrink below their longest word.
+- **Radar card wording.** The note said Radar scores hijacks 8 to 10 out of 10; its confidence scores run higher (up to 12 in the week's data), so it now says 8 or higher.
 
 ## 3.18.0 (31 December 2026)
 
