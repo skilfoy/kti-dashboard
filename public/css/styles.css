@@ -104,7 +104,7 @@
 .ti-role[data-role="Weakens"] { color: var(--color-warn); }
 .ti-dl { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: 4px var(--cds-gap-md); margin: 0; }
 .ti-dl dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: 2px; }
-.ti-dl dd { margin: 0; line-height: 1.5; }
+.ti-dl dd { margin: 0; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
 
 /* Tables */
 .ti-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-sm); }
@@ -416,6 +416,8 @@
 /* Context feeds and pivots (context.js) */
 .ti-ctx-h { margin-top: var(--cds-gap-md); }
 .ti-dl.ti-ctx dd a { white-space: nowrap; }
+.ti-dl.ti-ctx dd a.ti-wrap { white-space: normal; }
+@media (max-width: 520px) { .ti-dl.ti-ctx dd a { white-space: normal; } }
 .ti-ctx-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 .ti-chart#lanes-chart { min-height: 200px; }
 .ti-chart .ti-ctx-line { fill: none; stroke: var(--color-fg); stroke-width: 1.4; opacity: 0.8; }
