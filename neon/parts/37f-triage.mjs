@@ -33,7 +33,7 @@ export const PSIRT_FEEDS = [
   { id: 'certfravis', vendor: 'CERT-FR advisories', klass: 'cert', url: 'https://www.cert.ssi.gouv.fr/avis/feed/' },
   { id: 'ncscnl', vendor: 'NCSC (Netherlands)', klass: 'cert', url: 'https://advisories.ncsc.nl/rss/advisories' },
 ];
-export const PSIRT_LIMITS = { TIMEOUT_MS: 15000, CONCURRENCY: 6, KEEP_DAYS: 120, WINDOW_DAYS: 14, MAX_ROWS: 900 };
+export const PSIRT_LIMITS = { TIMEOUT_MS: 15000, CONCURRENCY: 6, KEEP_DAYS: 120, WINDOW_DAYS: 14, MAX_ROWS: 4000 };
 const CVE_RE = /CVE-\d{4}-\d{4,7}/gi;
 export const cvesIn = (s) => [...new Set((String(s || '').match(CVE_RE) || []).map((c) => c.toUpperCase()))];
 // One entry per item or entry block: title, link, date and the CVE identifiers found anywhere in the block.
@@ -136,7 +136,13 @@ export async function jobPsirt(opts = {}) {
   }
   await sql(`DELETE FROM ti.advisory WHERE COALESCE(published, seen_at) < now() - make_interval(days => $1)`, [L.KEEP_DAYS]);
   const recent = await sql(`SELECT link, feed, title, published, cves, seen_at FROM ti.advisory WHERE COALESCE(published, seen_at) > now() - make_interval(days => $1)
-    ORDER BY COALESCE(published, seen_at) DESC LIMIT $2`, [L.WINDOW_DAYS, L.MAX_ROWS]);
+    ORDER BY COALESCE(published, seen_at) DESC LIMIT $2`, [L.WINDOW_DAYS, L.MAX_ROWS + 1]);
+  // One row past the limit tells whether the window was cut (14 days held more than the 900 rows once allowed, so the list
+  // showed about 12); the extra row is not published. covers_days is how far back the rows reach.
+  const truncated = recent.length > L.MAX_ROWS;
+  if (truncated) recent.length = L.MAX_ROWS;
+  const oldestAt = recent.reduce((m, a) => { const t = Date.parse(a.published || a.seen_at); return isFinite(t) && t < m ? t : m; }, Infinity);
+  const coversDays = isFinite(oldestAt) ? Math.round(((Date.now() - oldestAt) / 86400000) * 10) / 10 : null;
   const byId = Object.fromEntries(PSIRT_FEEDS.map((f) => [f.id, f]));
   const adv = recent.map((a) => {
     const cves = Array.isArray(a.cves) ? a.cves : [];
@@ -147,7 +153,7 @@ export async function jobPsirt(opts = {}) {
   const doc = { source: 'Vendor PSIRT and national CERT advisory feeds, each read from its publisher; CVE identifiers cross-referenced with CISA KEV',
     terms: 'Titles, links, dates and CVE identifiers only; each advisory belongs to its publisher. CISA KEV is a U.S. Government work.',
     method: `Each feed is read every three hours. An advisory is listed for ${L.WINDOW_DAYS} days from publication. "kev" lists the advisory's CVEs that CISA's Known Exploited Vulnerabilities catalog holds at the time of the run; an empty list says the catalog does not list them, which is weaker than saying nobody exploits them.`,
-    kev_entries: kev.size, kev_note: kevNote, generated: new Date().toISOString(), served_from: 'store',
+    kev_entries: kev.size, kev_note: kevNote, generated: new Date().toISOString(), served_from: 'store', window_days: L.WINDOW_DAYS, truncated, covers_days: coversDays,
     feeds: feeds.map(({ items, url, ...f }) => ({ ...f, url, items: items.length })), advisories: adv.length, kev_hits: adv.filter((a) => a.kev.length).length,
     count: adv.length, rows: adv };
   // KEV watchlist: skipped when the KEV catalog was not read, since every CVE would look unlisted.

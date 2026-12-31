@@ -109,6 +109,18 @@ ok(tfApi.length === 1 && tfApi[0].port === 8443 && tfApi[0].first_seen === '2026
 const uhApi = M.parseUrlhausApi({ query_status: 'ok', urls: [{ id: '3300001', url: 'http://2.27.248.127:8080/bin.sh', url_status: 'online', date_added: '2026-10-21 09:00:00 UTC', threat: 'malware_download', tags: ['mirai', 'elf'], urlhaus_reference: 'https://urlhaus.abuse.ch/url/3300001/' },
   { id: '3300002', url: 'http://79.130.26.202/x', url_status: 'offline', date_added: '2026-10-21 09:00:00 UTC' }, { id: '3300003', url: 'http://host.example/x', url_status: 'online' }] });
 ok(uhApi.length === 1 && uhApi[0].ip === '2.27.248.127' && uhApi[0].family === 'Mirai' && uhApi[0].port === 8080, 'URLhaus API shape: online IPv4 hosts only');
+// Named hosts: an address from DNS puts the URL on the map; shared services and unresolved names stay off, and the stats count each.
+{
+  const j = { urls: [{ id: '1', url: 'http://bad.example.com/a', url_status: 'online', date_added: '2026-10-21 09:00:00 UTC', tags: ['mirai'] }, { id: '2', url: 'http://BAD.example.com./b', url_status: 'online' },
+    { id: '3', url: 'https://raw.githubusercontent.com/x/y/z', url_status: 'online' }, { id: '4', url: 'http://nx.example.org/q', url_status: 'online' }, { id: '5', url: 'http://gone.example.net/q', url_status: 'offline' },
+    { id: '6', url: 'http://2.27.248.127:8080/bin.sh', url_status: 'online' }] };
+  ok(M.urlhausNamedHosts(j).join() === 'bad.example.com,nx.example.org', 'named hosts to look up: online, not shared, most URLs first ' + M.urlhausNamedHosts(j));
+  ok(M.isSharedHost('cdn.discordapp.com') && M.isSharedHost('x.s3.amazonaws.com') && !M.isSharedHost('notgithub.com'), 'shared hosts match by suffix on a dot');
+  const st = {};
+  const rows = M.parseUrlhausApi(j, 600, st, new Map([['bad.example.com', '194.26.135.20'], ['nx.example.org', '10.0.0.1']]));
+  ok(rows.length === 2 && rows.find((r) => r.ip === '194.26.135.20').count === 2 && st.named === 4 && st.named_resolved === 2 && st.named_shared === 1 && st.ip_literal === 1, 'fold with resolved names ' + JSON.stringify([rows.length, st]));
+  ok(M.parseDohAnswer({ Answer: [{ type: 5, data: 'x.' }, { type: 1, data: '10.1.2.3' }, { type: 1, data: '194.26.135.20' }] }) === '194.26.135.20' && M.parseDohAnswer({ Status: 3 }) === '', 'DNS answer: first public A record');
+}
 ok(/21 October 2026/.test(M.ABUSE_GATE) && /Auth-Key/.test(M.ABUSE_GATE), 'abuse.ch gate explains the change');
 
 // ---------------------------------------------------------------- ThreatCluster cross-check

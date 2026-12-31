@@ -93,7 +93,8 @@ const URLHAUS = ['##############################################################
   '"3416330","2026-10-17 12:30:00","http://203.0.113.9/x","online","2026-10-17 12:30:00","malware_download","elf","https://urlhaus.abuse.ch/url/3416330/","r3"',
   '"3416331","2026-10-17 13:00:00","http://41.86.17.204:8080/arm7","online","2026-10-17 13:00:00","malware_download","elf,mirai,\\"quoted\\"","https://urlhaus.abuse.ch/url/3416331/","r4"'].join('\n') + '\n';
 const GEO = { '185.220.101.7': [52.52, 13.4, 'DE', 'Berlin'], '91.92.240.10': [52.37, 4.9, 'NL', 'Amsterdam'], '45.137.21.9': [55.75, 37.62, 'RU', 'Moscow'],
-  '45.148.10.240': [52.37, 4.9, 'NL', 'Amsterdam'], '117.209.20.81': [28.6, 77.2, 'IN', 'Delhi'] };
+  '45.148.10.240': [52.37, 4.9, 'NL', 'Amsterdam'], '117.209.20.81': [28.6, 77.2, 'IN', 'Delhi'], '194.26.135.20': [50.11, 8.68, 'DE', 'Frankfurt'] };
+const dohCalls = [];
 let ipapiCalls = 0, geojsCalls = 0;
 
 // ---------------------------------------------------------------- fake fetch
@@ -162,6 +163,11 @@ globalThis.fetch = async (url, opts = {}) => {
     const urls = URLHAUS.split('\n').filter((l) => l && l[0] !== '#').map((l) => M.csvLine(l)).map(([id, added, url, status, , threat, tags, link]) => ({ id, date_added: added + ' UTC', url, url_status: status, threat,
       tags: tags.split(','), urlhaus_reference: link }));
     return resp(200, { query_status: 'ok', urls: u.includes('/limit/1/') ? urls.slice(0, 1) : urls });
+  }
+  // DNS over HTTPS for the named hosts of URLhaus: bad.example.com answers a public address, anything else answers nothing.
+  if (u.startsWith('https://cloudflare-dns.com/dns-query')) {
+    dohCalls.push(new URL(u).searchParams.get('name'));
+    return resp(200, new URL(u).searchParams.get('name') === 'bad.example.com' ? { Status: 0, Answer: [{ name: 'bad.example.com', type: 5, data: 'x.example.net.' }, { name: 'x.example.net', type: 1, data: '194.26.135.20' }] } : { Status: 3 });
   }
   if (u.startsWith('https://isc.sans.edu/api/topips/records/')) return resp(200, DSHIELD);
   if (u.startsWith('https://isc.sans.edu/api/infocon')) return resp(200, { status: 'green' });
@@ -332,21 +338,27 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(r.ok, 'infra ok ' + JSON.stringify(r).slice(0, 400));
   const tm = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/threatmap.json.gz')).toString());
   const nodes = tm.rows.filter((x) => x.kind === 'node');
-  ok(tm.layers.c2.listed === 2 && tm.layers.ioc.listed === 2 && tm.layers.src.listed === 1 && tm.layers.url.listed === 2, 'layer counts ' + JSON.stringify(tm.layers));
-  ok(nodes.length === 7 && nodes.every((n) => isFinite(n.lat) && isFinite(n.lon)), 'all nodes geolocated ' + nodes.length);
+  ok(tm.layers.c2.listed === 2 && tm.layers.ioc.listed === 2 && tm.layers.src.listed === 1 && tm.layers.url.listed === 3, 'layer counts (URLhaus: two address hosts and one named host resolved) ' + JSON.stringify(tm.layers));
+  ok(nodes.length === 8 && nodes.every((n) => isFinite(n.lat) && isFinite(n.lon)), 'all nodes geolocated ' + nodes.length);
   ok(nodes.find((n) => n.ip === '41.86.17.204').cc === 'TR', 'geojs fallback used');
   ok(tm.rows.some((x) => x.kind === 'country' && x.cc === 'DE' && x.c2 === 1 && x.ioc === 1), 'country rollup');
   ok(tm.rows.some((x) => x.kind === 'trend'), 'trend rows');
   ok(nodes.every((n) => /^AS\d+$/.test(n.asn) && !('first_obs' in n) && Object.values(n).every((v) => v !== '' && v !== null)), 'node rows compact, with the AS number');
   ok(nodes.find((n) => n.ip === '41.86.17.204').asn === 'AS64501', 'AS number from the geojs fallback');
-  ok(tm.layers.ioc.drawn === 2 && tm.layers.url.drawn === 2, 'drawn counts');
+  ok(tm.layers.ioc.drawn === 2 && tm.layers.url.drawn === 3, 'drawn counts');
+  ok(nodes.some((n) => n.layer === 'url' && n.ip === '194.26.135.20' && n.family === 'AsyncRAT') && dohCalls.join() === 'bad.example.com', 'a named URLhaus host takes the address DNS gave it, and only that name was asked ' + dohCalls);
+  ok(tm.layers.url.new_24h <= tm.layers.url.listed && tm.layers.url.stale === 0, 'new never exceeds listed');
+  const dnsKv = (await db.query(`SELECT v FROM ti.kv WHERE k = 'urlhaus:dns'`)).rows[0].v;
+  ok(dnsKv['bad.example.com'][0] === '194.26.135.20', 'the answer is cached');
   const calls = ipapiCalls;
+  ok(dohCalls.length === 1, 'cached name is not asked again within the run');
   failing.add('https://urlhaus-api.abuse.ch/');
   const r2 = await M.runJob('infra', {});
   failing.clear();
   const tm2 = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/threatmap.json.gz')).toString());
   ok(r2.ok && ipapiCalls === calls, 'second run served from geo cache');
   ok(tm2.layers.url.ok === false && tm2.rows.filter((x) => x.kind === 'node' && x.layer === 'url').every((x) => x.stale), 'failed feed keeps its nodes, flagged stale');
+  ok(tm2.layers.url.listed === 0 && tm2.layers.url.new_24h === 0 && tm2.layers.url.stale === tm2.layers.url.nodes && tm2.layers.url.nodes === 3, 'stale rows are counted apart: no new hosts beside nothing listed ' + JSON.stringify(tm2.layers.url));
   const fo = (await db.query(`SELECT count(DISTINCT first_obs)::int AS n FROM ti.infra`)).rows[0].n;
   ok(fo === 1, 'first_obs preserved across runs');
   // Without a key the two abuse.ch layers report the gate and fetch nothing.
@@ -615,6 +627,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   const p1 = await M.runJob('psirt');
   ok(p1.ok && p1.feeds === M.PSIRT_FEEDS.length && p1.feeds_ok === p1.feeds - 2 && p1.failed.map((f) => f.feed).sort().join() === 'certeu,ivanti', 'psirt run with two failing feeds ' + JSON.stringify(p1.failed));
   const pdoc = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/psirt.json.gz')).toString());
+    ok(pdoc.window_days === 14 && pdoc.truncated === false && pdoc.covers_days != null && pdoc.covers_days <= 14, 'psirt document states the days it covers ' + pdoc.covers_days + '/' + pdoc.truncated);
   ok(pdoc.advisories === (M.PSIRT_FEEDS.length - 2) * 2 && pdoc.kev_hits === M.PSIRT_FEEDS.length - 2 && pdoc.rows.filter((r) => r.kind === 'advisory').length === pdoc.advisories && pdoc.rows.every((r) => !/old/.test(r.link)), 'psirt document holds 14 days and marks KEV ' + pdoc.advisories + '/' + pdoc.kev_hits);
   const hit = pdoc.rows.find((r) => r.kev.length);
   ok(hit.kev.join() === 'CVE-2026-11111' && hit.ransomware === true && /^\d{4}-\d\d-\d\d$/.test(hit.kev_added) && hit.vendor && hit.klass, 'KEV cross-reference fields');
@@ -1100,13 +1113,14 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   await db.query(`UPDATE ti.infra SET last_obs = now() - interval '1 hour' WHERE layer = 'url'`);
   await db.query(`INSERT INTO ti.infra (layer, ip, port, family, first_obs, last_obs) VALUES ('url', '91.92.240.10', 80, 'Mozi', now() - interval '2 hours', now() - interval '2 hours') ON CONFLICT DO NOTHING`);
   const r = await M.runJob('infra', {});
-  ok(r.ok && JSON.stringify(r.collapsed) === '["url"]' && r.layers.url.collapsed.baseline === 100 && r.layers.url.collapsed.basis === 'hour' && r.layers.url.rows === 2,
+  ok(r.ok && JSON.stringify(r.collapsed) === '["url"]' && r.layers.url.collapsed.baseline === 100 && r.layers.url.collapsed.basis === 'hour' && r.layers.url.rows === 3,
     'collapsed URLhaus layer named in the run ' + JSON.stringify(r.layers.url));
   ok(r.layers.url.answer && r.layers.url.answer.records === 5 && r.layers.url.answer.online === 5 && r.layers.url.answer.ip_literal === 3 && /^2026-10-17T13:00/.test(r.layers.url.answer.newest_added),
     'run detail records what the URLhaus answer held ' + JSON.stringify(r.layers.url.answer));
   const tm = JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/threatmap.json.gz')).toString());
   const urlNodes = tm.rows.filter((x) => x.kind === 'node' && x.layer === 'url');
   ok(tm.layers.url.collapsed && /kept, flagged stale/.test(tm.layers.url.note) && urlNodes.some((x) => x.stale) && urlNodes.some((x) => !x.stale), 'collapsed layer keeps recent hosts, flagged stale');
+  ok(tm.layers.url.stale >= 1 && tm.layers.url.nodes === tm.layers.url.stale + tm.layers.url.listed && tm.layers.url.new_24h <= tm.layers.url.listed, 'kept stale hosts are counted apart and never added to new ' + JSON.stringify(tm.layers.url));
   ok(!r.collapsed || !r.collapsed.includes('c2'), 'layers within baseline are not flagged');
   await db.query(`DELETE FROM ti.feed_volume WHERE feed = 'infra_url'`);
   await db.query(`DELETE FROM ti.infra WHERE layer = 'url' AND ip = '91.92.240.10'`);

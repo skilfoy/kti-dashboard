@@ -414,7 +414,7 @@
       const m = metaOf('live_psirt') || {};
       const feeds = TI.list(m.feeds);
       setCount(sec, 'psirt-asof', fresh(m));
-      note(sec, 'psirt-sum', `${int(m.advisories)} advisories from ${int(feeds.filter((f) => f.ok).length)} of ${int(feeds.length)} feeds; ${int(m.kev_hits)} name a CVE in CISA KEV (${int(m.kev_entries)} entries read). `, m.kev_note ? m.kev_note + '. ' : '', m.method || '', ' ', m.terms || '');
+      note(sec, 'psirt-sum', `${int(m.advisories)} advisories from ${int(feeds.filter((f) => f.ok).length)} of ${int(feeds.length)} feeds, published in the last ${m.covers_days != null ? m.covers_days : int(m.window_days || 14)} days${m.truncated ? ' (the list was cut at its row limit, so older advisories are missing)' : ''}; ${int(m.kev_hits)} name a CVE in CISA KEV (${int(m.kev_entries)} entries read). `, m.kev_note ? m.kev_note + '. ' : '', m.method || '', ' ', m.terms || '');
       TI.table(tp, kindRows('live_psirt', 'advisory'), [
         { field: 'published', label: 'Published', fmt: 'date', cls: 'ti-nowrap' },
         { field: 'vendor', label: 'Publisher' },

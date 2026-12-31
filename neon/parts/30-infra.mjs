@@ -81,10 +81,14 @@ export function csvLine(line) {
 // or the authenticated API (urls/recent): { id, added, url, status, threat, tags, link }.
 // stats (optional) receives what the answer held before the fold: records, online, ip_literal (online with a public
 // IPv4 host) and the newest and oldest date_added, so a shrinking layer can be traced to the answer itself.
-export function foldUrlhaus(records, max = 600, stats = null) {
+// resolved (optional): a Map of lower-case host name to the public IPv4 address it answered (see resolveUrlhausHosts), so an
+// online URL on a named host lands on the map beside the ones that name an address. Hosts of shared services are never
+// resolved: their address is the service's, not the attacker's. st.named counts online URLs on named hosts, named_resolved
+// those that took an address, named_shared those left alone for that reason.
+export function foldUrlhaus(records, max = 600, stats = null, resolved = null) {
   const by = new Map();
   const st = stats || {};
-  Object.assign(st, { records: 0, online: 0, ip_literal: 0, newest_added: null, oldest_added: null });
+  Object.assign(st, { records: 0, online: 0, ip_literal: 0, named: 0, named_resolved: 0, named_shared: 0, newest_added: null, oldest_added: null });
   for (const { id, added, url, status, threat, tags, link } of records) {
     st.records++;
     const at = ts(added);
@@ -94,9 +98,19 @@ export function foldUrlhaus(records, max = 600, stats = null) {
     st.online++;
     let host = '', port = 0;
     try { const u = new URL(url); host = u.hostname; port = +u.port || (u.protocol === 'https:' ? 443 : 80); } catch { continue; }
-    const ip = normIp(host);
-    if (!ip || !publicV4(ip) || ip !== host) continue;
-    st.ip_literal++;
+    let ip = normIp(host);
+    if (ip && ip === host) {
+      if (!publicV4(ip)) continue;
+      st.ip_literal++;
+    } else {
+      const h = host.toLowerCase().replace(/\.$/, '');
+      if (!h || h.includes(':') || h.startsWith('[')) continue;
+      st.named++;
+      if (isSharedHost(h)) { st.named_shared++; continue; }
+      ip = resolved && resolved.get(h);
+      if (!ip || !publicV4(ip)) continue;
+      st.named_resolved++;
+    }
     const r = by.get(ip) || { layer: 'url', ip, port: 0, ports: new Map(), family: 'unattributed', threat: threat || 'malware_download', status: status || 'online', confidence: null,
       count: 0, tagc: new Map(), cc_feed: '', as_feed: '', first_seen: null, last_seen: null, ref: link || `https://urlhaus.abuse.ch/url/${id}/` };
     r.count++;
@@ -113,6 +127,63 @@ export function foldUrlhaus(records, max = 600, stats = null) {
     return { ...rest, port: [...ports.entries()].sort((a, b) => b[1] - a[1])[0][0], tags: tags.slice(0, 6).join(', '), family: familyOf(tags.join(',')) };
   });
 }
+// Services whose address says nothing about the attacker: file hosts, code hosts, chat and storage services, cloud
+// storage and app platforms. A URL there stays off the host map.
+const SHARED_HOSTS = ['github.com', 'githubusercontent.com', 'github.io', 'gitlab.com', 'gitlab.io', 'bitbucket.org', 'discord.com', 'discordapp.com', 'discordapp.net', 'dropbox.com',
+  'dropboxusercontent.com', 'mediafire.com', 'drive.google.com', 'docs.google.com', 'googleusercontent.com', 'googleapis.com', 'google.com', 'onedrive.live.com', 'live.com', '1drv.ms',
+  'sharepoint.com', 'pastebin.com', 'paste.ee', 'telegram.org', 't.me', 'telegra.ph', 'amazonaws.com', 'cloudfront.net', 'blob.core.windows.net', 'azurewebsites.net', 'windows.net',
+  'workers.dev', 'pages.dev', 'r2.dev', 'vercel.app', 'netlify.app', 'herokuapp.com', 'firebaseapp.com', 'web.app', 'appspot.com', 'ngrok.io', 'ngrok-free.app', 'ngrok.app',
+  'trycloudflare.com', 'bit.ly', 'tinyurl.com', 'is.gd', 'cutt.ly', 'wetransfer.com', 'we.tl', 'mega.nz', 'mega.io', 'archive.org', 'sourceforge.net', 'wordpress.com', 'blogspot.com',
+  'weebly.com', 'wixsite.com', 'duckdns.org', 'no-ip.org', 'ddns.net', 'hopto.org', 'zapto.org', 'serveo.net', 'localtonet.com', 'loca.lt'];
+export function isSharedHost(host) {
+  const h = String(host || '').toLowerCase();
+  return SHARED_HOSTS.some((d) => h === d || h.endsWith('.' + d));
+}
+// Named hosts of the online URLs in a URLhaus answer, most URLs first: what resolveUrlhausHosts is asked for.
+export function urlhausNamedHosts(j) {
+  const n = new Map();
+  for (const u of j && Array.isArray(j.urls) ? j.urls : []) {
+    if (u.url_status && u.url_status !== 'online') continue;
+    let host = '';
+    try { host = new URL(u.url).hostname.toLowerCase().replace(/\.$/, ''); } catch { continue; }
+    if (!host || normIp(host) === host || host.includes(':') || isSharedHost(host)) continue;
+    n.set(host, (n.get(host) || 0) + 1);
+  }
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+}
+export function parseDohAnswer(j) {
+  const ips = (j && Array.isArray(j.Answer) ? j.Answer : []).filter((a) => a && a.type === 1).map((a) => normIp(a.data)).filter((ip) => ip && publicV4(ip));
+  return ips[0] || '';
+}
+export const DNS_LOOKUP = { URL: 'https://cloudflare-dns.com/dns-query', MAX_PER_RUN: 150, CONCURRENCY: 6, HIT_H: 6, MISS_H: 2, KEEP: 4000, TIMEOUT_MS: 8000, KV: 'urlhaus:dns' };
+// Addresses of the named hosts, from a public DNS-over-HTTPS resolver (a lookup of the name only: nothing is fetched from
+// the host). Answers are kept in ti.kv for DNS_LOOKUP.HIT_H hours, a name that did not answer for MISS_H hours, and at most
+// MAX_PER_RUN names are asked per run, so a first run fills the map over a few runs. Returns Map(host -> ip) and counts.
+export async function resolveUrlhausHosts(j, { now = Date.now() } = {}) {
+  const hosts = urlhausNamedHosts(j);
+  const out = new Map(), stat = { hosts: hosts.length, cached: 0, asked: 0, answered: 0, failed: 0, deferred: 0 };
+  if (!hosts.length) return { map: out, stat };
+  let cache = {};
+  try { cache = (await kvGet(DNS_LOOKUP.KV)) || {}; } catch { cache = {}; }
+  const todo = [];
+  for (const h of hosts) {
+    const c = cache[h];
+    if (c && now - c[1] < (c[0] ? DNS_LOOKUP.HIT_H : DNS_LOOKUP.MISS_H) * 3600e3) { stat.cached++; if (c[0]) out.set(h, c[0]); }
+    else todo.push(h);
+  }
+  stat.deferred = Math.max(0, todo.length - DNS_LOOKUP.MAX_PER_RUN);
+  await pool(todo.slice(0, DNS_LOOKUP.MAX_PER_RUN), DNS_LOOKUP.CONCURRENCY, async (h) => {
+    stat.asked++;
+    const r = await get(`${DNS_LOOKUP.URL}?name=${encodeURIComponent(h)}&type=A`, { as: 'json', timeout: DNS_LOOKUP.TIMEOUT_MS, headers: { accept: 'application/dns-json' } });
+    if (!r.ok || !r.json) { stat.failed++; return; }
+    const ip = parseDohAnswer(r.json);
+    cache[h] = [ip, now];
+    if (ip) { out.set(h, ip); stat.answered++; }
+  });
+  const keep = Object.entries(cache).sort((a, b) => b[1][1] - a[1][1]).slice(0, DNS_LOOKUP.KEEP);
+  try { await kvPut(DNS_LOOKUP.KV, Object.fromEntries(keep)); } catch { /* the cache is an optimisation */ }
+  return { map: out, stat };
+}
 export function parseUrlhaus(text, max = 600) {
   const recs = [];
   for (const line of String(text || '').split('\n')) {
@@ -124,10 +195,10 @@ export function parseUrlhaus(text, max = 600) {
   }
   return foldUrlhaus(recs, max);
 }
-export function parseUrlhausApi(j, max = 600, stats = null) {
+export function parseUrlhausApi(j, max = 600, stats = null, resolved = null) {
   const arr = j && Array.isArray(j.urls) ? j.urls : [];
   return foldUrlhaus(arr.map((u) => ({ id: u.id, added: u.date_added, url: u.url, status: u.url_status, threat: u.threat, tags: Array.isArray(u.tags) ? u.tags.join(',') : String(u.tags || ''),
-    link: u.urlhaus_reference })), max, stats);
+    link: u.urlhaus_reference })), max, stats, resolved);
 }
 
 // abuse.ch closed its keyless ThreatFox and URLhaus exports: both answer HTTP 410 Gone from 21 October 2026, the day
@@ -137,10 +208,13 @@ export function parseUrlhausApi(j, max = 600, stats = null) {
 // authenticated APIs (ThreatFox get_iocs for one day; URLhaus urls/recent); without it they report the gate and draw nothing.
 export const ABUSE_GATE = 'abuse.ch closed the keyless ThreatFox and URLhaus exports on 21 October 2026 (HTTP 410) and limited free use to not-for-profit purposes through an Auth-Key from auth.abuse.ch; this layer stays dark until a key is set';
 export const ABUSE_API = { ioc: 'https://threatfox-api.abuse.ch/api/v1/', url: 'https://urlhaus-api.abuse.ch/v1/urls/recent/' };
-export function abuseFetch(layer) {
+// ThreatFox's get_iocs takes 1 to 7 days. The map layer reads one day; the live indicator table reads TF_SNAP.DAYS (snap-threatfox).
+export const TF_SNAP = { DAYS: 3, MAX_ROWS: 2000, TIMEOUT_MS: 45000 };
+export function abuseFetch(layer, days = 1) {
   const key = ENV().ABUSECH_AUTH_KEY || '';
   if (!key) return Promise.resolve({ ok: false, status: 410, ms: 0, error: ABUSE_GATE, gated: true });
-  if (layer === 'ioc') return cachedGet(ABUSE_API.ioc, { method: 'POST', as: 'json', timeout: 25000, body: JSON.stringify({ query: 'get_iocs', days: 1 }),
+  // The run cache is keyed by address alone, so a read of another length goes around it.
+  if (layer === 'ioc') return (days === 1 ? cachedGet : get)(ABUSE_API.ioc, { method: 'POST', as: 'json', timeout: days === 1 ? 25000 : TF_SNAP.TIMEOUT_MS, body: JSON.stringify({ query: 'get_iocs', days }),
     headers: { 'Auth-Key': key, 'content-type': 'application/json' } });
   return cachedGet(ABUSE_API.url, { as: 'json', timeout: 25000, headers: { 'Auth-Key': key } });
 }
@@ -156,7 +230,8 @@ const FEEDS = {
   c2: { url: 'https://feodotracker.abuse.ch/downloads/ipblocklist.json', as: 'json', parse: (r) => parseFeodo(r.json), name: 'abuse.ch Feodo Tracker' },
   ioc: { url: ABUSE_API.ioc, fetch: () => abuseFetch('ioc'), parse: (r) => parseThreatFox(r.json), name: 'abuse.ch ThreatFox' },
   src: { url: 'https://isc.sans.edu/api/topips/records/100?json', as: 'json', parse: (r) => parseDShield(r.json), name: 'SANS ISC DShield' },
-  url: { url: ABUSE_API.url, fetch: () => abuseFetch('url'), parse: (r) => parseUrlhausApi(r.json, 600, (r.answer = {})), name: 'abuse.ch URLhaus' },
+  url: { url: ABUSE_API.url, fetch: () => abuseFetch('url'), prepare: async (r) => { const d = await resolveUrlhausHosts(r.json); r.dns = d.stat; return d.map; },
+    parse: (r) => parseUrlhausApi(r.json, 600, (r.answer = {}), r.resolved), name: 'abuse.ch URLhaus' },
 };
 
 // Geolocation: ip-api.com batch (100 per request; the free tier allows 15 batch requests a minute and reports the
@@ -205,8 +280,10 @@ export async function jobInfra() {
     let rows = [];
     // The abuse.ch APIs answer 200 with query_status set when the key is refused or nothing matched.
     if (r.ok && r.json && r.json.query_status && !['ok', 'no_results'].includes(r.json.query_status)) { r.ok = false; r.error = 'abuse.ch query_status ' + String(r.json.query_status).slice(0, 60); }
+    // An optional async step before the parse (URLhaus: addresses of its named hosts). It never fails the layer.
+    if (r.ok && f.prepare) { try { r.resolved = await f.prepare(r); } catch (e) { r.dns = { error: String(e.message || e).slice(0, 120) }; } }
     try { rows = r.ok ? f.parse(r) : []; } catch (e) { r.ok = false; r.error = String(e.message || e); }
-    fetched[layer] = { ok: r.ok && rows.length > 0, status: r.status, ms: r.ms, error: r.error || (r.ok && !rows.length ? 'no rows' : undefined), gated: !!r.gated, rows, answer: r.answer };
+    fetched[layer] = { ok: r.ok && rows.length > 0, status: r.status, ms: r.ms, error: r.error || (r.ok && !rows.length ? 'no rows' : undefined), gated: !!r.gated, rows, answer: r.answer && r.dns ? { ...r.answer, dns: r.dns } : r.answer };
   }));
   const collapsed = await infraCollapse(fetched);
   // Geolocate what the cache does not hold (failures retried after a day), C2 first.
@@ -312,7 +389,7 @@ export function buildThreatmap({ nodes, fetched, trend, geoStats, obsSince = nul
   nodes = nodes.slice().sort((a, b) => (a.layer === 'url' && b.layer === 'url' ? (b.count || 0) - (a.count || 0) : String(b.first_seen || '').localeCompare(String(a.first_seen || ''))));
   for (const l of LAYERS) {
     const c = collapsed[l];
-    stats[l] = { name: FEEDS[l].name, url: FEEDS[l].url, ok: fetched[l].ok, status: fetched[l].status, listed: fetched[l].rows.length, nodes: 0, geolocated: 0, new_24h: 0,
+    stats[l] = { name: FEEDS[l].name, url: FEEDS[l].url, ok: fetched[l].ok, status: fetched[l].status, listed: fetched[l].rows.length, nodes: 0, stale: 0, geolocated: 0, new_24h: 0,
       ...(fetched[l].gated ? { gated: true, note: ABUSE_GATE } : !fetched[l].ok ? { note: String(fetched[l].error || 'HTTP ' + fetched[l].status).slice(0, 200) }
         : c ? { collapsed: c, note: `listed ${c.n} against a baseline of ${c.baseline} (${c.basis === 'hour' ? 'same UTC hour' : 'all hours'}); hosts seen in the last 3 hours are kept, flagged stale` } : {}) };
   }
@@ -324,7 +401,10 @@ export function buildThreatmap({ nodes, fetched, trend, geoStats, obsSince = nul
     const s = stats[n.layer];
     s.nodes++;
     const fresh = within(n.first_seen) || (baseline && within(n.first_obs));
-    if (fresh) s.new_24h++;
+    // "New" counts what the feed listed in this run, the same rows as "listed". Rows kept from the last 3 hours because the
+    // feed failed or collapsed are counted apart (stale), so a layer cannot show more new hosts than it lists.
+    if (n.stale) s.stale++;
+    else if (fresh) s.new_24h++;
     if (n.cc) { const c = byCc.get(n.cc) || { kind: 'country', cc: n.cc, c2: 0, ioc: 0, src: 0, url: 0, total: 0 }; c[n.layer]++; c.total++; byCc.set(n.cc, c); }
     const fk = n.layer + '|' + n.family;
     fam.set(fk, (fam.get(fk) || 0) + 1);
