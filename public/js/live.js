@@ -268,7 +268,12 @@
       for (const r of rows) byGroup[r.group] = (byGroup[r.group] || 0) + 1;
       const top = Object.entries(byGroup).sort((a, b) => b[1] - a[1])[0] || ['', 0];
       const fin = rows.filter((r) => /financ/i.test(r.sector || '')).length;
-      return [{ total: rows.length, last_24h: since(24), last_7d: since(168), top_group: top[0], top_group_claims: top[1], financial: fin }];
+      // The 7-day count is complete only when the set reaches back 7 days; otherwise say where it starts.
+      const times = rows.map((r) => Date.parse((r.discovered || '').replace(' ', 'T') + 'Z')).filter(isFinite);
+      const oldest = times.length ? Math.min(...times) : null;
+      const partial = oldest != null && now - oldest < 168 * 3600e3;
+      const note = partial ? ' (partial: since ' + new Date(oldest).toISOString().slice(0, 10) + ')' : '';
+      return [{ total: rows.length, last_24h: since(24), last_7d: since(168), last_7d_note: note, top_group: top[0], top_group_claims: top[1], financial: fin }];
     },
   });
 

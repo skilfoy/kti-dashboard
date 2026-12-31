@@ -11,6 +11,21 @@
   - **What it does not have.** GFW has no tanker class, so there is no tanker figure. Its gap dataset returned no event inside any of these areas in a direct check, so the AIS gap table is empty until it reports one.
 - Both jobs publish a "not connected" document and make no request until their token is saved.
 
+## 3.17.3 (30 December 2026)
+
+- **"Leak-site claims, 7 days" counts a full week.** ransomware.live's newest-claims list returns only 100 rows, about four days, so the tile could never pass 100. The live set is now that list plus ransomware.live's month lists (current and previous month, since a claim is filed under its attack month), cut to 8 days of discovery, with duplicates removed and victim names still dropped. Checked on 30 December: the month lists carry 313 claims for 23 to 27 December, the days the collector did not run.
+  - If a month list does not answer, the count falls back to the newest 100 and the tile says "partial: since <date>" instead of passing it off as a week.
+  - The by-group, sector and country tables built from the live set now cover the same week.
+
+## 3.17.2 (30 December 2026)
+
+- **Reported ship attacks: fewer wrong merges and wrong entries.** The first live run showed different Strait of Hormuz attacks merged into one row and some stories that are not attacks on ships.
+  - Place names (strait, Hormuz, Black Sea, Yemen and the like) no longer count as words in common, and a group keeps only its first headline's words, so it no longer widens as it grows.
+  - A headline is listed as a ship attack only if it names a ship, crew or UKMTO, and not a refinery, probe, test, price or policy story.
+  - UKMTO warnings are one row each, keyed by their link, so several on one day stay apart.
+  - A read of every row on live data (30 December) also dropped auctions, groundings, oil-price and war roundups, record and statistics stories and policy statements from the attack list, and stopped aggregate stories joining single-attack groups.
+- Collector 2026-12-30.3.
+
 ## 3.17.1 (30 December 2026)
 
 - **A title that comes back is a new entry.** The collector stored one entry per title and publisher for as long as it kept the first one, so later items with the same title were taken for copies and lost.

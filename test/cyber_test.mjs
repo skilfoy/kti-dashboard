@@ -81,4 +81,18 @@ ok(doc.rows.find((r) => r.victim === 'Astrana').claimed_by === 'chaos' && doc.ro
 const bad = M.normalizeCyberattacks([null, 7, 'x', { url: 'javascript:alert(1)', link: 'https://evil.example/id/x', victim: ' A\n B ', country: 'de', domain: 'a.de', date: 'garbage', added: '2026-10-18T10:00:00' }]);
 ok(bad.length === 1 && bad[0].url === '' && bad[0].outlet === '' && bad[0].link === '' && bad[0].victim === 'A B' && bad[0].cc === 'DE' && bad[0].date === '' && bad[0].added === '2026-10-18', 'hostile row ' + JSON.stringify(bad[0]));
 ok(M.normalizeCyberattacks({ not: 'an array' }).length === 0, 'non-array input gives no rows');
+// Live leak-site claims: the newest 100 plus the month lists, cut to the window, no victim names, no duplicates.
+{
+  const now = new Date('2026-12-30T21:00:00Z');
+  ok(JSON.stringify(M.victimMonths(now)) === '["2026/12","2026/11"]' && JSON.stringify(M.victimMonths(new Date('2027-01-03T00:00:00Z'))) === '["2027/01","2026/12"]', 'month lists named, January wraps to December');
+  const recent = [{ group_name: 'Akira', victim: 'A', country: 'US', activity: 'Retail', discovered: '2026-12-30 15:03:25.123', published: '2026-12-30 14:00:00' },
+    { group_name: 'Qilin', victim: 'B', country: 'DE', activity: 'Healthcare', discovered: '2026-12-27 15:21:40' }];
+  const dec = [{ group: 'akira', victim: 'A', country: 'US', activity: 'Retail', discovered: '2026-12-30 15:03:25.999' }, { group: 'lockbit5', victim: 'C', country: 'FR', activity: 'Finance', discovered: '2026-12-24 08:00:00' },
+    { group: 'old', victim: 'D', country: 'FR', activity: 'Finance', discovered: '2026-12-10 08:00:00' }];
+  const nov = [{ group: 'play', victim: 'E', country: 'CA', activity: 'Energy', discovered: '2026-12-23 09:00:00' }, { group: 'play', victim: 'F', country: 'CA', activity: 'Energy', discovered: '2026-11-23 09:00:00' }];
+  const rows = M.liveVictimRows(recent, [dec, nov], now);
+  ok(rows.length === 4 && rows.map((r) => r.group).join() === 'akira,qilin,lockbit5,play', 'merged, deduplicated, cut to 8 days, newest first: ' + JSON.stringify(rows));
+  ok(!JSON.stringify(rows).includes('"victim"') && rows[0].discovered === '2026-12-30 15:03:25', 'victim names dropped, times cut to seconds');
+  ok(M.liveVictimRows(recent, [], now).length === 2 && M.liveVictimRows(recent, null, now).length === 2, 'a failed month list leaves the newest 100');
+}
 console.log(`PASS ${pass} checks`);
