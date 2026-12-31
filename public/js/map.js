@@ -479,6 +479,8 @@
     }
     // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
     if (TI.intel) TI.intel.radarCard(sec);
+    // U.S. State Department travel advisories (intel.js, 3.21.0).
+    if (TI.intel) TI.intel.advisoriesCard(sec);
     // Cloud, identity and security-vendor service status (status.js).
     if (TI.svcStatus) { try { TI.svcStatus.draw(sec); } catch (e) { console.error('service status card', e); } }
     // On-demand enrichment of one public indicator (intel.js).

@@ -2,7 +2,7 @@
  "schema": 1,
  "title": "KTI data sources registry",
  "description": "One row per upstream the platform reads or has evaluated. Secrets appear by name and location only, never by value. Checked by pipeline/check_data_sources.mjs.",
- "generated": "2026-11-22",
+ "generated": "2026-12-31",
  "statuses": [
   "live",
   "known_gap",
@@ -4174,6 +4174,33 @@
    "terms_verified": true
   },
   {
+   "id": "hibp-breaches",
+   "name": "Have I Been Pwned public breach list",
+   "owner": "Have I Been Pwned (Troy Hunt)",
+   "category": "Breaches",
+   "feeds": [
+    "live_breaches",
+    "page:ransomware"
+   ],
+   "url": "https://haveibeenpwned.com/api/v3/breaches",
+   "access": "open",
+   "secret": null,
+   "licence": "CC BY 4.0 (haveibeenpwned.com/API/v3#License): attribution to Have I Been Pwned with a link is required",
+   "attribution": "Have I Been Pwned (haveibeenpwned.com)",
+   "commercial_use": "Yes with attribution (CC BY 4.0)",
+   "cadence": "daily at 04:19 UTC (collector breaches)",
+   "health_feed": null,
+   "jobs": [
+    "breaches"
+   ],
+   "status": "live",
+   "gap_note": "Only the keyless public breach list is read (no account search and no key). Fabricated breaches, spam lists and sensitive breaches are not listed; a short answer (under 300 breaches) is not published.",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31",
+   "terms_verified": false
+  },
+  {
    "id": "cand-ooni",
    "name": "OONI network measurements",
    "owner": "Open Observatory of Network Interference",
@@ -4427,21 +4454,29 @@
    "name": "U.S. State Department travel advisories",
    "owner": "U.S. Department of State",
    "category": "Not implemented",
-   "feeds": [],
-   "url": "https://travel.state.gov/",
+   "feeds": [
+    "live_advisories",
+    "page:map"
+   ],
+   "url": "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html",
    "access": "open",
    "secret": null,
-   "licence": "unverified (not reviewed)",
-   "attribution": "",
-   "commercial_use": "",
-   "cadence": "",
+   "licence": "U.S. government work, public domain (17 U.S.C. 105); the Department's site states no restriction on the advisory text",
+   "attribution": "U.S. Department of State, Bureau of Consular Affairs",
+   "commercial_use": "Yes: public domain",
+   "cadence": "every six hours at :19 (03, 09, 15, 21 UTC; collector advisories)",
    "health_feed": null,
-   "jobs": [],
-   "status": "not_implemented",
-   "gap_note": "Not collected as a feed; State Department statements are cited as items (S-STATE).",
-   "source_ids": [],
+   "jobs": [
+    "advisories"
+   ],
+   "status": "live",
+   "gap_note": "Reads https://cadataapi.state.gov/api/TravelAdvisories (JSON) and falls back to the RSS feed https://travel.state.gov/_res/rss/TAsTWs.xml. A short answer (under 100 countries) is not published, so the last good copy stays. The first run on the local collector is the real test of the field names.",
+   "source_ids": [
+    "S-STATE"
+   ],
    "added": "2026-11-03",
-   "reviewed": "2026-11-03"
+   "reviewed": "2026-12-31",
+   "terms_verified": false
   },
   {
    "id": "source-network",

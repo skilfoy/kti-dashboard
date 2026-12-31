@@ -179,5 +179,7 @@ CREATE TABLE IF NOT EXISTS ti.pkg_reach (system text NOT NULL, name text NOT NUL
 INSERT INTO ti.lease (job) VALUES ('osswatch') ON CONFLICT DO NOTHING;
 -- Cloudflare Radar (37s-radar.mjs). Its events share ti.disruption with IODA (sources cf_outage, cf_anomaly, cf_hijack, cf_leak).
 INSERT INTO ti.lease (job) VALUES ('radar'), ('gfw') ON CONFLICT DO NOTHING;
+-- Travel advisories and the HIBP breach list (37v-advisories.mjs).
+INSERT INTO ti.lease (job) VALUES ('advisories'), ('breaches') ON CONFLICT DO NOTHING;
 -- Cloud, identity and security-vendor service status (3.20.0, 37u-status.mjs): documents only, no table.
 INSERT INTO ti.lease (job) VALUES ('status') ON CONFLICT DO NOTHING;
