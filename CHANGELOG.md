@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.19.1 (31 December 2026)
+## 3.20.1 (31 December 2026)
 
 - **Malware hosts: named hosts now count, and "new" matches "listed".** The layer kept only URLs whose host is a bare address, 10 of the newest 1,000 malicious links, so it listed 6 hosts. It also said "119 new": that count included hosts kept for 3 hours after a thin feed answer (flagged stale), which the "listed" figure leaves out.
   - URLhaus's online URLs on named hosts are now looked up by name through a public DNS-over-HTTPS resolver (the name only: nothing is fetched from the host). A lookup is kept for 6 hours, a name that did not answer for 2, and at most 150 names are asked per run.
@@ -9,6 +9,13 @@
 - **Vendor advisories: the full 14 days.** The list stopped at 900 rows, which covered about 12 days. It now holds up to 4,000, and the document states the days its rows reach (`covers_days`) and whether it was cut (`truncated`). The note above the table says both. The exploited-vulnerability watchlist draws on the same, longer list.
 - **Internet outages: limit raised.** A week held 394 events against a limit of 400. The limit is now 2,000, and the document says when it cut (`truncated`).
 - **ThreatFox: three days, not one.** The live indicator table read only the last day, so it covered the hours since midnight UTC. It now reads 3 days, keeps up to 2,000 rows, and states the span it holds (`newest`, `oldest`, `covers_hours`) and whether it was cut. The map layer still reads one day. The page's table and dataset take the newest 1,500.
+
+## 3.20.0 (31 December 2026)
+
+- **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.
+  - **States are worded, not coloured.** Cloudflare, GitHub and Google Cloud report a state (operational, degraded, outage, maintenance). Azure, Okta and Zscaler publish notices only, so their rows say "notice" (an item under 24 hours old) or "quiet", which does not say the service is healthy. A feed that does not answer is "unknown" with its last good state beside it, never "operational".
+  - **Terms.** The vendors' pages and API documentation were read first (docs/service-status.md). None states a licence or bars reading the feed; Cloudflare asks for an identifying User-Agent, which the collector sends, and Google's text is CC BY 4.0, credited. Only titles and links are kept, cut to 140 characters. AWS, Duo, CrowdStrike, Microsoft Entra and Auth0 are not added, with the reasons in the same file.
+  - **Lease row created on first use.** A job with no lease row now creates it, so a new job no longer waits for a hand-run schema statement.
 - Collector 2026-12-31.2.
 
 ## 3.19.0 (31 December 2026)

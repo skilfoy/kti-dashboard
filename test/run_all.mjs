@@ -30,6 +30,7 @@ const steps = [
   ...(has('@electric-sql/pglite') ? [['language identification and title translation (PGlite)', process.execPath, ['test/translate_test.mjs', '.']]] : []),
   ...(has('@electric-sql/pglite') ? [['submarine cables job and route (PGlite)', process.execPath, ['test/cables_test.mjs', '.']]] : []),
   ...(has('@electric-sql/pglite') ? [['open-source disclosure watch (PGlite)', process.execPath, ['test/osswatch_test.mjs', '.']]] : []),
+  ['service status part', process.execPath, ['test/status_test.mjs', '.']],
   ['data sources registry', process.execPath, ['test/data_sources_test.mjs', '.']],
   ['intel, lists and enrichment parts', process.execPath, ['test/intel_test.mjs', '.']],
   ['press-reported attacks part', process.execPath, ['test/cyber_test.mjs', '.']],

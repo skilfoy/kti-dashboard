@@ -479,6 +479,8 @@
     }
     // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
     if (TI.intel) TI.intel.radarCard(sec);
+    // Cloud, identity and security-vendor service status (status.js).
+    if (TI.svcStatus) { try { TI.svcStatus.draw(sec); } catch (e) { console.error('service status card', e); } }
     // On-demand enrichment of one public indicator (intel.js).
     if (TI.intel) TI.intel.enrichCard(sec);
   });
