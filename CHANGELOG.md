@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.18.1 (31 December 2026)
+
+- **Malware hosts: named hosts now count, and "new" matches "listed".** The layer kept only URLs whose host is a bare address, 10 of the newest 1,000 malicious links, so it listed 6 hosts. It also said "119 new": that count included hosts kept for 3 hours after a thin feed answer (flagged stale), which the "listed" figure leaves out.
+  - URLhaus's online URLs on named hosts are now looked up by name through a public DNS-over-HTTPS resolver (the name only: nothing is fetched from the host). A lookup is kept for 6 hours, a name that did not answer for 2, and at most 150 names are asked per run.
+  - Hosts of shared services (code and file hosts, cloud storage, link shorteners, dynamic DNS) are never looked up, since their address is the service's, not the attacker's.
+  - "New" now counts only hosts the feed listed in that run; kept stale hosts are counted apart as "stale". The run detail records how many named hosts there were, how many took an address and how many names were asked.
+- **Vendor advisories: the full 14 days.** The list stopped at 900 rows, which covered about 12 days. It now holds up to 4,000, and the document states the days its rows reach (`covers_days`) and whether it was cut (`truncated`). The note above the table says both. The exploited-vulnerability watchlist draws on the same, longer list.
+- **Internet outages: limit raised.** A week held 394 events against a limit of 400. The limit is now 2,000, and the document says when it cut (`truncated`).
+- **ThreatFox: three days, not one.** The live indicator table read only the last day, so it covered the hours since midnight UTC. It now reads 3 days, keeps up to 2,000 rows, and states the span it holds (`newest`, `oldest`, `covers_hours`) and whether it was cut. The map layer still reads one day. The page's table and dataset take the newest 1,500.
+- Collector 2026-12-31.1.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.

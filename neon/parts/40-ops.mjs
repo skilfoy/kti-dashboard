@@ -208,7 +208,7 @@ export async function jobSnap(opts = {}) {
       return { source: 'FIRST EPSS', generated: new Date().toISOString(), count: rows.length, rows };
     },
     'snap-threatfox': async () => {
-      const r = await abuseFetch('ioc');
+      const r = await abuseFetch('ioc', TF_SNAP.DAYS);
       if (r.gated) throw new Error(ABUSE_GATE);
       if (!r.ok || !r.json) throw new Error('ThreatFox HTTP ' + r.status);
       if (r.json.query_status && !['ok', 'no_results'].includes(r.json.query_status)) throw new Error('ThreatFox query_status ' + String(r.json.query_status).slice(0, 60));
@@ -216,7 +216,12 @@ export async function jobSnap(opts = {}) {
       const rows = [];
       for (const [id, d] of items) if (d) rows.push({ id: String(id), type: d.ioc_type, threat: d.threat_type, malware: d.malware_printable, confidence: d.confidence_level, first_seen: d.first_seen_utc || d.first_seen });
       rows.sort((a, b) => String(b.first_seen).localeCompare(String(a.first_seen)));
-      return { source: 'abuse.ch ThreatFox (authenticated API, one day)', generated: new Date().toISOString(), total: rows.length, count: Math.min(400, rows.length), rows: rows.slice(0, 400) };
+      const kept = rows.slice(0, TF_SNAP.MAX_ROWS);
+      // The newest and oldest kept time say how far back the table reaches; a cut at MAX_ROWS shortens it.
+      const times = kept.map((x) => Date.parse(String(x.first_seen || '').replace(' UTC', 'Z').replace(' ', 'T'))).filter((t) => isFinite(t));
+      const newest = times.length ? new Date(Math.max(...times)).toISOString() : null, oldest = times.length ? new Date(Math.min(...times)).toISOString() : null;
+      return { source: `abuse.ch ThreatFox (authenticated API, ${TF_SNAP.DAYS} days)`, generated: new Date().toISOString(), days: TF_SNAP.DAYS, total: rows.length, count: kept.length, truncated: rows.length > kept.length,
+        newest, oldest, covers_hours: newest && oldest ? Math.round((Date.parse(newest) - Date.parse(oldest)) / 3600e3) : null, rows: kept };
     },
     // Context feeds (36-context.mjs, shared with /api/context): Lanes relationship temperatures and OFAC Recent Actions.
     ...(hourly ? {
@@ -234,6 +239,8 @@ export async function jobSnap(opts = {}) {
 
 // ---------------------------------------------------------------- IODA internet outages
 // Events API: one record per detected outage on an entity (country) with start, duration and a score per signal.
+// A week held 394 events when the list stopped at 400. The newest IODA_MAX_ROWS are published and the document says when it cut.
+export const IODA_MAX_ROWS = 2000;
 export function parseIoda(j) {
   const arr = Array.isArray(j) ? j : j && Array.isArray(j.data) ? j.data : j && j.data && Array.isArray(j.data.events) ? j.data.events : [];
   const out = [];
@@ -267,9 +274,12 @@ export async function jobIoda() {
       ON CONFLICT (source, entity, start_at) DO UPDATE SET end_at = EXCLUDED.end_at, score = EXCLUDED.score, level = EXCLUDED.level, datasource = EXCLUDED.datasource, last_obs = now()`, [events]);
   }
   const rows = (await sql(`SELECT cc, name, start_at, end_at, level, score, datasource FROM ti.disruption WHERE source = 'ioda' AND coalesce(end_at, now()) > now() - interval '7 days'
-    ORDER BY start_at DESC LIMIT 400`)).map((x) => ({ kind: 'outage', ...x, ongoing: !x.end_at || Date.parse(x.end_at) > Date.now() - 900000 }));
-  const doc = { source: 'IODA (Georgia Tech Internet Intelligence Lab) outage events, country level', generated: new Date().toISOString(), served_from: 'store', window_days: 7, count: rows.length, rows };
-  return { events: events.length, rows: rows.length, published: await putDoc('ioda', doc), ms: Date.now() - t0 };
+    ORDER BY start_at DESC LIMIT ${IODA_MAX_ROWS + 1}`)).map((x) => ({ kind: 'outage', ...x, ongoing: !x.end_at || Date.parse(x.end_at) > Date.now() - 900000 }));
+  // One row past the limit tells whether the list was cut; the extra row is not published.
+  const truncated = rows.length > IODA_MAX_ROWS;
+  if (truncated) rows.length = IODA_MAX_ROWS;
+  const doc = { source: 'IODA (Georgia Tech Internet Intelligence Lab) outage events, country level', generated: new Date().toISOString(), served_from: 'store', window_days: 7, count: rows.length, truncated, rows };
+  return { events: events.length, rows: rows.length, truncated, published: await putDoc('ioda', doc), ms: Date.now() - t0 };
 }
 
 // ---------------------------------------------------------------- retention

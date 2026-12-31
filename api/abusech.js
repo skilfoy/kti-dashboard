@@ -17,7 +17,7 @@ module.exports = handle(async (req, res) => {
     return sendJson(res, 503, { error: 'ThreatFox needs an abuse.ch Auth-Key since 21 October 2026; no current collector copy', gated: true,
       last_copy: s.ok ? s.doc.generated : null, terms: 'https://abuse.ch/terms-of-use/' }, 60);
   }
-  const lim = Math.min(parseInt(q(req, 'limit', '1000'), 10) || 1000, 1000);
+  const lim = Math.min(parseInt(q(req, 'limit', '1000'), 10) || 1000, 2000);
   const rows = (s.doc.rows || []).slice(0, lim);
   sendJson(res, 200, { ...s.doc, rows, count: rows.length, served_from: age <= 90 ? 'store' : 'store-stale', stale: age > 90, age_min: Math.round(age) }, 60, 300);
 });
