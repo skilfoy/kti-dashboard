@@ -172,6 +172,17 @@
     if (r.status === 'done') meta.push(`written by ${r.model} in ${Math.round((Date.parse(r.done_at) - Date.parse(r.started_at || r.created_at)) / 1000)} s`, `${c.cited || 0} sources cited from ${c.cited_publishers || 0} publishers${c.further ? `, ${c.further} further publishers listed` : ''}; ${c.total || 0} platform entries from ${c.publishers || 0} publishers on the subject`);
     else if (r.status === 'failed') meta.push('failed: ' + (r.error || 'unknown error') + '. Use Retry to queue it again; the free models are sometimes saturated');
     else meta.push(r.status === 'queued' ? 'queued' : 'in progress');
+    // How old its newest source was when it was written, and now: a brief built on week-old reporting says so.
+    if (r.status === 'done') {
+      const dated = (TI.list(r.sources) || []).map((x) => Date.parse(x.published || '')).filter((t) => isFinite(t));
+      const wrote = Date.parse(r.done_at || '');
+      if (!dated.length) meta.push('none of its sources carries a date');
+      else {
+        const newest = Math.max(...dated), age = (t) => (t < 90 * 60000 ? Math.max(1, Math.round(t / 60000)) + ' min' : t < 48 * 36e5 ? Math.round(t / 36e5) + ' h' : Math.round(t / 864e5) + ' days');
+        meta.push(`newest source ${isFinite(wrote) ? age(Math.max(0, wrote - newest)) + ' old when written' : day(new Date(newest).toISOString())}` + (isFinite(wrote) && Date.now() - wrote > 36e5 ? `, ${age(Date.now() - newest)} old now` : '')
+          + (dated.length < (TI.list(r.sources) || []).length ? `; ${(TI.list(r.sources) || []).length - dated.length} of its sources are undated` : ''));
+      }
+    }
     if (r.prompt) meta.push('direction: ' + r.prompt);
     $('report-meta').textContent = meta.join(' · ') + (r.status === 'done' ? '. Machine-written from the cited sources; unreviewed by an analyst.' : '');
     const steps = TI.list(r.steps) || [];

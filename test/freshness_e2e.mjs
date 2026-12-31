@@ -45,6 +45,12 @@ const answers = {
     { victim: 'B', cc: 'DE', date: day(10), added: day(10), url: 'https://example.org/b' },
   ] },
 };
+// The collector's health answer: infra last stored 200 minutes ago against a 30-minute rhythm (late); ioda 10 minutes ago.
+answers['/api/health'] = { service: 'threat-feeds', at: ago(0), upstreams: {}, collector: { ok: true, checked_at: ago(5),
+  feeds: [{ feed: 'feodo', ok: true, state: 'up' }, { feed: 'urlhaus', ok: true, state: 'up' }, { feed: 'epss', ok: false, state: 'down' }, { feed: 'ukmto', ok: false, state: 'known_gap', gap: 'blocks bots' }],
+  jobs: [{ job: 'infra', ok: true, last_run: ago(20), last_ok: ago(200), runs_24h: 48 }, { job: 'ioda', ok: true, last_run: ago(10), last_ok: ago(10), runs_24h: 96 }, { job: 'gdelt', ok: false, last_run: ago(5), last_ok: ago(40), runs_24h: 96, error: 'x' }] } };
+answers['/api/report'] = { id: 'R-1', type: 'brief', q: 'test', status: 'done', model: 'm', created_at: ago(300), started_at: ago(299), done_at: ago(298), body: 'Body', steps: [], corpus: {},
+  sources: [{ n: 1, title: 'A', url: 'https://example.org/a', published: ago(298 + 180) }, { n: 2, title: 'B', url: 'https://example.org/b', published: ago(298 + 60 * 30) }, { n: 3, title: 'C', url: 'https://example.org/c' }] };
 let down = false;
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
@@ -99,7 +105,11 @@ check(await page.evaluate(() => [...document.querySelectorAll('[data-layerpick] 
 const age = () => page.evaluate(() => { const e = document.querySelector('#map-out-card .ti-age'); return e ? { text: e.textContent, state: e.dataset.state } : null; });
 await page.evaluate(() => TI.freshness.sweep());
 let a = await age();
-check(a && a.state === 'ok' && /^Fetched/.test(a.text), 'a card shows when its data was fetched: ' + JSON.stringify(a));
+check(a && a.state === 'ok' && /^Collector stored 10 min ago$/.test(a.text), 'a card shows when the collector stored its data: ' + JSON.stringify(a));
+const mapAge = await page.evaluate(() => { const e = document.querySelector('#map-fam-card .ti-age'); return e ? { text: e.textContent, state: e.dataset.state } : null; });
+check(mapAge && mapAge.state === 'late' && /^Collector stored 3 h ago, late$/.test(mapAge.text), 'a stalled job reads as late data though the page just fetched it: ' + JSON.stringify(mapAge));
+const foot = await page.evaluate(() => document.getElementById('ti-coverage').textContent);
+check(/2 of 4 source feeds answering/.test(foot) && /1 down, 1 known gap/.test(foot) && /1 late, 1 failed/.test(foot) && /Checked 5 min ago/.test(foot), 'the footer counts feeds and jobs: ' + foot);
 const rowsBefore = await page.evaluate(() => dash.data('live_outages').rows.length);
 down = true;
 await page.evaluate(() => TI.refreshLive());
@@ -115,6 +125,22 @@ await page.waitForTimeout(800);
 await page.evaluate(() => TI.freshness.sweep());
 a = await age();
 check(a && a.state === 'ok', 'the next good answer clears it: ' + JSON.stringify(a));
+
+// The last good copy survives a reload while the service is down.
+await page.waitForTimeout(500);
+down = true;
+await page.reload({ waitUntil: 'load' });
+await page.waitForFunction(() => window.dash && window.dash.data('live_threatmap').status !== 'loading', null, { timeout: 30000 });
+await page.waitForTimeout(500);
+const back = await page.evaluate(() => { const d = dash.data('live_threatmap'); return { status: d.status, kept: d.kept, n: d.rows.length, err: d.lastError }; });
+check(back.status === 'ok' && back.kept && back.n > 3 && /browser kept/.test(back.err), 'a reload with the service down shows the copy this browser kept: ' + JSON.stringify(back));
+down = false;
+
+// A model report says how old its newest source was.
+await page.goto(URL_ + '/#search?report=R-1', { waitUntil: 'load' });
+await page.waitForFunction(() => /newest source/.test((document.getElementById('report-meta') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+const rm = await page.evaluate(() => (document.getElementById('report-meta') || {}).textContent || '');
+check(/newest source 3 h old when written, 8 h old now; 1 of its sources are undated/.test(rm), 'the report names its newest source age: ' + rm);
 
 await browser.close();
 if (server) server.kill();

@@ -64,6 +64,45 @@
     return put(id, { status: 'ok', data: value, rows: [], columns: [], message: '', refreshing: false, meta: meta || [], fetchedAt: Date.now(), kept: false, failedAt: null, lastError: '' });
   }
 
+  // ---------------------------------------------------------------- last good copy across a reload
+  // Each live query that takes no filters keeps its newest good answer in this browser (IndexedDB), at most every five
+  // minutes, so a reload while the service is down shows that copy, marked kept with its real age, instead of nothing.
+  // Copies older than a week are not used. Where IndexedDB is missing or refuses, nothing is kept and nothing changes.
+  const COPY_EVERY_MS = 5 * 60000, COPY_MAX_AGE_MS = 7 * 864e5;
+  let idbReady = null;
+  const idb = () => idbReady || (idbReady = new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return resolve(null);
+      const rq = indexedDB.open('ti-last-good', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('copies');
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => resolve(null);
+      rq.onblocked = () => resolve(null);
+    } catch { resolve(null); }
+  }));
+  const copyGet = (key) => idb().then((db) => (db ? new Promise((resolve) => {
+    try { const r = db.transaction('copies').objectStore('copies').get(key); r.onsuccess = () => resolve(r.result || null); r.onerror = () => resolve(null); } catch { resolve(null); }
+  }) : null));
+  const copyPut = (key, value) => idb().then((db) => { if (db) try { db.transaction('copies', 'readwrite').objectStore('copies').put(value, key); } catch { /* storage refused */ } });
+  const copied = new Map();
+  const keepable = (id) => { const d = defs.get(id); return !!d && d.kind === 'query' && templateKeys(d.url).length === 0; };
+  function copyOut(id) {
+    const s = state.get(id), d = defs.get(id);
+    if (!keepable(id) || !s || s.status !== 'ok' || s.kept || Date.now() - (copied.get(id) || 0) < COPY_EVERY_MS) return;
+    copied.set(id, Date.now());
+    copyPut(d.url, { at: s.fetchedAt, data: s.data, rows: s.rows, columns: s.columns, meta: s.meta });
+  }
+  // A first load that failed: take this browser's copy of the same request when one is there; the page is told when it lands.
+  function copyBack(id, message, n) {
+    if (!keepable(id)) return;
+    copyGet(defs.get(id).url).then((c) => {
+      const cur = state.get(id);
+      if (!c || !c.at || Date.now() - c.at > COPY_MAX_AGE_MS || (seq.get(id) || 0) !== n || !cur || cur.status === 'ok') return;
+      put(id, { status: 'ok', data: c.data, rows: c.rows || [], columns: c.columns || [], meta: c.meta || [], message: '', refreshing: false, fetchedAt: c.at, kept: true, failedAt: Date.now(), lastError: message + ' Showing the copy this browser kept.' });
+      recompute([id]);
+    });
+  }
+
   // A refresh that fails leaves the last good copy on the page: the rows stay, marked kept with the failure and its time,
   // and the next good answer replaces them. A first load, or a run for new filters, has no copy of the same request to
   // keep, so it fails as before. Returns true when a copy was kept.
@@ -74,6 +113,7 @@
       return true;
     }
     put(id, Object.assign(blank('error', message), { refreshing: false, updated: (defs.get(id) || {}).updated || null }));
+    if (!refresh) copyBack(id, message, seq.get(id) || 0);
     return false;
   }
 
@@ -227,10 +267,12 @@
       if (l) {
         const out = l.fn({ answer, args });
         settle(id, out, out && Array.isArray(out.meta) ? out.meta : []);
+        copyOut(id);
       } else {
         if (answer.status < 200 || answer.status > 299) throw new Error('HTTP ' + answer.status);
         const body = JSON.parse(answer.text);
         settle(id, Array.isArray(body) ? body : body && Array.isArray(body.rows) ? body.rows : [body]);
+        copyOut(id);
       }
     } catch (e) {
       if (!/^threat-feeds: /.test(e && e.message)) report('loader ' + id, e);

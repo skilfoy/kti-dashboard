@@ -8,7 +8,14 @@ let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
-function boot(routes, { manifestStatus = 200 } = {}) {
+// A small stand-in for IndexedDB: one object store, requests that answer on the next tick.
+function fakeIDB(map) {
+  const req = (f) => { const r = {}; setTimeout(() => { r.result = f(); r.onsuccess && r.onsuccess(); }, 0); return r; };
+  const db = { createObjectStore() {}, transaction: () => ({ objectStore: () => ({ get: (k) => req(() => map.get(k)), put: (v, k) => req(() => { map.set(k, JSON.parse(JSON.stringify(v))); }) }) }) };
+  return { open() { const r = { result: db }; setTimeout(() => { r.onupgradeneeded && r.onupgradeneeded(); r.onsuccess && r.onsuccess(); }, 0); return r; } };
+}
+
+function boot(routes, { manifestStatus = 200, indexedDB } = {}) {
   const calls = [];
   let domReady = null;
   const listeners = {};
@@ -18,7 +25,7 @@ function boot(routes, { manifestStatus = 200 } = {}) {
   };
   const ctx = {
     console: { error: () => {} }, setTimeout, clearTimeout, AbortController, URLSearchParams, encodeURIComponent, Promise, JSON, Date, Math,
-    requestAnimationFrame: (fn) => setTimeout(fn, 0),
+    requestAnimationFrame: (fn) => setTimeout(fn, 0), indexedDB,
     history: { state: null, replaceState(_s, _t, u) { ctx.__link = u; } },
     document,
     fetch: async (url) => {
@@ -153,5 +160,22 @@ const routes = {
   b2.ready();
   await tick(20);
   ok(b2.dash.data('rows').status === 'error' && b2.dash.data('c').status === 'error', 'no manifest: datasets and calcs fail');
+  // The last good copy survives a reload: written after a good answer, read back when the first load fails.
+  const kept2 = new Map();
+  const c1 = boot(routes, { indexedDB: fakeIDB(kept2) });
+  c1.dash.loader('live_a', { fn: ({ answer }) => { const b = JSON.parse(answer.text); return { data: b.rows, meta: [{ label: 'Source', value: b.source }] }; } });
+  c1.ready();
+  await tick(40);
+  ok(kept2.has('/api/a?limit=2') && !kept2.has('/api/q?type={{enrich_type}}&q={{enrich_q}}'), 'a good answer is kept in the browser, and a query with filters is not');
+  const downRoutes = Object.assign({}, routes, { '/api/a': 'neterr' });
+  const c2 = boot(downRoutes, { indexedDB: fakeIDB(kept2) });
+  c2.dash.loader('live_a', { fn: () => { throw new Error('not reached'); } });
+  c2.dash.calc('sum_a', { inputs: ['live_a'], fn: (a) => [{ total: a.reduce((t, r) => t + r.v, 0) }] });
+  c2.ready();
+  await tick(60);
+  const back = c2.dash.data('live_a');
+  ok(back.status === 'ok' && back.kept === true && back.data.length === 1 && /browser kept/.test(back.lastError) && back.fetchedAt > 0, 'a reload with the service down shows the copy this browser kept');
+  ok(c2.dash.data('sum_a').status === 'ok' && c2.dash.data('sum_a').data[0].total === 10, 'calcs follow the restored copy');
+  ok(c2.dash.data('live_down').status === 'error', 'a query with no kept copy still fails');
   console.log(`PASS ${pass} checks`);
 })().catch((e) => { console.error(e); process.exit(1); });
