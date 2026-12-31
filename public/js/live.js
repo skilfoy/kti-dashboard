@@ -184,6 +184,9 @@
   docLoader('live_radar', 'Cloudflare Radar over 7 days: Outage Center disruptions, traffic anomalies, high-confidence BGP hijacks, the largest route leaks and the locations most targeted by mitigated attacks, via threat-feeds /api/context. Data CC BY-NC 4.0, Cloudflare Radar.');
   // Global Fishing Watch (3.15.0): one "area" row per chokepoint or theater sea, then the AIS gap and loitering events.
   docLoader('live_gfw', 'Global Fishing Watch vessel activity at the oil-transit chokepoints and in the theaters\' seas: AIS vessel presence by type over the last 7 days against the 28 before, SAR dark detections, AIS gaps classed as likely intentional and loitering events, via threat-feeds /api/context. Powered by Global Fishing Watch (CC BY-NC 4.0).');
+  // U.S. State Department travel advisories (3.20.0): one row per country; Have I Been Pwned's public breach list (3.20.0): recent and largest breaches and the data classes most exposed.
+  docLoader('live_advisories', 'U.S. State Department travel advisories, one row per country: level 1 to 4, dates, previous level, summary and link, via threat-feeds /api/context. U.S. government work, public domain.');
+  docLoader('live_breaches', 'Have I Been Pwned public breach list: the newest breaches, the largest on the list and the data classes most often exposed, via threat-feeds /api/context. Data CC BY 4.0, credit Have I Been Pwned.');
   docLoader('live_osswatch', 'Open-source disclosures from OSV.dev, oss-security and HackerOne Hacktivity set against their CVE records, with reach from ecosyste.ms and OSS-Fuzz, via threat-feeds /api/context.');
   docLoader('live_psirt', 'Vendor PSIRT and national CERT advisory feeds read from each publisher: title, link, date and CVE identifiers, with CVEs listed in CISA KEV marked, via threat-feeds /api/context.');
   docLoader('live_triage', 'Machine triage of collected titles by a free hosted language model under deterministic checks: relevance, vector, theater and actors per title, unreviewed, with the tier\'s evaluation against analyst labels, via threat-feeds /api/context.');
@@ -506,6 +509,7 @@
     'job:osswatch': 'Open-source disclosure watch (Vulnerabilities)',
     cloudflare_radar: 'Routing and traffic anomalies (Map)', 'job:radar': 'Routing and traffic anomalies (Map)',
     gfw: 'Vessel activity at the chokepoints (Theaters)', 'job:gfw': 'Vessel activity at the chokepoints (Theaters)',
+    'job:advisories': 'Travel advisories (Map)', 'job:breaches': 'Public breach list (Ransomware)',
   };
   dash.calc('live_collector_uptime', {
     title: 'Collector uptime record',

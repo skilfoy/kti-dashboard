@@ -478,6 +478,8 @@
     }
     // Cloudflare Radar routing and traffic anomalies (intel.js, 3.15.0).
     if (TI.intel) TI.intel.radarCard(sec);
+    // U.S. State Department travel advisories (intel.js, 3.20.0).
+    if (TI.intel) TI.intel.advisoriesCard(sec);
     // On-demand enrichment of one public indicator (intel.js).
     if (TI.intel) TI.intel.enrichCard(sec);
   });

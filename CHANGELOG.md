@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.20.0 (31 December 2026)
+
+- **Travel advisories on the Map page.** A new card, "Travel advisories", lists the U.S. State Department's advisory for every country it covers: level 1 (exercise normal precautions) to level 4 (do not travel), when it was last updated, the level it held before a change, the summary and a link. A collector job reads the Department's JSON list every six hours and falls back to its RSS feed. The level is advice to U.S. travellers and follows U.S. risk, not conditions in the country, and it is not an input of the country scores. U.S. government work, public domain.
+- **Public breach list on the Ransomware page.** A new card, "Public breach list", shows breaches added to Have I Been Pwned in the last 90 days, the 25 largest on the list and the data most often exposed. The collector reads the keyless public list daily. Fabricated breaches, spam lists and sensitive breaches are not listed. The data is CC BY 4.0 and every place it shows credits and links Have I Been Pwned.
+- Both jobs keep the last good copy when a read fails or comes back short. New lease rows (`advisories`, `breaches`) must exist before the first run. Collector 2026-12-31.3. Details: `docs/travel-advisories-and-breaches.md`.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.

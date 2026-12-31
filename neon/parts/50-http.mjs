@@ -28,6 +28,10 @@ LEASE_S.radar = 120;
 // Global Fishing Watch (37t-gfw.mjs), every second hour at :34 (01:34, 03:34 ...); each area is read once a day, inside a 270 s budget, one request at a time.
 JOBS.gfw = jobGfw;
 LEASE_S.gfw = 330;
+// U.S. travel advisories (every six hours at :19: 03:19, 09:19 ...) and the Have I Been Pwned breach list (daily 04:19), both
+// keyless reads in 37v-advisories.mjs; a failed read keeps the last good document.
+Object.assign(JOBS, { advisories: jobAdvisories, breaches: jobBreaches });
+Object.assign(LEASE_S, { advisories: 120, breaches: 120 });
 export async function runJob(job, opts = {}) {
   const fn = JOBS[job];
   if (!fn) return { job, ok: false, error: 'unknown job' };
@@ -98,6 +102,8 @@ export function plan(at) {
   if (m < 15 && h % 3 === 2) jobs.push('osswatch');
   if (m >= 30 && m < 45) jobs.push('radar');
   if (m >= 30 && m < 45 && h % 2 === 1) jobs.push('gfw');
+  if (m >= 15 && m < 30 && h % 6 === 3) jobs.push('advisories');
+  if (m >= 15 && m < 30 && h === 4) jobs.push('breaches');
   jobs.push('reports');
   return jobs;
 }

@@ -142,6 +142,25 @@
     ], { empty: on ? 'Radar returned no target locations.' : 'Awaiting the Cloudflare Radar token.' });
   };
 
+  // ---------------------------------------------------------------- map page: travel advisories (37v-advisories.mjs)
+  I.advisoriesCard = (sec) => {
+    const te = sec.querySelector('#tbl-advisories');
+    if (!te || !TI.tableState(te, ['live_advisories'])) return;
+    const m = metaOf('live_advisories') || {}, c = TI.obj(m.counts);
+    setCount(sec, 'adv-asof', fresh(m));
+    note(sec, 'adv-sum', v('strong', 'live_advisories', 'level4', { kind: 'meta' }, int(c.level4)), ` countries at level 4 (do not travel), ${int(c.level3)} at level 3 (reconsider travel), ${int(c.level2)} at level 2 and ${int(c.level1)} at level 1`,
+      c.changed ? `; ${int(c.changed)} changed level since the collector first read the list.` : '.');
+    note(sec, 'adv-note', m.note || '', ' A level can lag events, and it follows U.S. policy and risk to U.S. citizens, so read it beside the signals above.');
+    const lvl = (r) => `Level ${r.level}: ${r.level_text || ''}`;
+    TI.table(te, dataRows('live_advisories'), [
+      { field: 'country', label: 'Country', get: (r) => r.country || cname(r.cc), link: 'link', cls: 'ti-wrap' },
+      { field: 'level', label: 'Advisory', num: true, get: lvl, cls: 'ti-wrap' },
+      { field: 'prev_level', label: 'Before', get: (r) => (r.prev_level ? `Level ${r.prev_level}` : ''), hideSm: true },
+      { field: 'updated_at', label: 'Updated', get: (r) => ts(r.updated_at).slice(0, 10), cls: 'ti-nowrap' },
+      { field: 'summary', label: 'Summary', cls: 'ti-wrap', hideSm: true },
+    ], { sort: 'level', dir: 'desc', limit: 250, empty: 'The State Department list is not loaded yet.' });
+  };
+
   // ---------------------------------------------------------------- theater page cards
   I.theaterCards = (sec) => {
     const tf = sec.querySelector('#tbl-fires');
@@ -315,6 +334,29 @@
         { field: 'last_seen', label: 'Last seen', fmt: 'date', hideSm: true },
         { field: 'tc_delisted_30d', label: 'Delisted, 30d', num: true, fmt: 'int', hideSm: true },
       ], { sort: 'tc_30d', dir: 'desc', limit: 60, empty: 'The cross-check returned no groups.', countEl: sec.querySelector('#leak-count') });
+    }
+    const tbr = sec.querySelector('#tbl-breach-recent');
+    if (tbr && TI.tableState(tbr, ['live_breaches'])) {
+      const m = metaOf('live_breaches') || {}, c = TI.obj(m.counts);
+      setCount(sec, 'breach-asof', fresh(m));
+      note(sec, 'breach-sum', v('strong', 'live_breaches', 'added_90d', { kind: 'meta' }, int(c.added_90d)), ` breaches added in 90 days (${int(c.accounts_90d)} accounts; ${int(c.with_passwords_90d)} exposed passwords), ${int(c.added_30d)} of them in the last 30 days. The list holds ${int(c.breaches)} breaches and ${int(c.accounts)} accounts in all.`);
+      note(sec, 'breach-note', m.note || '', ' Account counts are accounts, not people, and one person can appear in many breaches. ', a('https://haveibeenpwned.com', 'Have I Been Pwned'), ' credit required (CC BY 4.0).');
+      const cols = (extra) => [
+        { field: 'title', label: 'Breach', link: 'link', cls: 'ti-wrap' },
+        { field: 'domain', label: 'Domain', hideSm: true },
+        { field: 'accounts', label: 'Accounts', num: true, fmt: 'int' },
+        { field: 'breach_date', label: 'Breached', fmt: 'date', hideSm: true },
+        ...extra,
+        { field: 'data_classes', label: 'Data exposed', get: (r) => TI.list(r.data_classes).join(', '), cls: 'ti-wrap', hideSm: true },
+      ];
+      TI.table(tbr, kindRows('live_breaches', 'recent'), cols([{ field: 'added_at', label: 'Added', get: (r) => ts(r.added_at).slice(0, 10), cls: 'ti-nowrap' }]), { sort: 'added_at', dir: 'desc', limit: 100, empty: 'No breach was added in 90 days.' });
+      const tbl = sec.querySelector('#tbl-breach-largest');
+      if (tbl) TI.table(tbl, kindRows('live_breaches', 'largest'), cols([]), { sort: 'accounts', dir: 'desc', limit: 25, empty: 'The list returned no breaches.' });
+      const tbc = sec.querySelector('#tbl-breach-classes');
+      if (tbc) TI.table(tbc, kindRows('live_breaches', 'class'), [
+        { field: 'name', label: 'Data class' },
+        { field: 'breaches', label: 'Breaches, 90 days', num: true, fmt: 'int' },
+      ], { sort: 'breaches', dir: 'desc', limit: 12, empty: 'No data classes in the window.' });
     }
     const tp = sec.querySelector('#tbl-ransompay');
     if (tp && TI.tableState(tp, ['live_ransompay'])) {
