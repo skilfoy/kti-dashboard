@@ -483,6 +483,7 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
     { title: 'UKMTO WARNING - UKMTO', host: 'f.example', link: 'https://f.example/7', published: '2026-12-30T09:00:00Z', region: 'T-RSY' }]);
   ok(pd.filter((r) => r.attack && r.theater === 'T-HRM').length === 3 && !pd.some((r) => /refinery|considers/.test(r.title) && r.attack), 'maritime: place names do not merge different Hormuz attacks, refinery and policy stories are not ship attacks ' + JSON.stringify(pd.map((r) => [r.title, r.attack, r.reports])));
   ok(pd.filter((r) => /^UKMTO WARNING/.test(r.title)).length === 2, 'maritime: UKMTO warnings the same day stay separate rows');
+  ok(pd.filter((r) => /^UKMTO WARNING/.test(r.title)).every((r) => r.theater === null && r.attack), 'maritime: UKMTO warnings that name no place take no theater from the feed region');
   const pe = M.pressIncidents([
     ['Ukraine Starts Auction for Seized Cargo Ship Damaged by Drone', 'T-UKR'], ['Romania Says It Has Proof of Russian Attacks on Black Sea Shipping', 'T-UKR'], ['Iran Reports US Attacks on Vessels to IMO as It Seeks to Pressure Blockade', 'T-HRM'],
     ['Oil holds gains as Iran tanker attacks fuel supply disruption concerns', 'T-HRM'], ['Middle East war: Oil above $90/bbl as more vessels come under attack', 'T-HRM'], ['Danish Shipping: Piracy off Somalia nearly quadruples in 2026', 'T-HOA'],

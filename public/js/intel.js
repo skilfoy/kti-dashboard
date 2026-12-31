@@ -185,10 +185,10 @@
     if (ta && TI.tableState(ta, ['live_maritime'])) {
       const atk = kindRows('live_maritime', 'press').filter((r) => r.attack);
       const ev = atk.reduce((n, r) => n + (+r.reports || 1), 0);
-      note(sec, 'maritime-attacks-note', `${int(atk.length)} reported ship attacks in 14 days, from ${int(ev)} press and UKMTO reports. These are reports of attacks, not confirmed ones: one attack covered by several outlets counts once, and each row links its reports. The official sources above would confirm them.`);
+      note(sec, 'maritime-attacks-note', `${int(atk.length)} reported ship attacks in 14 days, from ${int(ev)} press and UKMTO reports. These are reports of attacks, not confirmed ones: one attack covered by several outlets counts once, and each row links its reports. UKMTO's own warnings name no place, so they are listed without a theater and are left out of the theater counts; they may repeat an attack listed beside them. The official sources above would confirm them.`);
       TI.table(ta, atk, [
         { field: 'date', label: 'Date', fmt: 'date' },
-        { field: 'theater', label: 'Theater', get: (r) => (tnames().get(r.theater) || {}).name || r.theater, hideSm: true },
+        { field: 'theater', label: 'Theater', get: (r) => (r.theater ? (tnames().get(r.theater) || {}).name || r.theater : 'Location not given'), hideSm: true },
         { field: 'title', label: 'Reported as', link: 'url', cls: 'ti-wrap' },
         { field: 'reports', label: 'Reports', num: true, fmt: 'int' },
         { field: 'publishers', label: 'Reported by', get: (r) => (Array.isArray(r.publishers) ? r.publishers.slice(0, 3).join(', ') + (r.publishers.length > 3 ? ` +${r.publishers.length - 3}` : '') : r.publisher || ''), cls: 'ti-wrap', hideSm: true },
