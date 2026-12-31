@@ -14,6 +14,8 @@ Per vendor: overall state, the vendor's own component names that are not operati
 | notice, quiet | Feeds that list notices only (Azure, Okta, Zscaler). `notice`: an item is under 24 hours old. `quiet`: none is. Neither says the service is healthy. |
 | unknown | The feed did not answer this run, or the answer was not the expected shape (a challenge page, for example). The last good state is kept beside it. A failed read is never shown as operational. |
 
+Cloudflare's feed lists one component per edge location (name ending in an airport code in brackets). Those are counted apart: a minor overall indicator held up only by minor incidents, with no core component in outage and under a quarter of the edge locations in outage, shows as `notice`, with the counts in the row's text. Anything larger shows degraded or outage.
+
 ## Feeds and terms read (31 December 2026)
 
 | Service | Feed | What the vendor says |

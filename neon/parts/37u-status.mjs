@@ -22,7 +22,10 @@
 export const STATUS_WINDOW_H = 24;
 export const STATUS_TITLE_MAX = 140;
 export const STATUS_FEEDS = [
-  { id: 'cloudflare', name: 'Cloudflare', group: 'Cloud and edge', type: 'statuspage', url: 'https://www.cloudflarestatus.com/api/v2/summary.json', page: 'https://www.cloudflarestatus.com/', hosts: ['cloudflarestatus.com'] },
+  { id: 'cloudflare', name: 'Cloudflare', group: 'Cloud and edge', type: 'statuspage', url: 'https://www.cloudflarestatus.com/api/v2/summary.json', page: 'https://www.cloudflarestatus.com/', hosts: ['cloudflarestatus.com'],
+    // Cloudflare lists one component per edge location, named with its airport code in brackets ("Bangkok (BKK)"). A few of them
+    // are always in partial outage or maintenance, so they are counted apart and do not set the row's state by themselves.
+    edge: /\([A-Z]{3}\)\s*$/ },
   { id: 'github', name: 'GitHub', group: 'Cloud and edge', type: 'statuspage', url: 'https://www.githubstatus.com/api/v2/summary.json', page: 'https://www.githubstatus.com/', hosts: ['githubstatus.com'] },
   { id: 'gcp', name: 'Google Cloud', group: 'Cloud and edge', type: 'gcp', url: 'https://status.cloud.google.com/incidents.json', page: 'https://status.cloud.google.com/', hosts: ['cloud.google.com'] },
   { id: 'azure', name: 'Microsoft Azure', group: 'Cloud and edge', type: 'rss', url: 'https://azure.status.microsoft/en-us/status/feed/', page: 'https://azure.status.microsoft/status', hosts: ['azure.status.microsoft', 'status.azure.com', 'azure.microsoft.com'] },
@@ -51,13 +54,25 @@ export function parseStatuspage(j, feed) {
   if (!j || typeof j !== 'object' || !j.status || typeof j.status.indicator !== 'string') return null;
   const ind = j.status.indicator;
   const comps = (Array.isArray(j.components) ? j.components : []).filter((c) => c && !c.group && c.name && c.status);
-  const bad = comps.filter((c) => c.status !== 'operational');
+  const isEdge = (c) => !!feed.edge && feed.edge.test(String(c.name));
+  const core = comps.filter((c) => !isEdge(c)), edge = comps.filter(isEdge);
+  const hit = (c) => c.status === 'partial_outage' || c.status === 'major_outage' || c.status === 'degraded_performance';
+  const bad = core.filter(hit);
+  const maint = comps.filter((c) => c.status === 'under_maintenance').length;
+  const edgeHit = edge.filter((c) => c.status === 'partial_outage' || c.status === 'major_outage').length;
   const incidents = (Array.isArray(j.incidents) ? j.incidents : []).filter((i) => i && i.name && i.status !== 'resolved' && i.status !== 'postmortem');
   let state = ind === 'none' ? 'operational' : ind === 'minor' ? 'degraded' : ind === 'major' || ind === 'critical' ? 'outage' : ind === 'maintenance' ? 'maintenance' : 'unknown';
-  // The overall indicator can lag the components: a component in major outage is an outage for the row.
-  if (state === 'operational' && comps.some((c) => c.status === 'major_outage')) state = 'outage';
-  else if (state === 'operational' && comps.some((c) => c.status === 'partial_outage' || c.status === 'degraded_performance')) state = 'degraded';
-  return { state, summary: stClip(j.status.description || ''), components: comps.length, affected: bad.slice(0, 6).map((c) => stClip(c.name, 60)), affected_n: bad.length,
+  // The overall indicator can lag the components: a component in major outage is an outage for the row. Edge locations do not count here.
+  if (state === 'operational' && core.some((c) => c.status === 'major_outage')) state = 'outage';
+  else if (state === 'operational' && bad.length) state = 'degraded';
+  // A feed with edge locations: a minor indicator held up only by minor incidents and a few locations is a notice, not degraded service.
+  // The counts stay in the row's "extra" text.
+  if (feed.edge && state === 'degraded' && ind === 'minor' && !core.some((c) => c.status === 'partial_outage' || c.status === 'major_outage')
+    && incidents.every((i) => !i.impact || i.impact === 'none' || i.impact === 'minor') && (!edge.length || edgeHit / edge.length < 0.25)) state = 'notice';
+  const extra = [];
+  if (edge.length) extra.push(`${edgeHit} of ${edge.length} edge locations in partial or major outage`);
+  if (maint) extra.push(`${maint} component${maint === 1 ? '' : 's'} under maintenance`);
+  return { state, summary: stClip(j.status.description || ''), extra: extra.join('; ') || null, components: comps.length, affected: bad.slice(0, 6).map((c) => stClip(c.name, 60)), affected_n: bad.length,
     notices: incidents.slice(0, 3).map((i) => ({ title: stClip(i.name), url: statusLink(i.shortlink, feed), since: stIso(i.created_at || i.updated_at), impact: String(i.impact || '') })), active: incidents.length };
 }
 
@@ -102,10 +117,10 @@ export function statusDoc(reads, prev, now = Date.now()) {
   const rows = STATUS_FEEDS.map((f) => {
     const base = { kind: 'service', id: f.id, name: f.name, group: f.group, feed_type: f.type, url: f.page, feed_url: f.url, checked_at: iso };
     const rd = reads[f.id];
-    if (rd && rd.ok) return { ...base, state: rd.p.state, summary: rd.p.summary, active: rd.p.active, components: rd.p.components, affected: rd.p.affected, affected_n: rd.p.affected_n, notices: rd.p.notices, feed_items: rd.p.feed_items ?? null, ok_at: iso, error: null };
+    if (rd && rd.ok) return { ...base, state: rd.p.state, summary: rd.p.summary, extra: rd.p.extra ?? null, active: rd.p.active, components: rd.p.components, affected: rd.p.affected, affected_n: rd.p.affected_n, notices: rd.p.notices, feed_items: rd.p.feed_items ?? null, ok_at: iso, error: null };
     const old = was.get(f.id) || {};
     // Never shown as healthy on a failed read: the state is unknown, and the last good one is kept beside it.
-    return { ...base, state: 'unknown', summary: 'Feed did not answer', active: null, components: old.components ?? null, affected: [], affected_n: 0, notices: [], feed_items: null,
+    return { ...base, state: 'unknown', summary: 'Feed did not answer', extra: null, active: null, components: old.components ?? null, affected: [], affected_n: 0, notices: [], feed_items: null,
       last_state: old.state === 'unknown' ? old.last_state || null : old.state || null, ok_at: old.ok_at || null, error: stClip(rd ? rd.error : 'not read', 100) };
   });
   const by = {};

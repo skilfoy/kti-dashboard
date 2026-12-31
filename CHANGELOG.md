@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.20.1 (31 December 2026)
+
+- **Cloudflare no longer reads "degraded" for a few edge locations.** Cloudflare lists one component per city (the live summary of 31 December had 350 edge locations: 28 in partial outage and 29 under maintenance) and one minor incident open since 18 December, so its row said "degraded" all day.
+  - **The rule.** For a vendor that lists edge locations, a "minor" overall indicator held up only by minor incidents, with no core component in outage and under a quarter of the edge locations in outage, shows as "notice". A major indicator, a major-impact incident, a core component in partial or major outage, or a quarter or more of the edge in outage still shows degraded or outage.
+  - **Nothing hidden.** The row's text carries the counts ("28 of 350 edge locations in partial or major outage; 29 components under maintenance"), and components under maintenance no longer count as affected.
+- Collector 2026-12-31.3.
+
 ## 3.20.0 (31 December 2026)
 
 - **Service status card on the Map page.** A new card shows whether Cloudflare, GitHub, Google Cloud, Microsoft Azure, Okta and Zscaler report an incident, read every 15 minutes from each vendor's own public status feed: state, affected components and up to three notice titles with links to the vendor's status page.

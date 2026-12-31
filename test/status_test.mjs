@@ -31,6 +31,22 @@ ok(M.parseStatuspage({ status: { indicator: 'critical', description: 'x' } }, F.
 ok(M.parseStatuspage({}, F.github) === null && M.parseStatuspage(null, F.github) === null && M.parseStatuspage({ status: {} }, F.github) === null, 'a body without a status indicator is refused');
 ok(M.parseStatuspage({ status: { indicator: 'weird' } }, F.github).state === 'unknown', 'an unknown indicator is unknown, never operational');
 
+// ---- Cloudflare-shaped answer: edge locations are counted apart (counts taken from the live summary of 31 December 2026, names synthetic)
+const edgeComps = [];
+for (let i = 0; i < 293; i++) edgeComps.push({ name: `City${i} (A${String(i).padStart(2, '0')})`.replace(/A(\d+)/, (m, d) => 'AB' + String.fromCharCode(65 + (i % 26))), status: 'operational' });
+for (let i = 0; i < 28; i++) edgeComps.push({ name: `Part${i} (PA${String.fromCharCode(65 + (i % 26))})`, status: 'partial_outage' });
+for (let i = 0; i < 29; i++) edgeComps.push({ name: `Maint${i} (MA${String.fromCharCode(65 + (i % 26))})`, status: 'under_maintenance' });
+const CF = { status: { indicator: 'minor', description: 'Partially Degraded Service' },
+  components: [...edgeComps, { name: 'WARP', status: 'degraded_performance' }, { name: 'CDN', status: 'operational' }],
+  incidents: [{ name: 'Incorrect geo location for some WARP users', status: 'investigating', impact: 'minor', shortlink: 'https://www.cloudflarestatus.com/incidents/x', created_at: '2026-12-18T07:25:49Z' }] };
+p = M.parseStatuspage(CF, F.cloudflare);
+ok(p.state === 'notice' && /28 of 350 edge locations/.test(p.extra) && /29 components under maintenance/.test(p.extra) && p.affected.join() === 'WARP' && p.active === 1, 'Cloudflare: a minor incident and a few edge locations is a notice, with the counts kept ' + JSON.stringify([p.state, p.extra, p.affected]));
+ok(M.parseStatuspage({ ...CF, status: { indicator: 'major', description: 'Major Service Outage' } }, F.cloudflare).state === 'outage', 'a major indicator is still an outage');
+ok(M.parseStatuspage({ ...CF, incidents: [{ ...CF.incidents[0], impact: 'major' }] }, F.cloudflare).state === 'degraded', 'a major-impact incident keeps the row degraded');
+ok(M.parseStatuspage({ ...CF, components: [...CF.components, { name: 'DNS', status: 'partial_outage' }] }, F.cloudflare).state === 'degraded', 'a core component in partial outage keeps the row degraded');
+ok(M.parseStatuspage({ ...CF, components: CF.components.map((c, i) => (i < 150 && c.status === 'operational' ? { ...c, status: 'partial_outage' } : c)) }, F.cloudflare).state === 'degraded', 'a quarter or more of the edge in outage keeps the row degraded');
+ok(M.parseStatuspage(CF, F.github).state === 'degraded', 'feeds without edge locations (GitHub) keep the vendor indicator');
+
 // ---- Google Cloud
 const G = [{ number: '1', begin: '2026-12-31T10:00:00Z', external_desc: 'Increased errors in Cloud Storage', status_impact: 'SERVICE_DISRUPTION', service_name: 'Cloud Storage', uri: 'incidents/abc' },
   { number: '2', begin: '2026-12-30T10:00:00Z', end: '2026-12-30T12:00:00Z', external_desc: 'Resolved one', status_impact: 'SERVICE_OUTAGE', service_name: 'Compute Engine', uri: 'incidents/old' },

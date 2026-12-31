@@ -16,6 +16,7 @@
     if (n.length) parts.push(n.map((x) => x.title).join(' | '));
     else if (r.summary) parts.push(r.summary);
     if (aff.length && !n.length) parts.push('Affected: ' + aff.join(', '));
+    if (r.extra) parts.push('(' + r.extra + ')');
     return parts.join(' ');
   };
   function draw(sec) {
