@@ -135,7 +135,7 @@ export function volumeFlag(v, now = Date.now()) {
     basis, baseline: r1(base), hour_utc: v.hour_utc == null ? null : +v.hour_utc, median_hour: r1(medH), hour_samples: samples };
 }
 export async function buildHealth({ checks, at, infocon }) {
-  const [up, recent, runs, fails, vol] = await sqlTx([
+  const [up, recent, runs, fails, vol, okRuns] = await sqlTx([
     [`SELECT feed, count(*) FILTER (WHERE at > now() - interval '24 hours')::int AS n24, count(*) FILTER (WHERE at > now() - interval '24 hours' AND ok)::int AS ok24,
         count(*)::int AS n7, count(*) FILTER (WHERE ok)::int AS ok7, max(at) FILTER (WHERE ok) AS last_ok, max(at) FILTER (WHERE NOT ok) AS last_fail,
         (percentile_cont(0.5) WITHIN GROUP (ORDER BY ms) FILTER (WHERE ok AND at > now() - interval '24 hours'))::int AS p50_ms
@@ -148,7 +148,11 @@ export async function buildHealth({ checks, at, infocon }) {
       FROM ti.run WHERE started_at > now() - interval '24 hours' GROUP BY job`, [VERSION]],
     // Volume baseline (B5): latest snapshot size per feed against its 30-day median, by UTC hour once that hour has history.
     [VOLUME_BASELINE_SQL, [null, null]],
+    // When each job last finished ok (30 days), so a reader can tell a job that failed once from one that has not
+    // succeeded for hours: the page ages a panel by this time, not by when the page last asked.
+    [`SELECT job, max(started_at) AS last_ok FROM ti.run WHERE ok AND started_at > now() - interval '30 days' GROUP BY job`],
   ]);
+  const lastOk = new Map((okRuns || []).map((r) => [r.job, r.last_ok]));
   const streak = new Map();
   for (const r of recent) { const s = streak.get(r.feed) || { n: 0, done: false }; if (!s.done) { if (r.ok) s.done = true; else s.n++; } streak.set(r.feed, s); }
   const cur = new Map((checks || []).map((c) => [c.feed, c]));
@@ -156,7 +160,7 @@ export async function buildHealth({ checks, at, infocon }) {
   const rows = up.map((u) => ({ kind: 'feed', feed: u.feed, ok: cur.has(u.feed) ? cur.get(u.feed).ok : null, status: cur.has(u.feed) ? cur.get(u.feed).status : null,
     ms: cur.has(u.feed) ? cur.get(u.feed).ms : null, uptime_24h: u.n24 ? r2((100 * u.ok24) / u.n24) : null, uptime_7d: u.n7 ? r2((100 * u.ok7) / u.n7) : null,
     checks_24h: u.n24, p50_ms: u.p50_ms, last_ok: u.last_ok, last_fail: u.last_fail, failing_streak: (streak.get(u.feed) || { n: 0 }).n }))
-    .concat(runs.map((r) => ({ kind: 'job', job: r.job, last_run: r.started_at, ms: r.ms, ok: r.ok, error: r.error, runs_24h: (fmap.get(r.job) || {}).runs_24h || 0, failed_24h: (fmap.get(r.job) || {}).failed_24h || 0, failed_24h_all: (fmap.get(r.job) || {}).failed_24h_all || 0, version: VERSION })))
+    .concat(runs.map((r) => ({ kind: 'job', job: r.job, last_run: r.started_at, last_ok: lastOk.get(r.job) || null, ms: r.ms, ok: r.ok, error: r.error, runs_24h: (fmap.get(r.job) || {}).runs_24h || 0, failed_24h: (fmap.get(r.job) || {}).failed_24h || 0, failed_24h_all: (fmap.get(r.job) || {}).failed_24h_all || 0, version: VERSION })))
     .concat((vol || []).map((v) => ({ kind: 'volume', ...volumeFlag(v) })));
   // Additive fields: "state" on feed rows (up, down, known_gap) and on volume rows of gap sources, a "gap" note, and the
   // down and known_gaps lists. "ok" keeps its meaning (the raw check), so readers of the earlier shape are unaffected.
@@ -172,6 +176,16 @@ export async function buildHealth({ checks, at, infocon }) {
 }
 
 // ---------------------------------------------------------------- last-good copies of the live endpoints
+// A snapshot that holds under a fifth of its feed's baseline (the volume baseline's "silence", judged after seven days of
+// runs) is not stored: the last good copy stays, with its own time, and the run records why. Without this a thin answer
+// replaced the copy and the panel emptied (ThreatFox and URLhaus, November 2026). Returns null when the snapshot is fine.
+export async function snapCollapse(feed, n, hour = new Date().getUTCHours()) {
+  let base = [];
+  try { base = await sql(VOLUME_BASELINE_SQL, [`{${feed}}`, hour]); } catch { return null; }
+  if (!base.length) return null;
+  const v = volumeFlag({ ...base[0], n });
+  return v.flag === 'silence' ? { n: v.n, baseline: v.baseline, basis: v.basis } : null;
+}
 export async function jobSnap(opts = {}) {
   const t0 = Date.now(), out = {};
   // Lanes and OFAC change at most a few times a day: scheduled runs read them at the :04 run only (hourly), manual
@@ -230,7 +244,12 @@ export async function jobSnap(opts = {}) {
     } : {}),
   };
   await Promise.all(Object.entries(tasks).map(async ([name, fn]) => {
-    try { const doc = await fn(); out[name] = { ok: true, rows: doc.count, ...(await putDoc(name, doc)) }; } catch (e) { out[name] = { ok: false, error: String(e.message || e) }; }
+    try {
+      const doc = await fn();
+      const col = await snapCollapse(name, doc.count);
+      if (col) throw new Error(`collapsed: ${col.n} rows against a baseline of ${col.baseline} (${col.basis}); the last good copy stays`);
+      out[name] = { ok: true, rows: doc.count, ...(await putDoc(name, doc)) };
+    } catch (e) { out[name] = { ok: false, error: String(e.message || e) }; }
   }));
   await recordVolume(Object.entries(out).filter(([, v]) => v.ok).map(([k, v]) => [k, v.rows]));
   if (!Object.values(out).some((x) => x.ok)) throw new Error('no snapshot succeeded: ' + JSON.stringify(out));

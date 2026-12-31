@@ -43,7 +43,10 @@
   }
 
   // ---------------------------------------------------------------- state
-  const blank = (status, message) => ({ status, data: null, rows: [], columns: [], message: message || '', refreshing: false, meta: [], updated: null, stale: false });
+  const blank = (status, message) => ({ status, data: null, rows: [], columns: [], message: message || '', refreshing: false, meta: [], updated: null, stale: false,
+    // Freshness: when this page last got a good copy (ms), and whether the rows now shown are an earlier good copy kept
+    // because the latest refresh failed (kept), with when it failed and why.
+    fetchedAt: null, kept: false, failedAt: null, lastError: '' });
   function put(id, patch) {
     const prev = state.get(id) || blank('loading');
     const next = Object.assign({}, prev, patch);
@@ -55,10 +58,63 @@
     const list = Array.isArray(out) ? out : out && Array.isArray(out.data) ? out.data : out && Array.isArray(out.rows) ? out.rows : null;
     if (list) {
       const t = table(list);
-      return put(id, { status: 'ok', data: t.rows, rows: t.rows, columns: t.columns, message: '', refreshing: false, meta: meta || [] });
+      return put(id, { status: 'ok', data: t.rows, rows: t.rows, columns: t.columns, message: '', refreshing: false, meta: meta || [], fetchedAt: Date.now(), kept: false, failedAt: null, lastError: '' });
     }
     const value = out && typeof out === 'object' && 'data' in out ? out.data : out;
-    return put(id, { status: 'ok', data: value, rows: [], columns: [], message: '', refreshing: false, meta: meta || [] });
+    return put(id, { status: 'ok', data: value, rows: [], columns: [], message: '', refreshing: false, meta: meta || [], fetchedAt: Date.now(), kept: false, failedAt: null, lastError: '' });
+  }
+
+  // ---------------------------------------------------------------- last good copy across a reload
+  // Each live query that takes no filters keeps its newest good answer in this browser (IndexedDB), at most every five
+  // minutes, so a reload while the service is down shows that copy, marked kept with its real age, instead of nothing.
+  // Copies older than a week are not used. Where IndexedDB is missing or refuses, nothing is kept and nothing changes.
+  const COPY_EVERY_MS = 5 * 60000, COPY_MAX_AGE_MS = 7 * 864e5;
+  let idbReady = null;
+  const idb = () => idbReady || (idbReady = new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return resolve(null);
+      const rq = indexedDB.open('ti-last-good', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('copies');
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => resolve(null);
+      rq.onblocked = () => resolve(null);
+    } catch { resolve(null); }
+  }));
+  const copyGet = (key) => idb().then((db) => (db ? new Promise((resolve) => {
+    try { const r = db.transaction('copies').objectStore('copies').get(key); r.onsuccess = () => resolve(r.result || null); r.onerror = () => resolve(null); } catch { resolve(null); }
+  }) : null));
+  const copyPut = (key, value) => idb().then((db) => { if (db) try { db.transaction('copies', 'readwrite').objectStore('copies').put(value, key); } catch { /* storage refused */ } });
+  const copied = new Map();
+  const keepable = (id) => { const d = defs.get(id); return !!d && d.kind === 'query' && templateKeys(d.url).length === 0; };
+  function copyOut(id) {
+    const s = state.get(id), d = defs.get(id);
+    if (!keepable(id) || !s || s.status !== 'ok' || s.kept || Date.now() - (copied.get(id) || 0) < COPY_EVERY_MS) return;
+    copied.set(id, Date.now());
+    copyPut(d.url, { at: s.fetchedAt, data: s.data, rows: s.rows, columns: s.columns, meta: s.meta });
+  }
+  // A first load that failed: take this browser's copy of the same request when one is there; the page is told when it lands.
+  function copyBack(id, message, n) {
+    if (!keepable(id)) return;
+    copyGet(defs.get(id).url).then((c) => {
+      const cur = state.get(id);
+      if (!c || !c.at || Date.now() - c.at > COPY_MAX_AGE_MS || (seq.get(id) || 0) !== n || !cur || cur.status === 'ok') return;
+      put(id, { status: 'ok', data: c.data, rows: c.rows || [], columns: c.columns || [], meta: c.meta || [], message: '', refreshing: false, fetchedAt: c.at, kept: true, failedAt: Date.now(), lastError: message + ' Showing the copy this browser kept.' });
+      recompute([id]);
+    });
+  }
+
+  // A refresh that fails leaves the last good copy on the page: the rows stay, marked kept with the failure and its time,
+  // and the next good answer replaces them. A first load, or a run for new filters, has no copy of the same request to
+  // keep, so it fails as before. Returns true when a copy was kept.
+  function keepOrFail(id, message, refresh) {
+    const prev = state.get(id);
+    if (refresh && prev && prev.status === 'ok' && prev.fetchedAt) {
+      put(id, { refreshing: false, kept: true, failedAt: Date.now(), lastError: message });
+      return true;
+    }
+    put(id, Object.assign(blank('error', message), { refreshing: false, updated: (defs.get(id) || {}).updated || null }));
+    if (!refresh) copyBack(id, message, seq.get(id) || 0);
+    return false;
   }
 
   // ---------------------------------------------------------------- change notification
@@ -140,7 +196,7 @@
       err = e;
     }
     await booting;
-    if (err) put(id, Object.assign(blank('error', 'This dataset did not load (' + (err && err.message ? err.message : err) + ').'), { updated: d.updated || null }));
+    if (err) keepOrFail(id, 'This dataset did not load (' + (err && err.message ? err.message : err) + ').', !!(state.get(id) && state.get(id).refreshing));
     else { const st = settle(id, rows); st.updated = d.updated || null; st.stale = isStale(d); }
     recompute([id]);
   }
@@ -193,16 +249,16 @@
       clearTimeout(timer);
     }
     if (seq.get(id) !== n) return;
-    answers.set(id, { answer, args: { url } });
+    answers.set(id, { answer, args: { url }, refresh: mode === 'refresh' });
     if (booted) applyAnswer(id);
   }
   function applyAnswer(id) {
     const got = answers.get(id);
     if (!got) return;
     answers.delete(id);
-    const { answer, args } = got;
+    const { answer, args, refresh } = got;
     if (!answer.success) {
-      put(id, Object.assign(blank('error', 'The threat-feeds service did not answer (' + answer.statusText + ').'), { refreshing: false }));
+      keepOrFail(id, 'The threat-feeds service did not answer (' + answer.statusText + ').', refresh);
       recompute([id]);
       return;
     }
@@ -211,14 +267,16 @@
       if (l) {
         const out = l.fn({ answer, args });
         settle(id, out, out && Array.isArray(out.meta) ? out.meta : []);
+        copyOut(id);
       } else {
         if (answer.status < 200 || answer.status > 299) throw new Error('HTTP ' + answer.status);
         const body = JSON.parse(answer.text);
         settle(id, Array.isArray(body) ? body : body && Array.isArray(body.rows) ? body.rows : [body]);
+        copyOut(id);
       }
     } catch (e) {
       if (!/^threat-feeds: /.test(e && e.message)) report('loader ' + id, e);
-      put(id, Object.assign(blank('error', "This source's loader stopped: " + (e && e.message ? e.message : e)), { refreshing: false }));
+      keepOrFail(id, "This source's loader stopped: " + (e && e.message ? e.message : e), refresh);
     }
     recompute([id]);
   }
@@ -304,8 +362,21 @@
       return [...defs.values()].map((d) => {
         const s = state.get(d.id) || blank('loading');
         return { id: d.id, title: d.title, description: d.description, kind: d.kind, url: d.kind === 'file' ? d.url : d.url.replace(TEMPLATE, '{$1}'),
-          schedule: d.schedule || '', updated: d.updated || null, staleAfterHours: d.staleAfterHours || null, status: s.status, stale: !!s.stale, rows: s.rows ? s.rows.length : 0, message: s.message };
+          schedule: d.schedule || '', updated: d.updated || null, staleAfterHours: d.staleAfterHours || null, status: s.status, stale: !!s.stale, fetchedAt: s.fetchedAt || null, kept: !!s.kept, failedAt: s.failedAt || null, lastError: s.lastError || '', rows: s.rows ? s.rows.length : 0, message: s.message };
       });
+    },
+    // Site extension: the datasets a table or calc is built from, through calcs to the files and queries at the base.
+    inputs(id) {
+      const out = new Set(), seen = new Set();
+      const walk = (x) => {
+        if (seen.has(x)) return;
+        seen.add(x);
+        if (defs.has(x)) { out.add(x); return; }
+        const c = calcs.get(x);
+        if (c) for (const i of c.inputs) walk(i);
+      };
+      walk(id);
+      return [...out];
     },
     site: () => (site ? { title: site.title, built: site.built, commit: site.commit } : null),
   };
