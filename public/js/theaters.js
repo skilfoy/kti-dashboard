@@ -152,6 +152,7 @@
         if (note) note.textContent = 'The triage tier labels headlines with a theater, but its labels stay off this page until its agreement with the analyst\'s own labels clears the published thresholds (Method, machine triage).';
         TI.table(tld, [], [{ field: 'title', label: 'Lead' }], { empty: 'Theater labels are not yet shown.' });
       } else {
+        const mk = sec.querySelector('#theater-marks'); if (mk) mk.textContent = TI.chips.NOTE;
         const chipOf = (r) => TI.chips.chip(r.carriers && TI.list(r.carriers).length ? r.carriers : [r.source, ...TI.list(r.also_sources)], r.n_sources, r.link);
         TI.table(tld, all.filter((r) => r.kind === 'lead' && r.theater === selected && r.relevance >= 2), [
           { field: 'relevance', label: 'Rel.', num: true, fmt: 'int' },

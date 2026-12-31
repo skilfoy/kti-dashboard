@@ -482,6 +482,7 @@
       ]),
       TI.h('p', { class: 'ti-card-note', text: `Score over 7 days (every 6 hours): ${spark}. ${ser.length > 1 ? `Low ${lo.toFixed(1)}, high ${hi.toFixed(1)}.` : 'The collector has not stored a week of readings yet.'}` }),
       heads.length ? TI.h('div', {}, [TI.h('h5', { class: 'ti-h5', text: 'Top headlines, 24 hours' }), TI.h('ul', { class: 'ti-plain' }, heads.map(li))]) : TI.h('p', { class: 'ti-card-note', text: 'No labelled story of relevance 2 or 3 names this country in 24 hours.' }),
+      TI.h('p', { class: 'ti-card-note', text: TI.chips ? TI.chips.NOTE : '' }),
       TI.h('p', { class: 'ti-card-note' }, [TI.h('a', { href: '#graph?id=country%3A' + r.cc, text: 'Entity graph for ' + r.name }), ' \u00B7 ',
         TI.h('button', { type: 'button', class: 'ti-link', id: 'country-close', text: 'Close' })]));
     const x = box.querySelector('#country-close');

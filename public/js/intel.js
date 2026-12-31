@@ -507,6 +507,7 @@
         ? `Agreement with the analyst's labels on ${int(ev.items)} of ${int(ev.gold_items)} evidence items (prompt ${ev.prompt_version}): theater ${pct(ev.theater_accuracy)} (macro F1 ${pct(ev.theater_macro_f1)}), vector ${pct(ev.vector_accuracy)} on ${int(ev.vector_items)} items, vector assigned where the analyst gave none ${pct(ev.vector_false_positive_rate)}. ${show ? 'The tier meets its thresholds; vector and theater labels are shown.' : `Vector and theater labels stay hidden until the full set clears the thresholds (theater ${pct(ev.thresholds.theater_accuracy)}, vector ${pct(ev.thresholds.vector_accuracy)}, false vector at most ${pct(ev.thresholds.vector_false_positive_rate)}, ${int(ev.thresholds.min_items)} items).`}`
         : 'The tier has not been scored against the analyst\'s labels yet; vector and theater labels stay hidden until it has.');
       // Source chips (3.18.0): publishers carrying the story, wire and state-linked marks, the registry's grade for the lead source.
+      const mk = sec.querySelector('#triage-marks'); if (mk) mk.textContent = TI.chips.NOTE;
       const chipOf = (r) => TI.chips.chip(r.carriers && TI.list(r.carriers).length ? r.carriers : [r.source, ...TI.list(r.also_sources)], r.n_sources, r.link);
       const cols = [
         { field: 'relevance', label: 'Rel.', num: true, fmt: 'int' },
