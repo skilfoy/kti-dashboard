@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.19.1 (31 December 2026)
+
+- **The collapsed-snapshot guard now has a way out.** A refused snapshot was never recorded, so a feed that really shrank would have been refused until its old rows left the 30-day window. The collector now remembers the last 12 refused sizes per feed; when 12 in a row are within 3x of each other, the smaller size is accepted and the run detail says "accepted after 12 runs". A snapshot back within baseline clears the count. Found by the super2 install check.
+- Collector 2026-12-31.2.
+
 ## 3.19.0 (31 December 2026)
 
 - **Every panel shows how old its data is, and a failed refresh keeps the last good copy.** A small mark in each card's heading says when this page last fetched its live sources or when the site build wrote its files ("Fetched 4 min ago", "Built 3 h ago"), and turns amber when the data is late (a live copy over an hour old, or a built file past its limit). A panel that mixes sources shows its oldest.

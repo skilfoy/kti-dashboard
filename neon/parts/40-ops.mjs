@@ -186,6 +186,22 @@ export async function snapCollapse(feed, n, hour = new Date().getUTCHours()) {
   const v = volumeFlag({ ...base[0], n });
   return v.flag === 'silence' ? { n: v.n, baseline: v.baseline, basis: v.basis } : null;
 }
+// A way out for a feed that really did shrink: the sizes of the last SNAP_WAY_OUT refused snapshots are kept (ti.kv), and
+// when that many in a row sit within a factor of three of each other the smaller size is the new normal and the snapshot
+// is stored. A snapshot back within its baseline clears the record. Returns { refuse } (the collapse, or null) and
+// { accepted } (the sizes that settled it, or null).
+export const SNAP_WAY_OUT = 12;
+export async function snapGate(feed, n, hour = new Date().getUTCHours()) {
+  const col = await snapCollapse(feed, n, hour);
+  const key = 'snapguard:' + feed;
+  let held = [];
+  try { const g = await kvGet(key); held = (g && g.n) || []; } catch { held = []; }
+  if (!col) { if (held.length) { try { await kvPut(key, { n: [] }); } catch { /* the record is only a convenience */ } } return { refuse: null, accepted: null }; }
+  held = [...held, n].slice(-SNAP_WAY_OUT);
+  try { await kvPut(key, { n: held }); } catch { /* a failed write only delays the way out */ }
+  const settled = held.length >= SNAP_WAY_OUT && Math.max(...held) <= 3 * Math.max(1, Math.min(...held));
+  return settled ? { refuse: null, accepted: held } : { refuse: col, accepted: null };
+}
 export async function jobSnap(opts = {}) {
   const t0 = Date.now(), out = {};
   // Lanes and OFAC change at most a few times a day: scheduled runs read them at the :04 run only (hourly), manual
@@ -241,9 +257,9 @@ export async function jobSnap(opts = {}) {
   await Promise.all(Object.entries(tasks).map(async ([name, fn]) => {
     try {
       const doc = await fn();
-      const col = await snapCollapse(name, doc.count);
-      if (col) throw new Error(`collapsed: ${col.n} rows against a baseline of ${col.baseline} (${col.basis}); the last good copy stays`);
-      out[name] = { ok: true, rows: doc.count, ...(await putDoc(name, doc)) };
+      const gate = await snapGate(name, doc.count);
+      if (gate.refuse) throw new Error(`collapsed: ${gate.refuse.n} rows against a baseline of ${gate.refuse.baseline} (${gate.refuse.basis}); the last good copy stays`);
+      out[name] = { ok: true, rows: doc.count, ...(gate.accepted ? { shrank: `accepted after ${gate.accepted.length} runs at ${Math.min(...gate.accepted)} to ${Math.max(...gate.accepted)} rows` } : {}), ...(await putDoc(name, doc)) };
     } catch (e) { out[name] = { ok: false, error: String(e.message || e) }; }
   }));
   await recordVolume(Object.entries(out).filter(([, v]) => v.ok).map(([k, v]) => [k, v.rows]));
