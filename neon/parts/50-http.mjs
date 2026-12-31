@@ -21,6 +21,9 @@ Object.assign(LEASE_S, { entities: 240, watch: 180, score: 120, cyphys: 120, sig
 // Open-source disclosure watch (3.14.0, 37r-osswatch.mjs): every three hours in the :04 quarter hour (02:04, 05:04 ...).
 JOBS.osswatch = jobOsswatch;
 LEASE_S.osswatch = 240;
+// GPS interference map (3.18.0, 37z-gpsjam.mjs): once a day at 05:19 UTC, for the day before. It streams about 3.2 GiB, so its lease is an hour.
+JOBS.gpsjam = jobGpsjam;
+LEASE_S.gpsjam = 3600;
 export async function runJob(job, opts = {}) {
   const fn = JOBS[job];
   if (!fn) return { job, ok: false, error: 'unknown job' };
@@ -73,6 +76,7 @@ export function plan(at) {
     if (h === 8 && at.getUTCDay() === 1) jobs.push('ransompay');
     if (h === 12 || h === 22) jobs.push('sec8k');
     if (h === 5 && at.getUTCDay() === 0) jobs.push('cables');
+    if (h === 5) jobs.push('gpsjam');
     if (h % 3 === 1) jobs.push('psirt');
     // One evaluation batch an hour until the gold set is scored; a complete evaluation makes no request. The operator
     // route answers within its own deadline and cannot hold a model request open, so the replay runs on the schedule.

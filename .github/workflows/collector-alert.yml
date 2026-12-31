@@ -62,6 +62,8 @@ jobs:
           const holdsWhileIntermittent = (f) => !!KNOWN_GAPS[f.feed].intermittent && f.ok === true && (f.uptime_24h ?? 0) < 95;
           // Submarine cables (weekly, Sundays 05:19 UTC): silent after a week plus 90 minutes.
           CADENCE_MIN.cables = 10080;
+          // GPS interference map (daily, 05:19 UTC): silent after a day plus 90 minutes.
+          CADENCE_MIN.gpsjam = 1440;
           // Jobs whose every source is a documented gap (13 November 2026): the maritime job reads MARAD, NGA ASAM, NGA
           // broadcast warnings and UKMTO, all of them gaps, so each run fails with "no source answered". That failure
           // restates the gaps and is no problem of its own; a silent job, or a failure with another error, still is.
@@ -70,7 +72,7 @@ jobs:
           const restatesGap = (job, j) => !!GAP_JOBS[job] && j.ok === false && GAP_JOBS[job].test(String(j.error || ''));
           // Jobs added after the alert workflow: no "no run recorded" problem until their first run is in the record.
           // The blogs and news jobs left the schedule with 3.0 (the sources job reads their feeds); they are not watched.
-          export const NEW_JOBS = ['cables', 'psirt', 'triage', 'news', 'sources', 'reports', 'osswatch'];
+          export const NEW_JOBS = ['cables', 'psirt', 'triage', 'news', 'sources', 'reports', 'osswatch', 'gpsjam'];
           const STREAK = 4, FAILS_24H = 3, STALE_RECORD_MIN = 90;
 
           const mins = (now, t) => Math.round((now - Date.parse(t)) / 60000);

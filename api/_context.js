@@ -43,6 +43,8 @@ TYPES.sigma = { snap: 'sigma', freshMin: 150, store: true };
 TYPES.foresight = { snap: 'foresight', freshMin: 150, store: true };
 // Open-source disclosure watch (3.14.0); every three hours.
 TYPES.osswatch = { snap: 'osswatch', freshMin: 300, store: true };
+// GPS interference map (3.18.0): one document a day, computed from adsb.lol's daily dump (ODbL 1.0); the licence and attribution travel in the document.
+TYPES.gpsjam = { snap: 'gpsjam', freshMin: 2 * 1440 + 360, store: true };
 const CABLE_TERMS = { licence: 'ODbL-1.0', licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: '© OpenStreetMap contributors',
   attribution_url: 'https://www.openstreetmap.org/copyright', licence_note: '/open-data/cables-LICENSE.txt', coverage: 'partial' };
 function cablesGeojson(doc) {

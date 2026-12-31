@@ -32,7 +32,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
   };
-  const DEF = { c2: true, ioc: true, src: true, url: true, attacks: true, flows: true, outages: true, fires: true, attrib: false, cables: false, singles: false, motion: !reduced, family: '', folded: null };
+  const DEF = { c2: true, ioc: true, src: true, url: true, attacks: true, flows: true, outages: true, fires: true, attrib: false, cables: false, gps: false, singles: false, motion: !reduced, family: '', folded: null };
   const opt = Object.assign({}, DEF, store.get('ti-pew', {}));
   if (reduced && store.get('ti-pew', null) == null) opt.motion = false;
   P.opt = opt;
@@ -94,6 +94,26 @@
         CAB.doc = j; CAB.state = 'ok';
       })
       .catch((e) => { CAB.state = 'error'; CAB.err = String((e && e.message) || e); })
+      .then(() => P.redraw());
+  }
+
+  // GPS interference: the collector's daily adsb.lol document (api/_context.js, type gpsjam; ODbL 1.0). One 1 degree cell per row,
+  // [lat, lon, aircraft, bad aircraft, level]; read once, the first time the layer is switched on.
+  const GPS_URL = '/api/context?type=gpsjam';
+  const GPSL = { state: 'idle', doc: null, err: '' };
+  const GPS_RGB = { high: [214, 48, 49], medium: [240, 160, 32], low: [64, 160, 96] };
+  P.gpsDoc = () => GPSL;
+  function loadGps() {
+    if (GPSL.state === 'loading' || GPSL.state === 'ok') return;
+    GPSL.state = 'loading'; GPSL.err = '';
+    P.hud();
+    fetch(GPS_URL, { headers: { accept: 'application/json' } })
+      .then((r) => r.json().then((j) => ({ ok: r.ok, status: r.status, j })))
+      .then(({ ok, status, j }) => {
+        if (!ok || !j || j.error || !Array.isArray(j.rows)) throw new Error((j && j.error) || 'HTTP ' + status);
+        GPSL.doc = j; GPSL.state = 'ok';
+      })
+      .catch((e) => { GPSL.state = 'error'; GPSL.err = String((e && e.message) || e); })
       .then(() => P.redraw());
   }
 
@@ -294,7 +314,16 @@
         if (p) S.push({ f, x: p[0], y: p[1] });
       }
     }
-    G = { nodes: N, arcs: A, outs: O, attrib: R, atks: K, fires: F, cables: C, stations: S, grid, cell };
+    // GPS interference cells: the four corners projected; a cell the projection drops is left out.
+    const Q = [];
+    if (opt.gps && GPSL.state === 'ok') {
+      const d = GPSL.doc.cell_deg || 1;
+      for (const r of GPSL.doc.rows) {
+        const a = H.proj([r[1], r[0]]), b = H.proj([r[1] + d, r[0] + d]);
+        if (a && b) Q.push({ r, x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), y0: Math.min(a[1], b[1]), y1: Math.max(a[1], b[1]) });
+      }
+    }
+    G = { nodes: N, arcs: A, outs: O, attrib: R, atks: K, fires: F, cables: C, stations: S, gps: Q, grid, cell };
   }
   function cablePieces(coords) {
     const out = [];
@@ -338,6 +367,7 @@
     if (!cs) return;
     clear(cs);
     const dim = PAL.dark ? 1 : 0.9;
+    drawGps(cs);
     drawCables(cs);
     // Outage halos.
     for (const o of G.outs) {
@@ -396,6 +426,17 @@
     }
     ctx.lineWidth = 1.1; ctx.strokeStyle = rgba(PAL.cab, 0.95 * fade); ctx.fillStyle = rgba(PAL.bg, 0.9);
     for (const s of G.stations) { ctx.beginPath(); ctx.arc(sx(s.x), sy(s.y), 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  }
+  // GPS interference sits beneath every other layer: a filled cell per 1 degree square, red above 10 % of aircraft with poor
+  // navigation accuracy, amber above 2 %, a faint green below.
+  function drawGps(ctx) {
+    if (!G.gps || !G.gps.length) return;
+    const fade = opt.family ? 0.4 : 1;
+    for (const q of G.gps) {
+      const lvl = q.r[4], a = (lvl === 'high' ? 0.62 : lvl === 'medium' ? 0.5 : 0.16) * fade;
+      ctx.fillStyle = rgba(GPS_RGB[lvl] || GPS_RGB.low, a);
+      ctx.fillRect(sx(q.x0), sy(q.y0), sx(q.x1) - sx(q.x0), sy(q.y1) - sy(q.y0));
+    }
   }
   function drawFires(ctx) {
     for (const o of G.fires || []) {
@@ -527,6 +568,7 @@
     cs = canS.getContext('2d'); cd = canD.getContext('2d');
     T = host.transform || { k: 1, x: 0, y: 0 };
     if (opt.cables) loadCables();
+    if (opt.gps) loadGps();
     prepare();
     noteArrivals();
     drawStatic();
@@ -623,6 +665,9 @@
         if (d < 4 && d < bd) { bd = d; best = { kind: 'cable', o: c, x: px, y: py }; }
       }
     }
+    if (best) return best;
+    // GPS interference cells last: the cell under the pointer, the most affected when none of the others is hit.
+    for (const q of G.gps || []) if (px >= q.x0 && px <= q.x1 && py >= q.y0 && py <= q.y1) { best = { kind: 'gps', o: q, x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2 }; break; }
     return best;
   }
   function segDist(x, y, x0, y0, x1, y1) {
@@ -681,6 +726,13 @@
       } else lines.push({ text: pr.operator ? 'Operator (OSM): ' + pr.operator : 'Cable landing station', color: rgba(PAL.cab, 1) });
       lines.push({ text: '© OpenStreetMap contributors (ODbL) · click for the OSM record' });
       return { head: (h.kind === 'cable' ? 'Submarine cable: ' : 'Landing station: ') + (pr.name || 'unnamed'), lines };
+    }
+    if (h.kind === 'gps') {
+      const [la, lo, n, b, lvl] = h.o.r, doc = GPSL.doc || {}, pct = n ? Math.round((100 * Math.max(0, b - 1)) / n * 10) / 10 : 0;
+      return { head: `GPS interference, ${lvl} (${la}° to ${la + (doc.cell_deg || 1)}° N, ${lo}° to ${lo + (doc.cell_deg || 1)}° E)`, lines: [
+        { text: `${TI.f.int(b)} of ${TI.f.int(n)} aircraft reported poor navigation accuracy (NACp below ${doc.bad_nacp_below || 7}); ${pct} % after taking one aircraft off`, color: rgba(GPS_RGB[lvl] || GPS_RGB.low, 1) },
+        { text: `Day ${doc.day || '?'} (UTC), computed from adsb.lol traces. A sign of jamming or spoofing, not proof of either` },
+        { text: 'Contains information from adsb.lol (ODbL 1.0)' }] };
     }
     if (h.kind === 'fire') {
       const f = h.o.f, ao = P.fireAois().find((x) => x.id === f.aoi);
@@ -820,6 +872,7 @@
     out.fires = { drawn: P.fires().length, all: ao.reduce((s, x) => s + (+x.detections || 0), 0), aois: ao.filter((x) => +x.detections > 0).length, novel: ao.reduce((s, x) => s + (+x.novel_cells || 0), 0), judged: ao.some((x) => x.novelty_judged) };
     const at = P.attacksAll();
     out.attacks = { all: at.length, placed: at.filter((r) => r.cc).length, fresh: at.filter((r) => r.cc && freshAtk(r)).length };
+    out.gps = { state: GPSL.state, cells: GPSL.doc ? GPSL.doc.rows.length : 0, high: GPSL.doc ? GPSL.doc.counts.high : 0, medium: GPSL.doc ? GPSL.doc.counts.medium : 0, day: GPSL.doc ? GPSL.doc.day : '' };
     out.cables = { state: CAB.state, ways: P.cableFeatures('cable').length, stations: P.cableFeatures('station').length };
     return out;
   };
@@ -861,6 +914,9 @@
     row('cables', rgba(PAL.cab, 1), 'Submarine cables', c.cables.state === 'ok' ? TI.f.int(c.cables.ways) : '–',
       c.cables.state === 'ok' ? `${TI.f.int(c.cables.stations)} landing station${c.cables.stations === 1 ? '' : 's'} · OSM, partial${TI.globe && TI.globe.on() ? ' · flat map only' : ''}` : c.cables.state === 'loading' ? 'loading' : c.cables.state === 'error' ? 'unavailable' : 'off · © OpenStreetMap contributors',
       c.cables.state !== 'error');
+    row('gps', rgba(GPS_RGB.high, 1), 'GPS interference', c.gps.state === 'ok' ? TI.f.int(c.gps.high) : '–',
+      c.gps.state === 'ok' ? `${TI.f.int(c.gps.medium)} medium · ${TI.f.int(c.gps.cells)} cells on ${c.gps.day} · adsb.lol${TI.globe && TI.globe.on() ? ' · flat map only' : ''}` : c.gps.state === 'loading' ? 'loading' : c.gps.state === 'error' ? 'unavailable' : 'off · computed from adsb.lol aircraft reports',
+      c.gps.state !== 'error');
     const ages = [];
     if (meta && meta.generated) ages.push('infrastructure ' + ago(meta.generated) + (meta.served_from && meta.served_from !== 'store' ? ' (' + meta.served_from + ')' : ''));
     if (gm && gm.latest) ages.push('GDELT export ' + String(gm.latest).slice(11, 16) + 'Z');
@@ -897,6 +953,11 @@
     if (opt.flows) for (const r of [15, 17, 18, 19, 20]) el.append(sw(rgba(rootColor(r), 1), ROOT[r], 'line'));
     if (opt.fires) el.append(sw(rgba(PAL.fire, 1), 'Thermal anomaly, 24 h (NASA FIRMS; ringed: novel cell)', 'square'));
     if (opt.attrib) for (const [cc, nm] of [['CN', 'China'], ['RU', 'Russia'], ['IR', 'Iran'], ['KP', 'North Korea'], ['*', 'Other origin']]) el.append(sw(rgba(PAL.origin[cc], 1), nm + '-attributed', 'dash'));
+    if (opt.gps) {
+      el.append(sw(rgba(GPS_RGB.high, 1), 'GPS interference: over 10 % of aircraft in the cell report poor navigation accuracy', 'square'));
+      el.append(sw(rgba(GPS_RGB.medium, 1), 'Over 2 %', 'square'));
+      el.append(TI.h('a', { href: 'https://www.adsb.lol/', target: '_blank', rel: 'noopener noreferrer', text: 'Contains information from adsb.lol (ODbL 1.0)' }));
+    }
     if (opt.cables) {
       el.append(sw(rgba(PAL.cab, 1), 'Submarine cable, partial coverage (hollow: landing station)', 'line'));
       el.append(TI.h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer', text: '© OpenStreetMap contributors' }));
@@ -998,7 +1059,7 @@
 
   // ------------------------------------------------------------------ controls
   function syncControls() {
-    for (const k of ['c2', 'ioc', 'src', 'url', 'attacks', 'flows', 'outages', 'fires', 'attrib', 'cables', 'singles', 'motion']) {
+    for (const k of ['c2', 'ioc', 'src', 'url', 'attacks', 'flows', 'outages', 'fires', 'attrib', 'cables', 'gps', 'singles', 'motion']) {
       const b = document.getElementById('map-' + k);
       if (b) b.setAttribute('aria-pressed', String(!!opt[k]));
     }
@@ -1029,7 +1090,7 @@
       else if (a === 'reset') { const box = document.getElementById('ti-map'); if (box && box._resetZoom) box._resetZoom(); }
       return;
     }
-    const t = ev.target.closest && ev.target.closest('#map-c2, #map-ioc, #map-src, #map-url, #map-attacks, #map-flows, #map-outages, #map-fires, #map-attrib, #map-cables, #map-singles, #map-motion, #map-replay, #map-wall, .ti-pew-row');
+    const t = ev.target.closest && ev.target.closest('#map-c2, #map-ioc, #map-src, #map-url, #map-attacks, #map-flows, #map-outages, #map-fires, #map-attrib, #map-cables, #map-gps, #map-singles, #map-motion, #map-replay, #map-wall, .ti-pew-row');
     if (!t) return;
     if (t.id === 'map-replay') { P.replay(); return; }
     if (t.id === 'map-wall') { toggleWall(); return; }
@@ -1037,6 +1098,7 @@
     opt[key] = !opt[key];
     save();
     syncControls();
+    if (key === 'gps' && opt.gps) { if (GPSL.state === 'error') GPSL.state = 'idle'; loadGps(); }
     if (key === 'cables' && opt.cables) { if (CAB.state === 'error') CAB.state = 'idle'; loadCables(); }
     if (key === 'motion') { if (TI.globe && TI.globe.on()) { TI.globe.refresh(); return; } if (!opt.motion) { drawStatic(); } kick(); return; }
     P.redraw(); P.ticker();

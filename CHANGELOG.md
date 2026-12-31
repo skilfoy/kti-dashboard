@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.18.0 (31 December 2026)
+
+- **GPS interference layer on the map (off by default).** A daily job, `gpsjam`, reads adsb.lol's whole-sky dump for the day before (github.com/adsblol/globe_history_2026 releases, ODbL 1.0, about 3.2 GiB), streams it without keeping any of it on disk and counts, per 1 degree cell, the aircraft that reported poor navigation accuracy (NACp below 7). A cell needs at least 10 aircraft and one aircraft is taken off the bad count, the method GPSJam publishes; GPSJam's own files are not used because they state no reuse terms. Red above 10 % of aircraft, amber above 2 %.
+  - Runs at 05:19 UTC (the release is built at about 03:30 UTC), lease one hour. A dump with fewer than 20,000 aircraft files, or no release yet, fails the run and leaves the last good document in place. The prod release is read first, the staging release when prod is missing.
+  - Served from `/api/context?type=gpsjam` with the licence and attribution inside; the map shows "Contains information from adsb.lol (ODbL 1.0)". Needs `INSERT INTO ti.lease (job) VALUES ('gpsjam')` (the last line of `neon/schema.sql`) on a database that already exists.
+  - A trace point carries NACp on some points only, so a reading is a sign of jamming or spoofing, not proof of either.
+- Collector 2026-12-31.1. Renumber this entry if 3.18.0 is taken when it merges.
+
 ## 3.17.4 (30 December 2026)
 
 - **UKMTO warnings with no place name no longer count for the Red Sea.** UKMTO's own feed titles most warnings only "UKMTO WARNING", so each took the feed's default region, and seven of them made up 7 of the Red Sea's 12 listed attacks with no evidence. They are now listed under "Location not given" and left out of every theater's counts. At least one was about the Strait of Hormuz. They may repeat an attack listed beside them, and the table's note says so.

@@ -1479,6 +1479,32 @@
    "note": "Partial coverage: on 2 Nov 2026, 374 ways (189 named) and 12 landing stations. Derived dataset published at /open-data/cables.geojson under the ODbL."
   },
   {
+   "id": "adsb-lol-gpsjam",
+   "name": "adsb.lol daily aircraft traces (GPS interference map)",
+   "owner": "adsb.lol",
+   "category": "Geopolitics",
+   "feeds": [
+    "api:context/gpsjam"
+   ],
+   "url": "https://www.adsb.lol/",
+   "access": "open",
+   "secret": null,
+   "licence": "ODbL-1.0",
+   "attribution": "Contains information from adsb.lol, made available under the ODbL 1.0",
+   "commercial_use": "Allowed with attribution; share-alike on a derived database (ODbL)",
+   "cadence": "daily (collector, 05:19 UTC, for the day before)",
+   "health_feed": null,
+   "jobs": [
+    "gpsjam"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31",
+   "note": "Computed here from adsb.lol's daily dump (github.com/adsblol/globe_history_2026 releases, about 3.2 GiB a day, streamed and not kept): share of aircraft with NACp below 7 per 1 degree cell. GPSJam's files are not used (no reuse terms)."
+  },
+  {
    "id": "wikidata-cables",
    "name": "Wikidata submarine communications cables (Q506572)",
    "owner": "Wikidata community (Wikimedia Foundation)",
