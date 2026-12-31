@@ -1427,6 +1427,31 @@
    "gap_id": "ukmto"
   },
   {
+   "id": "hormuz-data-tracking",
+   "name": "hormuz.data-tracking.net (UKMTO incident relay, strait crossings)",
+   "owner": "Operator not named",
+   "category": "Maritime",
+   "feeds": [
+    "live_maritime"
+   ],
+   "url": "https://hormuz.data-tracking.net/api-docs",
+   "access": "open",
+   "secret": null,
+   "licence": "Site data CC BY 4.0; UKMTO incidents Open Government Licence v3.0 (Crown copyright); no key, 'keep request rates reasonable'",
+   "attribution": "UKMTO (ukmto.org), Crown copyright, Open Government Licence v3.0, relayed by hormuz.data-tracking.net; ship crossings: hormuz.data-tracking.net, CC BY 4.0",
+   "commercial_use": "Allowed with attribution (its sanctions endpoint, CC BY-NC, is not used)",
+   "cadence": "hourly (collector); the site refreshes every 30 minutes",
+   "health_feed": null,
+   "jobs": [
+    "maritime"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
    "id": "eia-chokepoints",
    "name": "U.S. EIA World Oil Transit Chokepoints",
    "owner": "U.S. Energy Information Administration",

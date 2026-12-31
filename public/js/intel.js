@@ -55,7 +55,7 @@
       if (TI.failed('live_maritime')) row('Maritime security', 'Maritime feed unavailable.');
       else if (!TI.ready('live_maritime')) row('Maritime security', h('span', { class: 'dash-skeleton', text: 'Loading' }));
       else {
-        const src = kindRows('live_maritime', 'source').filter((s) => s.id !== 'PRESS');
+        const src = kindRows('live_maritime', 'source').filter((s) => s.id !== 'PRESS' && !s.secondary);
         const okSrc = src.filter((s) => s.ok);
         const counts = mt && okSrc.length ? `${int(mt.advisories)} advisories in force, ${int(mt.incidents_30d)} ASAM incidents in 30 days, ${int(mt.warnings)} navigational warnings (${int(mt.warn_hostile)} hostile, ${int(mt.warn_mines)} mines, ${int(mt.warn_gnss)} GNSS, ${int(mt.warn_military)} military). ` : '';
         const press = mt && +mt.press_14d ? `${int(mt.press_7d)} maritime press incidents in 7 days (${int(mt.press_14d)} in 14; reports of one incident are counted once). ` : '';
@@ -108,7 +108,7 @@
       const m = metaOf('live_maritime');
       setCount(sec, 'maritime-asof', fresh(m));
       const src = kindRows('live_maritime', 'source');
-      const off = src.filter((s) => s.id !== 'PRESS'), live = off.filter((s) => s.ok).length, pr = src.find((s) => s.id === 'PRESS');
+      const off = src.filter((s) => s.id !== 'PRESS' && !s.secondary), live = off.filter((s) => s.ok).length, pr = src.find((s) => s.id === 'PRESS');
       const prn = pr && pr.ok ? `The maritime press carried ${int(pr.n)} reports of security incidents in 14 days. ` : '';
       note(sec, 'maritime-note', (live ? `${live} of ${off.length} official maritime sources answered at the last run. ` : `None of the ${off.length} official maritime sources gives current data from the collector's network: each row says what it answered. Official warnings and incidents stay off the map until one does. `) + prn, m ? m.method || '' : '');
       TI.table(tm, src, [
@@ -132,6 +132,38 @@
         { field: 'reports', label: 'Reports', num: true, fmt: 'int' },
         { field: 'publishers', label: 'Reported by', get: (r) => (Array.isArray(r.publishers) ? r.publishers.slice(0, 3).join(', ') + (r.publishers.length > 3 ? ` +${r.publishers.length - 3}` : '') : r.publisher || ''), cls: 'ti-wrap', hideSm: true },
       ], { sort: 'date', dir: 'desc', limit: 100, empty: 'No ship attack was reported in the maritime press or by UKMTO in the last 14 days.' });
+    }
+    const tu = sec.querySelector('#tbl-maritime-ukmto');
+    if (tu && TI.tableState(tu, ['live_maritime'])) {
+      const m = metaOf('live_maritime'), rl = kindRows('live_maritime', 'source').find((x) => x.id === 'UKMTO-RELAY');
+      const det = kindRows('live_maritime', 'ukmto_detail'), fl = det.filter((r) => r.fire || r.sunk || r.abandoned || r.casualty).length;
+      note(sec, 'maritime-ukmto-note', rl && !rl.ok ? `UKMTO's relay is not current (${rl.error || 'no answer'}), so no detail is listed. ` : `${int(det.length)} UKMTO incident reports in ${int((m && m.ukmto_relay && m.ukmto_relay.days) || 90)} days, ${int(fl)} of them with fire, a sinking, an abandoned ship or a casualty. `,
+        `${(m && m.ukmto_relay && m.ukmto_relay.credit) || 'UKMTO, Open Government Licence v3.0'}. UKMTO's own site is closed to the collector, so this is a copy of its reports kept by a third party whose operator is not named; the reports are listed as relayed, not checked. They are kept apart from the press-reported table above, and a report may appear in both. The place is as UKMTO named it and the theater comes from the position given.`);
+      TI.table(tu, det, [
+        { field: 'date', label: 'Reported (UTC)', get: (r) => String(r.date || '').replace('T', ' ').replace('Z', ''), },
+        { field: 'type', label: 'Type' },
+        { field: 'place', label: 'Place', hideSm: true },
+        { field: 'theater', label: 'Theater', get: (r) => (r.theater ? (tnames().get(r.theater) || {}).name || r.theater : ''), hideSm: true },
+        { field: 'vessel_type', label: 'Vessel', hideSm: true },
+        { field: 'flags', label: 'Outcome', get: (r) => [r.fire ? 'fire' : '', r.sunk ? 'sunk' : '', r.abandoned ? 'abandoned' : '', r.casualty ? 'casualty' : ''].filter(Boolean).join(', '), hideSm: true },
+        { field: 'text', label: 'UKMTO text', cls: 'ti-wrap' },
+      ], { sort: 'date', dir: 'desc', limit: 100, empty: 'The relay lists no UKMTO incident in the period.' });
+    }
+    const tc = sec.querySelector('#tbl-maritime-cross');
+    if (tc && TI.tableState(tc, ['live_maritime'])) {
+      const m = metaOf('live_maritime'), cs = kindRows('live_maritime', 'source').find((x) => x.id === 'CROSSINGS');
+      const now = kindRows('live_maritime', 'crossing_now'), days = kindRows('live_maritime', 'crossing');
+      const line = (r) => `${r.strait}: ${int(r.total)} crossings in 24 hours (${int(r.a)} ${r.a_label}, ${int(r.b)} ${r.b_label}), ${int(r.in_strait)} ships inside the strait now`;
+      note(sec, 'maritime-cross-note', cs && !cs.ok ? `The crossing counts are not current (${cs.error || 'no answer'}), so none are listed. ` : now.map(line).join('; ') + '. ',
+        `${(m && m.crossings_credit) || 'hormuz.data-tracking.net, CC BY 4.0'}. A crossing is a ship seen on AIS passing a line across the strait, so ships with AIS switched off are missed and the counts understate traffic, tankers most. They are far above the transit counts of other trackers, which use another method: compare each series only with itself.`);
+      TI.table(tc, days, [
+        { field: 'day', label: 'Day', fmt: 'date' },
+        { field: 'strait', label: 'Strait' },
+        { field: 'a', label: 'Inbound / northbound', num: true, fmt: 'int', get: (r) => r.a },
+        { field: 'b', label: 'Outbound / southbound', num: true, fmt: 'int', get: (r) => r.b },
+        { field: 'in_strait', label: 'In the strait', num: true, fmt: 'int', hideSm: true },
+        { field: 'ships', label: 'Ships seen', num: true, fmt: 'int', hideSm: true },
+      ], { sort: 'day', dir: 'desc', limit: 60, empty: 'No daily crossing counts.' });
     }
     const to = sec.querySelector('#tbl-lanes-outlets');
     if (to && TI.tableState(to, ['live_lanesreg'])) {

@@ -182,6 +182,18 @@ globalThis.fetch = async (url, opts = {}) => {
     { location: 'country/SD', location_name: 'Sudan', start: 1792290000, duration: 0, score: 1500, datasource: 'ping-slash24' }] });
   // Maritime as answered on 22 October 2026: MARAD and UKMTO refuse cloud addresses, ASAM has nothing recent, and the
   // broadcast-warning list holds warnings issued no later than May 2024.
+  // hormuz.data-tracking.net (3.18.0): UKMTO incidents as a compact table, and strait crossing counts.
+  if (u.startsWith('https://hormuz.data-tracking.net/') && NGA_DOWN === 'all') return resp(503, 'unavailable');
+  if (u.startsWith('https://hormuz.data-tracking.net/')) {
+    const nowS = Math.floor(Date.now() / 1000);
+    if (u.endsWith('/api/incidents')) return resp(200, { v: 1, built: nowS - 600, attribution: 'UKMTO (ukmto.org), Crown copyright, Open Government Licence v3.0', t: { c: ['id', 'type', 'lat', 'lon', 'ts', 'vessel_type', 'place', 'fire', 'sunk', 'abandoned', 'casualty', 'time_late', 'text'], k: [0, 1, 5, 6, 12],
+      r: [[0, 1, 25.1833, 56.45, nowS - 86400, 2, 3, 1, 0, 0, 0, 0, 4], [5, 1, 17.2667, 42.3333, nowS - 5 * 86400, 6, 7, 0, 0, 0, 1, 0, 8], [9, 10, 8.55, 50.4, nowS - 100 * 86400, 11, 12, 0, 0, 0, 0, 1, 13]] },
+      s: ['UKMTO-281', 'Attack', 'Cargo', 'Gulf of Oman', 'A vehicle carrier was hit by an unknown projectile 5NM east of Fujairah.', 'UKMTO-280', 'Tanker', 'Southern Red Sea', 'A <b>tanker</b> was struck near Jizan.', 'UKMTO-100', 'Hijack', 'Other', 'Persian Gulf', 'An old dhow hijack.'], vessels: [] });
+    if (u.includes('/api/crossings/daily')) return resp(200, [{ day: '2026-12-30', direction: 'inbound', count: 3 }, { day: '2026-12-30', direction: 'outbound', count: 2 }, { day: '2026-12-30', direction: 'in_strait', count: 4 }, { day: '2026-12-29', direction: 'inbound', count: 1 }]);
+    if (u.includes('/api/summary')) return resp(200, { total_crossings: 36, inbound: 26, outbound: 10, in_strait: 4, total_ships: 2577, oil_export_barrels: 746529, last_poll: new Date().toISOString() });
+    if (u.includes('/api/bab/daily')) return resp(200, { days: [{ day: '2026-12-30', northbound: 14, southbound: 19, in_strait: 9, ships: 40, oil_bbl: 5000000 }] });
+    if (u.includes('/api/bab/summary')) return resp(200, { northbound: 14, southbound: 19, total_crossings: 33, in_strait: 9, total_ships: 523, oil_barrels: 5454183, last_poll: new Date().toISOString() });
+  }
   if (u.startsWith('https://www.maritime.dot.gov/')) return resp(403, '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD></HTML>');
   if (u.startsWith('https://www.ukmto.org/')) return resp(403, 'Forbidden');
   if (u.startsWith('https://msi.nga.mil/api/publications/asam?filter=none&minOccurDate=')) return resp(200, { asam: [] });
@@ -424,6 +436,15 @@ const M = await import(path.join(TF, 'neon', 'collector.mjs'));
   ok(mt.ok && src.MARAD.status === 403 && /Akamai/.test(src.MARAD.error) && /Cloudflare/.test(src.UKMTO.error), 'maritime: refusals recorded as refusals ' + JSON.stringify(mt));
   ok(src.NAVWARN.stale && /2024-05-10/.test(src.NAVWARN.error) && !md.rows.some((r) => r.kind === 'navwarn') && !md.navwarn, 'maritime: a frozen warning list is reported stale and kept off the map');
   ok(src.ASAM.stale && src.ASAM.newest === '2026-03-01' && md.asam_90d === 0 && md.stale_sources.length === 2, 'maritime: an empty ASAM window is checked against the newest report');
+  // 3.18.0: UKMTO incident details and strait crossings from hormuz.data-tracking.net.
+  const rl = md.sources.find((x) => x.id === 'UKMTO-RELAY'), cx = md.sources.find((x) => x.id === 'CROSSINGS'), det = md.rows.filter((r) => r.kind === 'ukmto_detail');
+  ok(rl && rl.ok && rl.secondary && rl.n === 3 && cx && cx.ok && cx.secondary && md.degraded === true, 'maritime: relay and crossing sources are listed as secondary and do not make the document current ' + JSON.stringify({ rl, cx }));
+  ok(det.length === 2 && det[0].id === 'UKMTO-281' && det[0].theater === 'T-HRM' && det[0].fire === 1 && det[0].place === 'Gulf of Oman' && det[1].theater === 'T-RSY' && det[1].casualty === 1 && !/<b>/.test(det[1].text) && md.ukmto_relay.by_type.Attack === 2,
+    'maritime: UKMTO details decode from the string table, are placed by position, drop markup and keep 90 days ' + JSON.stringify(det));
+  const crow = md.rows.filter((r) => r.kind === 'crossing'), cnow = md.rows.filter((r) => r.kind === 'crossing_now');
+  ok(crow.length === 3 && crow.find((r) => r.id === 'hormuz-2026-12-30').a === 3 && crow.find((r) => r.id === 'hormuz-2026-12-30').in_strait === 4 && crow.find((r) => r.id === 'bab-2026-12-30').b === 19 && cnow.length === 2 && cnow.find((r) => r.id === 'bab').total === 33,
+    'maritime: strait crossings parsed for both straits ' + JSON.stringify({ crow, cnow }));
+  ok(M.parseUkmtoTable({ t: { c: ['id'], r: [] }, s: [] }) === null && M.parseUkmtoTable([]) === null && M.parseStraitDaily('hormuz', { nope: 1 }) === null && M.parseStraitNow('bab', { x: 1 }) === null, 'maritime: unknown shapes parse to nothing');
   const h2 = await M.runJob('health', {});
   const vr = Object.fromEntries(JSON.parse(zlib.gunzipSync(bucket.get('ti-docs/docs/health.json.gz')).toString()).rows.filter((x) => x.kind === 'volume').map((x) => [x.feed, x]));
   ok(h2.ok && vr.marad.state === 'known_gap' && vr.asam.state === 'known_gap' && vr.navwarn_security.state === 'known_gap' && !vr['snap-epss'].state, 'gap sources\' zero volumes marked known_gap');

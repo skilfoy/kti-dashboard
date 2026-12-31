@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.18.0 (31 December 2026)
+
+- **UKMTO incident details and ship crossings of the Strait of Hormuz and the Bab el-Mandeb, on the Theaters page.** UKMTO's own site is closed to the collector, but hormuz.data-tracking.net republishes its incident reports and counts ships crossing the two straits from AIS. The maritime job now reads both once an hour, keyless, at the rate the site asks for.
+  - **UKMTO incident reports in detail.** A new table lists each report of the last 90 days with its time, type, place, vessel type, fire, sinking, abandoned-ship and casualty flags and UKMTO's text. Unlike UKMTO's feed headlines ("UKMTO WARNING"), these carry a position, so each is placed in a theater by where it happened, not by the place name UKMTO gave, which is sometimes wrong (a Somali dhow hijack is labelled "Persian Gulf"). Credit shown as the site requires: UKMTO, Crown copyright, Open Government Licence v3.0.
+  - **Relayed, not checked.** The site's operator is not named, so the table says the reports are a copy kept by a third party. It stays apart from the press-reported attack table and its counts: the same attack can be in both.
+  - **Ships crossing the straits.** Daily inbound and outbound counts for the Strait of Hormuz and northbound and southbound counts for the Bab el-Mandeb, 30 days, with the last 24 hours on top (CC BY 4.0). The note says that ships with AIS switched off are missed, tankers most, so the counts understate traffic.
+  - **Neither is an official source.** The two new rows in the source table are marked secondary, so the page's "official sources answered" counts and the warning tempo's maritime check ignore them, as they do the press. A relay or count not refreshed for 12 hours is shown as stale and its rows are left out.
+- Collector 2026-12-31.1.
+
 ## 3.17.4 (30 December 2026)
 
 - **UKMTO warnings with no place name no longer count for the Red Sea.** UKMTO's own feed titles most warnings only "UKMTO WARNING", so each took the feed's default region, and seven of them made up 7 of the Red Sea's 12 listed attacks with no evidence. They are now listed under "Location not given" and left out of every theater's counts. At least one was about the Strait of Hormuz. They may repeat an attack listed beside them, and the table's note says so.

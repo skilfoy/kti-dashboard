@@ -183,6 +183,79 @@ export function parseUkmto(j) {
   }
   return out;
 }
+// UKMTO incident details and strait crossings (3.18.0). UKMTO's own site is closed to the collector, but hormuz.data-tracking.net
+// republishes its incident reports (UKMTO, Crown copyright, Open Government Licence v3.0, credit carried in the payload) as a
+// compact table: columns in t.c, string-table columns in t.k pointing into s, rows in t.r. The same site counts ships
+// crossing the Strait of Hormuz and the Bab el-Mandeb from AIS (CC BY 4.0). Both are keyless and refresh every 30 minutes; one
+// request each per hourly run. Its operator is not named, so every run keeps the rows it reads in the document, and the rows
+// are shown as relayed reports, apart from the press-reported table. AIS-dark tankers are missed by the crossing counts.
+export const HORMUZ_API = 'https://hormuz.data-tracking.net';
+export const HORMUZ_URLS = { incidents: HORMUZ_API + '/api/incidents', hormuz: HORMUZ_API + '/api/crossings/daily?days=30', hormuzNow: HORMUZ_API + '/api/summary?hours=24',
+  bab: HORMUZ_API + '/api/bab/daily?days=30', babNow: HORMUZ_API + '/api/bab/summary?hours=24' };
+export const UKMTO_RELAY_CREDIT = 'UKMTO (ukmto.org), Crown copyright, Open Government Licence v3.0, relayed by hormuz.data-tracking.net';
+export const CROSSINGS_CREDIT = 'Ship crossings of the Strait of Hormuz and the Bab el-Mandeb: hormuz.data-tracking.net, CC BY 4.0, counted from AIS';
+export const RELAY_STALE_H = 12;
+export const UKMTO_DETAIL_DAYS = 90;
+const nz = (v) => (v == null || v === '' ? NaN : Number(v));
+export function parseUkmtoTable(j) {
+  const t = j && j.t, s = j && j.s;
+  if (!t || !Array.isArray(t.c) || !Array.isArray(t.r) || !Array.isArray(s)) return null;
+  const col = Object.fromEntries(t.c.map((n, i) => [n, i])), isStr = new Set(Array.isArray(t.k) ? t.k : []);
+  if (['id', 'type', 'lat', 'lon', 'ts'].some((n) => col[n] == null)) return null;
+  const at = (r, n) => { const i = col[n]; if (i == null) return null; const v = r[i]; return isStr.has(i) ? (Number.isInteger(v) ? s[v] ?? null : null) : v; };
+  const out = [];
+  for (const r of t.r) {
+    if (!Array.isArray(r)) continue;
+    const ts = nz(at(r, 'ts')), lat = nz(at(r, 'lat')), lon = nz(at(r, 'lon')), id = String(at(r, 'id') || '');
+    if (!id || !isFinite(ts) || ts < 1e9) continue;
+    const place = ixText(at(r, 'place') || ''), ok = isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+    out.push({ kind: 'ukmto_detail', id, type: ixText(at(r, 'type') || ''), date: new Date(ts * 1000).toISOString().slice(0, 16) + 'Z', lat: ok ? lat : null, lon: ok ? lon : null,
+      vessel_type: ixText(at(r, 'vessel_type') || ''), place, theater: (ok && seaBox(lat, lon)) || seaTheater(place) || null,
+      fire: +at(r, 'fire') ? 1 : 0, sunk: +at(r, 'sunk') ? 1 : 0, abandoned: +at(r, 'abandoned') ? 1 : 0, casualty: +at(r, 'casualty') ? 1 : 0, late: +at(r, 'time_late') ? 1 : 0,
+      text: ixText(at(r, 'text') || '').slice(0, 420) });
+  }
+  out.sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  return out;
+}
+const STRAITS = {
+  hormuz: { name: 'Strait of Hormuz', a: 'inbound', b: 'outbound', theater: 'T-HRM' },
+  bab: { name: 'Bab el-Mandeb', a: 'northbound', b: 'southbound', theater: 'T-RSY' },
+};
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d));
+// Hormuz: a flat list of {day, direction, count} with direction in_strait, inbound or outbound. Bab el-Mandeb:
+// {days: [{day, northbound, southbound, in_strait, ships, oil_bbl, ...}]}.
+export function parseStraitDaily(key, j) {
+  const S = STRAITS[key], days = new Map();
+  const slot = (d) => { if (!days.has(d)) days.set(d, { a: 0, b: 0, in_strait: 0, ships: null, oil_bbl: null }); return days.get(d); };
+  if (key === 'hormuz') {
+    if (!Array.isArray(j)) return null;
+    for (const r of j) {
+      if (!r || !isDay(r.day)) continue;
+      const x = slot(r.day), n = Math.max(0, Math.round(nz(r.count)) || 0);
+      if (r.direction === 'inbound') x.a += n; else if (r.direction === 'outbound') x.b += n; else if (r.direction === 'in_strait') x.in_strait += n;
+    }
+  } else {
+    const list = j && Array.isArray(j.days) ? j.days : null;
+    if (!list) return null;
+    for (const r of list) {
+      if (!r || !isDay(r.day)) continue;
+      const x = slot(r.day);
+      x.a = Math.max(0, Math.round(nz(r.northbound)) || 0); x.b = Math.max(0, Math.round(nz(r.southbound)) || 0); x.in_strait = Math.max(0, Math.round(nz(r.in_strait)) || 0);
+      x.ships = isFinite(nz(r.ships)) ? Math.round(nz(r.ships)) : null; x.oil_bbl = isFinite(nz(r.oil_bbl)) ? Math.round(nz(r.oil_bbl)) : null;
+    }
+  }
+  return [...days.entries()].sort((x, y) => (x[0] < y[0] ? 1 : -1)).slice(0, 30)
+    .map(([day, x]) => ({ kind: 'crossing', id: key + '-' + day, strait: S.name, theater: S.theater, day, a_label: S.a, b_label: S.b, a: x.a, b: x.b, in_strait: x.in_strait, ships: x.ships, oil_bbl: x.oil_bbl }));
+}
+// The 24-hour summary, one row per strait; "last_poll" is when the operator last read AIS.
+export function parseStraitNow(key, j) {
+  const S = STRAITS[key];
+  if (!j || typeof j !== 'object' || !isFinite(nz(j.total_crossings))) return null;
+  const a = key === 'hormuz' ? j.inbound : j.northbound, b = key === 'hormuz' ? j.outbound : j.southbound;
+  const oil = key === 'hormuz' ? j.oil_export_barrels : j.oil_barrels, ships = j.total_ships;
+  return { kind: 'crossing_now', id: key, strait: S.name, theater: S.theater, hours: 24, total: Math.round(nz(j.total_crossings)), a_label: S.a, b_label: S.b, a: Math.round(nz(a)) || 0, b: Math.round(nz(b)) || 0,
+    in_strait: Math.round(nz(j.in_strait)) || 0, ships: isFinite(nz(ships)) ? Math.round(nz(ships)) : null, oil_bbl: isFinite(nz(oil)) ? Math.round(nz(oil)) : null, last_poll: typeof j.last_poll === 'string' ? j.last_poll : null };
+}
 // Press-reported incidents (3.13.0). Since 21 November 2026 none of the four official sources has answered the collector
 // (MARAD 403 at the Akamai edge, NGA 503 on the API and the memoranda, UKMTO 403), while the source network keeps
 // collecting the maritime trade press and UKMTO's own feed. Entries of the last 14 days whose title or summary reports a
@@ -244,7 +317,7 @@ export function pressIncidents(items = []) {
   }
   return out.map((c) => { const { _day, _tok, ...row } = c; return { ...row, id: 'p' + row.date + '-' + [...row.title].reduce((h, ch) => ((h * 31 + ch.charCodeAt(0)) >>> 0), 7).toString(36) }; });
 }
-export function maritimeDoc({ marad, asam, navwarn, ukmto, press, status, now = Date.now() }) {
+export function maritimeDoc({ marad, asam, navwarn, ukmto, press, details, crossings, status, now = Date.now() }) {
   const adv = (marad || []).filter((a) => a.status === 'active');
   const inc = (asam || []).filter((r) => r.date).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const byTheater = {};
@@ -258,12 +331,16 @@ export function maritimeDoc({ marad, asam, navwarn, ukmto, press, status, now = 
   // Warnings first in priority order, so the row cap drops military notices before hostile acts.
   const rank = { hostile: 0, mines: 1, gnss: 2, military: 3 };
   const warns = ((navwarn && navwarn.rows) || []).slice().sort((x, y) => rank[x.category] - rank[y.category] || (y.lat != null) - (x.lat != null));
-  const rows = adv.concat(inc.slice(0, 250), warns.slice(0, 220), (ukmto || []).slice(0, 100), (press || []).slice().sort((x, y) => (y.attack - x.attack) || String(y.date).localeCompare(String(x.date))).slice(0, 150));
-  const official = (status || []).filter((x) => x.id !== 'PRESS');
+  const dcut = isoDay(now - UKMTO_DETAIL_DAYS * IX_DAY), det = (details || []).filter((r) => r.date.slice(0, 10) >= dcut).slice(0, 150);
+  const countBy = (k) => det.reduce((o, r) => { const v = r[k] || 'not given'; o[v] = (o[v] || 0) + 1; return o; }, {});
+  const xrows = crossings || [];
+  const rows = adv.concat(inc.slice(0, 250), warns.slice(0, 220), (ukmto || []).slice(0, 100), (press || []).slice().sort((x, y) => (y.attack - x.attack) || String(y.date).localeCompare(String(x.date))).slice(0, 150), det, xrows);
+  const official = (status || []).filter((x) => !x.secondary && x.id !== 'PRESS');
   return { source: 'Maritime security: MARAD MSCI advisories, NGA ASAM reports and NGA broadcast navigational warnings (U.S. government works); UKMTO where reachable; incidents reported in the maritime trade press and UKMTO\'s feed, from the source network',
     degraded: official.length > 0 && !official.some((x) => x.ok), press_14d: (press || []).length, attacks_14d: (press || []).filter((r) => r.attack).length,
     terms: 'U.S. government works are not subject to copyright in the United States; UKMTO material is Crown copyright under the Open Government Licence.',
     method: 'Advisories in force are those MARAD lists as active whose expiry date has not passed; an active listing past its expiry is marked lapsed. ASAM reports cover 90 days and are placed in a theater by position. NGA broadcast warnings in force are sorted by their own wording into hostile acts, mines and ordnance, GNSS interference, military activity (firing, exercises, missile and rocket launches) and other navigation notices; each listed warning is placed at the mean of the positions it gives (its first position when they lie more than 5 degrees apart) and in a theater by that point. Warnings are notices of hazards declared by the issuing authority, not reports of incidents. Press-reported incidents are entries of the last 14 days from the maritime trade press and UKMTO\'s feed whose title or summary reports a security incident, placed in a theater by their wording or the feed\'s theater, one per headline; they are reports, counted apart from official advisories and incidents.',
+    ukmto_relay: { credit: UKMTO_RELAY_CREDIT, listed: det.length, days: UKMTO_DETAIL_DAYS, by_type: countBy('type'), by_place: countBy('place') }, crossings_credit: CROSSINGS_CREDIT,
     sources: status, by_theater: byTheater, advisories_in_force: adv.filter((a) => a.in_force).length, asam_90d: inc.length,
     gnss: navwarn ? { total_warnings: navwarn.total, gnss: navwarn.gnss, by_area: navwarn.by_area } : null,
     navwarn: navwarn ? { total: navwarn.total, by_category: navwarn.by_category, listed: warns.length, positioned: warns.filter((w) => w.lat != null).length } : null,
@@ -273,8 +350,10 @@ export async function jobMaritime() {
   const t0 = Date.now(), status = [];
   const note = (id, url, r, n, extra) => status.push({ id, url, ok: !!(r.ok && n), status: r.status, n, error: r.ok ? (n ? null : 'parsed no rows') : (r.error || 'HTTP ' + r.status), ...(extra || {}) });
   const from = isoDay(Date.now() - 90 * IX_DAY);
-  const [m, a, w, u] = await Promise.all([get(MARAD_URL, { timeout: 25000, headers: { accept: 'text/html' } }), get(ASAM_URL(from), { as: 'json', timeout: 25000, headers: { accept: 'application/json' } }),
-    get(NAVWARN_URL, { as: 'json', timeout: 25000, headers: { accept: 'application/json' } }), get(UKMTO_URL.api, { as: 'json', timeout: 15000, headers: { accept: 'application/json' } })]);
+  const J = { as: 'json', timeout: 20000, headers: { accept: 'application/json' } };
+  const [m, a, w, u, rel, hz, hzNow, bab, babNow] = await Promise.all([get(MARAD_URL, { timeout: 25000, headers: { accept: 'text/html' } }), get(ASAM_URL(from), { as: 'json', timeout: 25000, headers: { accept: 'application/json' } }),
+    get(NAVWARN_URL, { as: 'json', timeout: 25000, headers: { accept: 'application/json' } }), get(UKMTO_URL.api, { as: 'json', timeout: 15000, headers: { accept: 'application/json' } }),
+    get(HORMUZ_URLS.incidents, J), get(HORMUZ_URLS.hormuz, J), get(HORMUZ_URLS.hormuzNow, J), get(HORMUZ_URLS.bab, J), get(HORMUZ_URLS.babNow, J)]);
   const marad = m.ok ? parseMarad(m.text) : [];
   note('MARAD', MARAD_URL, m, marad.length, m.status === 403 ? { error: "refused by the site's Akamai edge (HTTP 403)" } : null);
   const asam = a.ok ? parseAsam(a.json) : [];
@@ -325,6 +404,24 @@ export async function jobMaritime() {
     error: navStale ? `stale: the newest warning listed in force was issued ${String(navAll.newest || 'at an unknown date').slice(0, 10)}; the list is not current` : null } : (memoTried ? { memo: memoTried } : null));
   const ukmto = u.ok && u.json ? parseUkmto(u.json) : [];
   note('UKMTO', UKMTO_URL.api, u, ukmto.length, u.status === 403 ? { error: "refused by the site's Cloudflare rule (HTTP 403)" } : null);
+  // UKMTO incident details through hormuz.data-tracking.net, and strait crossings from the same site (3.18.0). Neither is an official
+  // source: they carry "secondary" so the page's counts of official sources leave them out, as with PRESS.
+  const details = rel.ok && rel.json ? parseUkmtoTable(rel.json) : null;
+  const built = rel.ok && rel.json && isFinite(nz(rel.json.built)) ? new Date(nz(rel.json.built) * 1000).toISOString() : null;
+  const relayStale = !!built && Date.now() - Date.parse(built) > RELAY_STALE_H * 3600000;
+  status.push({ id: 'UKMTO-RELAY', url: HORMUZ_URLS.incidents, ok: !!(details && details.length) && !relayStale, stale: relayStale || undefined, secondary: true, status: rel.status, n: details ? details.length : 0, newest: details && details[0] ? details[0].date.slice(0, 10) : null, built,
+    via: 'hormuz.data-tracking.net, a republisher of UKMTO incident reports (OGL v3.0)', error: relayStale ? `stale: the relay was last built ${built}` : rel.ok ? (details && details.length ? null : 'parsed no incidents (table format changed?)') : (rel.error || 'HTTP ' + rel.status) });
+  const cross = [];
+  const nowRows = [];
+  for (const [key, daily, now] of [['hormuz', hz, hzNow], ['bab', bab, babNow]]) {
+    const d = daily.ok ? parseStraitDaily(key, daily.json) : null, n = now.ok ? parseStraitNow(key, now.json) : null;
+    if (d) cross.push(...d);
+    if (n) nowRows.push(n);
+  }
+  const lastPoll = nowRows.map((r) => Date.parse(r.last_poll || '')).filter(isFinite).sort((x, y) => y - x)[0];
+  const crossStale = !!lastPoll && Date.now() - lastPoll > RELAY_STALE_H * 3600000;
+  status.push({ id: 'CROSSINGS', url: HORMUZ_API + '/api/summary', ok: !!(cross.length && nowRows.length) && !crossStale, stale: crossStale || undefined, secondary: true, status: hzNow.status, n: cross.length + nowRows.length, newest: lastPoll ? new Date(lastPoll).toISOString().slice(0, 10) : null,
+    via: 'hormuz.data-tracking.net, ship crossings counted from AIS (CC BY 4.0)', error: crossStale ? 'stale: the counts were last polled ' + new Date(lastPoll).toISOString() : cross.length && nowRows.length ? null : 'no crossing counts: ' + [['Hormuz', hz, hzNow], ['Bab el-Mandeb', bab, babNow]].map(([nm, d, n]) => `${nm} ${d.status || 0}/${n.status || 0}`).join(', ') });
   let press = [];
   try {
     const items = await sql(`SELECT link, coalesce(title_en, title) AS title, left(summary, 400) AS summary, host, region, lang, published, seen_at FROM ti.item
@@ -335,8 +432,8 @@ export async function jobMaritime() {
   } catch (e) { status.push({ id: 'PRESS', url: '/api/search?category=maritime', ok: false, status: 0, n: 0, error: String(e.message || e).slice(0, 160) }); }
   // No source answered: the run fails with every source's answer kept whole in its record (the thrown message used to be
   // cut at 600 characters, before the memoranda's answers).
-  if (!marad.length && !asam.length && !navAll && !ukmto.length && !press.length) return { run_failed: 'maritime: no source answered: ' + status.map((x) => `${x.id} ${x.status || 0}`).join(', '), sources: status, published: null };
-  const doc = maritimeDoc({ marad, asam: asamStale ? [] : asam, navwarn, ukmto, press, status });
+  if (!marad.length && !asam.length && !navAll && !ukmto.length && !press.length && !(details && details.length) && !cross.length) return { run_failed: 'maritime: no source answered: ' + status.map((x) => `${x.id} ${x.status || 0}`).join(', '), sources: status, published: null };
+  const doc = maritimeDoc({ marad, asam: asamStale ? [] : asam, navwarn, ukmto, press, details: relayStale ? [] : details, crossings: crossStale ? [] : cross.concat(nowRows), status });
   doc.stale_sources = status.filter((x) => x.stale).map((x) => ({ id: x.id, newest: x.newest || null }));
   await recordVolume([['marad', marad.length], ['asam', asam.length], ['navwarn_security', navwarn ? navwarn.rows.length : 0], ['maritime_press', press.length]]);
   return { sources: status.map((x) => x.id + ':' + (x.ok ? x.n : 'fail ' + x.status)), published: await putDoc('maritime', doc), ms: Date.now() - t0 };
