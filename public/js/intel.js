@@ -35,7 +35,7 @@
   const human = (x) => (x ? String(x).replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) : '');
   const pc = (x) => (x == null || x === '' || isNaN(+x) ? null : +x / 100);
   const signed = (x) => TI.f.signedPct(pc(x));
-  const GFW_CREDIT = () => a('https://globalfishingwatch.org', 'Powered by Global Fishing Watch.');
+  const GFW_CREDIT = () => { const l = a('https://globalfishingwatch.org', 'Powered by Global Fishing Watch.'); l.classList.add('ti-wrap'); return l; };
 
   // ---------------------------------------------------------------- theater detail rows (context.js calls these)
   I.theaterRows = (row, t) => {
