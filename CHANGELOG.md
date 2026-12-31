@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.18.1 (31 December 2026)
+
+- **Theaters page: one loitering table, not two.** The Global Fishing Watch card showed a second, empty "Loitering events, 14 days" table under the first, from a doubled block in the page.
+- **Theaters page: no sideways scroll on phones.** The Global Fishing Watch credit link in a theater's "Vessel activity" line could not wrap, which pushed the page 3 pixels wider than a 390-pixel screen. It now wraps, and rows in these lists may shrink below their longest word.
+- **Radar card wording.** The note said Radar scores hijacks 8 to 10 out of 10; its confidence scores run higher (up to 12 in the week's data), so it now says 8 or higher.
+
 ## 3.18.0 (31 December 2026)
 
 - **Cloudflare Radar on the Map page.** A new card, "Routing and traffic anomalies, 7 days", shows what Cloudflare Radar saw from its network: outages its Outage Center annotated, traffic anomalies for a location or a network, high-confidence BGP origin hijacks, the largest route leaks, and the locations most targeted by the attacks Cloudflare mitigated.
