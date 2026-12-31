@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.19.0 (31 December 2026)
+
+- **Ship transits of 28 chokepoints, from IMF PortWatch, on the Theaters page.** A new table lists, for each chokepoint, the newest day's ship count, the 7-day average, the average of the 28 days before and the change between them, with tankers apart. The Strait of Hormuz, Bab el-Mandeb, Suez, Bosporus, Kerch and Taiwan Strait also carry a 30-day daily series in the document.
+  - **Data age is shown.** PortWatch publishes about four days behind (newest day 27 December when read on 31 December), and the table says so and shows each chokepoint's newest day. Over 10 days old counts as stale and the rows are kept from the last good run, marked as such, for up to a week.
+  - **Not the same count as the crossing lines.** PortWatch counts the Strait of Hormuz at 1 to 4 ships a day against 36 crossings a day from the AIS crossing lines above. The note says to compare each series only with itself.
+  - **Light on the source.** The job asks PortWatch (two keyless requests) at most every 12 hours and otherwise keeps the last rows. The credit "Sources: UN Global Platform; IMF PortWatch" is shown with the table; the IMF's pages are not read.
+  - Like the relay and crossing rows, the PortWatch source row is marked secondary and is not counted as an official maritime source.
+- Collector 2026-12-31.2.
+
 ## 3.18.0 (31 December 2026)
 
 - **UKMTO incident details and ship crossings of the Strait of Hormuz and the Bab el-Mandeb, on the Theaters page.** UKMTO's own site is closed to the collector, but hormuz.data-tracking.net republishes its incident reports and counts ships crossing the two straits from AIS. The maritime job now reads both once an hour, keyless, at the rate the site asks for.

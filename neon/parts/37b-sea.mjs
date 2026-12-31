@@ -256,6 +256,50 @@ export function parseStraitNow(key, j) {
   return { kind: 'crossing_now', id: key, strait: S.name, theater: S.theater, hours: 24, total: Math.round(nz(j.total_crossings)), a_label: S.a, b_label: S.b, a: Math.round(nz(a)) || 0, b: Math.round(nz(b)) || 0,
     in_strait: Math.round(nz(j.in_strait)) || 0, ships: isFinite(nz(ships)) ? Math.round(nz(ships)) : null, oil_bbl: isFinite(nz(oil)) ? Math.round(nz(oil)) : null, last_poll: typeof j.last_poll === 'string' ? j.last_poll : null };
 }
+// IMF PortWatch daily chokepoint transits (3.19.0). PortWatch counts ships passing 28 chokepoints from AIS, with a lag of
+// about four days (newest day 27 December when read on 31 December). Keyless ArcGIS feature services; the IMF's statistical
+// data terms allow reuse with the credit below, and the pages are not read. The data changes about weekly, so the job asks at most
+// every PORTWATCH_REFRESH_H hours and otherwise keeps the rows of the last run. The counts use another method than the AIS
+// crossing lines above (Hormuz: 1 to 4 ships a day here, 36 crossings a day there): each series is compared only with itself.
+export const PORTWATCH_BASE = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/';
+export const PORTWATCH_URLS = {
+  list: PORTWATCH_BASE + 'PortWatch_chokepoints_database/FeatureServer/0/query?where=1%3D1&outFields=portid,portname,lat,lon&orderByFields=portid&resultRecordCount=100&f=json',
+  daily: PORTWATCH_BASE + 'Daily_Chokepoints_Data/FeatureServer/0/query?where=1%3D1&outFields=date,portid,portname,n_total,n_tanker,n_container,n_dry_bulk,n_cargo,capacity&orderByFields=date%20DESC&resultRecordCount=1400&f=json' };
+export const PORTWATCH_CREDIT = 'Sources: UN Global Platform; IMF PortWatch';
+export const PORTWATCH_REFRESH_H = 12;
+export const PORTWATCH_STALE_DAYS = 10;
+// Chokepoints that also get a daily series (30 days): the ones the dashboard's maritime theaters sit on.
+export const PORTWATCH_FOCUS = { chokepoint6: 'T-HRM', chokepoint4: 'T-RSY', chokepoint1: 'T-RSY', chokepoint3: null, chokepoint28: 'T-UKR', chokepoint11: 'T-TWN' };
+const pwAttrs = (j) => (j && !j.error && Array.isArray(j.features) ? j.features.map((f) => (f && f.attributes) || null).filter(Boolean) : null);
+const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+export function parsePortwatch(listJson, dailyJson) {
+  const daily = pwAttrs(dailyJson), list = pwAttrs(listJson) || [];
+  if (!daily) return null;
+  const pos = new Map(list.filter((x) => x.portid).map((x) => [x.portid, x]));
+  const by = new Map();
+  for (const r of daily) {
+    if (!r.portid || !isDay(r.date) || !isFinite(nz(r.n_total))) continue;
+    if (!by.has(r.portid)) by.set(r.portid, { name: r.portname, days: [] });
+    by.get(r.portid).days.push(r);
+  }
+  const rows = [];
+  for (const [portid, { name, days }] of by) {
+    days.sort((x, y) => (x.date < y.date ? 1 : -1));
+    const newest = days[0].date, nd = Date.parse(newest);
+    const age = (d) => Math.round((nd - Date.parse(d.date)) / 86400000);
+    const w7 = days.filter((d) => age(d) < 7), prior = days.filter((d) => age(d) >= 7 && age(d) < 35);
+    const a7 = avg(w7.map((d) => +d.n_total)), ap = avg(prior.map((d) => +d.n_total));
+    const p = pos.get(portid) || {}, lat = nz(p.lat), lon = nz(p.lon), top = days[0];
+    rows.push({ kind: 'transit', id: portid, port: String(name || p.portname || portid), theater: PORTWATCH_FOCUS[portid] || null, lat: isFinite(lat) ? lat : null, lon: isFinite(lon) ? lon : null, newest,
+      n_total: +top.n_total, n_tanker: isFinite(nz(top.n_tanker)) ? +top.n_tanker : null, avg7: r1(a7), avg_prior: r1(ap), days7: w7.length, days_prior: prior.length,
+      change_pct: a7 != null && ap != null && prior.length >= 14 && ap >= 1 ? Math.round((a7 / ap - 1) * 100) : null, tanker_avg7: r1(avg(w7.map((d) => +d.n_tanker).filter(isFinite))) });
+    if (portid in PORTWATCH_FOCUS) for (const d of days.filter((x) => age(x) < 30)) rows.push({ kind: 'transit_day', id: portid + '-' + d.date, port: String(name || portid), day: d.date, n_total: +d.n_total,
+      n_tanker: isFinite(nz(d.n_tanker)) ? +d.n_tanker : null, n_container: isFinite(nz(d.n_container)) ? +d.n_container : null, n_dry_bulk: isFinite(nz(d.n_dry_bulk)) ? +d.n_dry_bulk : null });
+  }
+  rows.sort((x, y) => (x.kind === y.kind ? (x.kind === 'transit' ? y.n_total - x.n_total : String(y.day).localeCompare(String(x.day))) : x.kind === 'transit' ? -1 : 1));
+  return rows;
+}
 // Press-reported incidents (3.13.0). Since 21 November 2026 none of the four official sources has answered the collector
 // (MARAD 403 at the Akamai edge, NGA 503 on the API and the memoranda, UKMTO 403), while the source network keeps
 // collecting the maritime trade press and UKMTO's own feed. Entries of the last 14 days whose title or summary reports a
@@ -317,7 +361,7 @@ export function pressIncidents(items = []) {
   }
   return out.map((c) => { const { _day, _tok, ...row } = c; return { ...row, id: 'p' + row.date + '-' + [...row.title].reduce((h, ch) => ((h * 31 + ch.charCodeAt(0)) >>> 0), 7).toString(36) }; });
 }
-export function maritimeDoc({ marad, asam, navwarn, ukmto, press, details, crossings, status, now = Date.now() }) {
+export function maritimeDoc({ marad, asam, navwarn, ukmto, press, details, crossings, transits, portwatch, status, now = Date.now() }) {
   const adv = (marad || []).filter((a) => a.status === 'active');
   const inc = (asam || []).filter((r) => r.date).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const byTheater = {};
@@ -334,13 +378,13 @@ export function maritimeDoc({ marad, asam, navwarn, ukmto, press, details, cross
   const dcut = isoDay(now - UKMTO_DETAIL_DAYS * IX_DAY), det = (details || []).filter((r) => r.date.slice(0, 10) >= dcut).slice(0, 150);
   const countBy = (k) => det.reduce((o, r) => { const v = r[k] || 'not given'; o[v] = (o[v] || 0) + 1; return o; }, {});
   const xrows = crossings || [];
-  const rows = adv.concat(inc.slice(0, 250), warns.slice(0, 220), (ukmto || []).slice(0, 100), (press || []).slice().sort((x, y) => (y.attack - x.attack) || String(y.date).localeCompare(String(x.date))).slice(0, 150), det, xrows);
+  const rows = adv.concat(inc.slice(0, 250), warns.slice(0, 220), (ukmto || []).slice(0, 100), (press || []).slice().sort((x, y) => (y.attack - x.attack) || String(y.date).localeCompare(String(x.date))).slice(0, 150), det, xrows, transits || []);
   const official = (status || []).filter((x) => !x.secondary && x.id !== 'PRESS');
   return { source: 'Maritime security: MARAD MSCI advisories, NGA ASAM reports and NGA broadcast navigational warnings (U.S. government works); UKMTO where reachable; incidents reported in the maritime trade press and UKMTO\'s feed, from the source network',
     degraded: official.length > 0 && !official.some((x) => x.ok), press_14d: (press || []).length, attacks_14d: (press || []).filter((r) => r.attack).length,
     terms: 'U.S. government works are not subject to copyright in the United States; UKMTO material is Crown copyright under the Open Government Licence.',
     method: 'Advisories in force are those MARAD lists as active whose expiry date has not passed; an active listing past its expiry is marked lapsed. ASAM reports cover 90 days and are placed in a theater by position. NGA broadcast warnings in force are sorted by their own wording into hostile acts, mines and ordnance, GNSS interference, military activity (firing, exercises, missile and rocket launches) and other navigation notices; each listed warning is placed at the mean of the positions it gives (its first position when they lie more than 5 degrees apart) and in a theater by that point. Warnings are notices of hazards declared by the issuing authority, not reports of incidents. Press-reported incidents are entries of the last 14 days from the maritime trade press and UKMTO\'s feed whose title or summary reports a security incident, placed in a theater by their wording or the feed\'s theater, one per headline; they are reports, counted apart from official advisories and incidents.',
-    ukmto_relay: { credit: UKMTO_RELAY_CREDIT, listed: det.length, days: UKMTO_DETAIL_DAYS, by_type: countBy('type'), by_place: countBy('place') }, crossings_credit: CROSSINGS_CREDIT,
+    ukmto_relay: { credit: UKMTO_RELAY_CREDIT, listed: det.length, days: UKMTO_DETAIL_DAYS, by_type: countBy('type'), by_place: countBy('place') }, crossings_credit: CROSSINGS_CREDIT, portwatch: portwatch || null,
     sources: status, by_theater: byTheater, advisories_in_force: adv.filter((a) => a.in_force).length, asam_90d: inc.length,
     gnss: navwarn ? { total_warnings: navwarn.total, gnss: navwarn.gnss, by_area: navwarn.by_area } : null,
     navwarn: navwarn ? { total: navwarn.total, by_category: navwarn.by_category, listed: warns.length, positioned: warns.filter((w) => w.lat != null).length } : null,
@@ -422,6 +466,28 @@ export async function jobMaritime() {
   const crossStale = !!lastPoll && Date.now() - lastPoll > RELAY_STALE_H * 3600000;
   status.push({ id: 'CROSSINGS', url: HORMUZ_API + '/api/summary', ok: !!(cross.length && nowRows.length) && !crossStale, stale: crossStale || undefined, secondary: true, status: hzNow.status, n: cross.length + nowRows.length, newest: lastPoll ? new Date(lastPoll).toISOString().slice(0, 10) : null,
     via: 'hormuz.data-tracking.net, ship crossings counted from AIS (CC BY 4.0)', error: crossStale ? 'stale: the counts were last polled ' + new Date(lastPoll).toISOString() : cross.length && nowRows.length ? null : 'no crossing counts: ' + [['Hormuz', hz, hzNow], ['Bab el-Mandeb', bab, babNow]].map(([nm, d, n]) => `${nm} ${d.status || 0}/${n.status || 0}`).join(', ') });
+  // IMF PortWatch daily transits (3.19.0), asked at most every PORTWATCH_REFRESH_H hours: otherwise the last run's rows are kept.
+  let prevDoc = null;
+  try { prevDoc = await getDoc('maritime'); } catch (e) { prevDoc = null; }
+  const pwPrev = prevDoc && prevDoc.portwatch && prevDoc.portwatch.fetched ? prevDoc.portwatch : null;
+  const pwPrevRows = pwPrev ? (prevDoc.rows || []).filter((r) => r.kind === 'transit' || r.kind === 'transit_day') : [];
+  let transits = [], pwMeta = null, pwNote = null, pwFresh = false;
+  if (pwPrev && pwPrevRows.length && pwPrev.ok && Date.now() - Date.parse(pwPrev.fetched) < PORTWATCH_REFRESH_H * 3600000) {
+    transits = pwPrevRows; pwMeta = pwPrev;
+    pwNote = (prevDoc.sources || []).find((x) => x.id === 'PORTWATCH') || null;
+  } else {
+    const [pl, pd] = await Promise.all([get(PORTWATCH_URLS.list, J), get(PORTWATCH_URLS.daily, J)]);
+    const rows = pd.ok ? parsePortwatch(pl.ok ? pl.json : null, pd.json) : null;
+    const newest = rows && rows.length ? rows.reduce((x, r) => (r.newest && r.newest > x ? r.newest : x), '') : null;
+    const stale = !!newest && Date.now() - Date.parse(newest) > PORTWATCH_STALE_DAYS * 86400000;
+    const err = rows && rows.length ? (stale ? `stale: the newest day is ${newest}` : null) : pd.ok ? (pd.json && pd.json.error ? 'ArcGIS error ' + String(pd.json.error.message || pd.json.error.code || '').slice(0, 100) : 'parsed no rows') : (pd.error || 'HTTP ' + pd.status);
+    pwNote = { id: 'PORTWATCH', url: PORTWATCH_BASE + 'Daily_Chokepoints_Data/FeatureServer/0', ok: !!(rows && rows.length) && !stale, stale: stale || undefined, secondary: true, status: pd.status, n: rows ? rows.filter((r) => r.kind === 'transit').length : 0, newest, via: 'IMF PortWatch (UN Global Platform), counted from AIS, about four days behind', error: err };
+    if (rows && rows.length && !stale) { pwFresh = true; transits = rows; pwMeta = { fetched: new Date().toISOString(), newest, ok: true, credit: PORTWATCH_CREDIT, refresh_hours: PORTWATCH_REFRESH_H }; }
+    else if (pwPrevRows.length && pwPrev && Date.now() - Date.parse(pwPrev.fetched) < 7 * 86400000) {
+      transits = pwPrevRows; pwMeta = { ...pwPrev, ok: false }; pwNote = { ...pwNote, error: (err || 'no answer') + '; rows kept from the run of ' + pwPrev.fetched.slice(0, 16) + 'Z' };
+    }
+  }
+  if (pwNote) status.push(pwNote);
   let press = [];
   try {
     const items = await sql(`SELECT link, coalesce(title_en, title) AS title, left(summary, 400) AS summary, host, region, lang, published, seen_at FROM ti.item
@@ -432,8 +498,8 @@ export async function jobMaritime() {
   } catch (e) { status.push({ id: 'PRESS', url: '/api/search?category=maritime', ok: false, status: 0, n: 0, error: String(e.message || e).slice(0, 160) }); }
   // No source answered: the run fails with every source's answer kept whole in its record (the thrown message used to be
   // cut at 600 characters, before the memoranda's answers).
-  if (!marad.length && !asam.length && !navAll && !ukmto.length && !press.length && !(details && details.length) && !cross.length) return { run_failed: 'maritime: no source answered: ' + status.map((x) => `${x.id} ${x.status || 0}`).join(', '), sources: status, published: null };
-  const doc = maritimeDoc({ marad, asam: asamStale ? [] : asam, navwarn, ukmto, press, details: relayStale ? [] : details, crossings: crossStale ? [] : cross.concat(nowRows), status });
+  if (!marad.length && !asam.length && !navAll && !ukmto.length && !press.length && !(details && details.length) && !cross.length && !pwFresh) return { run_failed: 'maritime: no source answered: ' + status.map((x) => `${x.id} ${x.status || 0}`).join(', '), sources: status, published: null };
+  const doc = maritimeDoc({ marad, asam: asamStale ? [] : asam, navwarn, ukmto, press, details: relayStale ? [] : details, crossings: crossStale ? [] : cross.concat(nowRows), transits, portwatch: pwMeta, status });
   doc.stale_sources = status.filter((x) => x.stale).map((x) => ({ id: x.id, newest: x.newest || null }));
   await recordVolume([['marad', marad.length], ['asam', asam.length], ['navwarn_security', navwarn ? navwarn.rows.length : 0], ['maritime_press', press.length]]);
   return { sources: status.map((x) => x.id + ':' + (x.ok ? x.n : 'fail ' + x.status)), published: await putDoc('maritime', doc), ms: Date.now() - t0 };

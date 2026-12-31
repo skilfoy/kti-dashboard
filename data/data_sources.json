@@ -1452,6 +1452,31 @@
    "reviewed": "2026-12-31"
   },
   {
+   "id": "imf-portwatch",
+   "name": "IMF PortWatch daily chokepoint transits",
+   "owner": "IMF and the UN Global Platform",
+   "category": "Maritime",
+   "feeds": [
+    "live_maritime"
+   ],
+   "url": "https://portwatch.imf.org/",
+   "access": "open",
+   "secret": null,
+   "licence": "IMF statistical data terms: reuse allowed with credit; ArcGIS feature services read without a key, pages not scraped",
+   "attribution": "Sources: UN Global Platform; IMF PortWatch",
+   "commercial_use": "Allowed with the credit",
+   "cadence": "every 12 hours at most (collector); the data is about four days behind",
+   "health_feed": null,
+   "jobs": [
+    "maritime"
+   ],
+   "status": "live",
+   "gap_note": "",
+   "source_ids": [],
+   "added": "2026-12-31",
+   "reviewed": "2026-12-31"
+  },
+  {
    "id": "eia-chokepoints",
    "name": "U.S. EIA World Oil Transit Chokepoints",
    "owner": "U.S. Energy Information Administration",

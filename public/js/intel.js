@@ -165,6 +165,22 @@
         { field: 'ships', label: 'Ships seen', num: true, fmt: 'int', hideSm: true },
       ], { sort: 'day', dir: 'desc', limit: 60, empty: 'No daily crossing counts.' });
     }
+    const tt = sec.querySelector('#tbl-maritime-transit');
+    if (tt && TI.tableState(tt, ['live_maritime'])) {
+      const m = metaOf('live_maritime'), pw = kindRows('live_maritime', 'source').find((x) => x.id === 'PORTWATCH');
+      const tr = kindRows('live_maritime', 'transit'), newest = tr.reduce((x, r) => (r.newest > x ? r.newest : x), '');
+      note(sec, 'maritime-transit-note', pw && !pw.ok ? `PortWatch is not current (${pw.error || 'no answer'}). ` : '', tr.length ? `${int(tr.length)} chokepoints, newest day ${newest}: PortWatch publishes about four days behind. ` : '',
+        `${(m && m.portwatch && m.portwatch.credit) || 'Sources: UN Global Platform; IMF PortWatch'}. Ships are counted from AIS passing each chokepoint, a different method from the crossing lines above (the Strait of Hormuz shows a few ships a day here and dozens of crossings there), so compare each series only with itself. Change is the last 7 days against the 28 days before them.`);
+      TI.table(tt, tr, [
+        { field: 'port', label: 'Chokepoint' },
+        { field: 'newest', label: 'Newest day', fmt: 'date', hideSm: true },
+        { field: 'n_total', label: 'Ships that day', num: true, fmt: 'int' },
+        { field: 'avg7', label: '7-day average', num: true, fmt: 'dec1', get: (r) => r.avg7 },
+        { field: 'avg_prior', label: 'Previous 28 days', num: true, fmt: 'dec1', get: (r) => r.avg_prior, hideSm: true },
+        { field: 'change_pct', label: 'Change', num: true, get: (r) => (r.change_pct == null ? '' : (r.change_pct > 0 ? '+' : '') + r.change_pct + '%') },
+        { field: 'tanker_avg7', label: 'Tankers, 7-day average', num: true, fmt: 'dec1', get: (r) => r.tanker_avg7, hideSm: true },
+      ], { sort: 'n_total', dir: 'desc', limit: 40, empty: 'No PortWatch transit counts.' });
+    }
     const to = sec.querySelector('#tbl-lanes-outlets');
     if (to && TI.tableState(to, ['live_lanesreg'])) {
       const m = metaOf('live_lanesreg');
