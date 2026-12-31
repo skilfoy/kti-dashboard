@@ -1,0 +1,27 @@
+# Kilfoy Threat Intelligence
+
+> A cyber and physical-world intelligence dashboard: headlines and advisories from a graded source network (45 days), ransomware leak-site claims, exploited vulnerabilities, ship attacks and warnings, internet outages and route hijacks, thermal anomalies, sanctions, submarine cables, an entity graph and standing-watch alerts. Everything below is public, read-only and needs no key.
+
+Machine labels on headlines (category, region) are made by software and are not reviewed. Every answer carries its own generation time; check it before calling anything current. Each dataset keeps its source's terms: see /data-sources. Please stay under a few requests a minute.
+
+## Connect an AI client (MCP)
+
+- [MCP server](https://intel.kilfoycyber.com/mcp): stateless streamable HTTP, POST only, no login. Twelve read-only tools: search_headlines, get_change_alerts, watch_entities, entity_graph, lookup_indicator, get_foresight, get_context_feed, get_history, get_ransomware_claims, get_known_exploited, get_epss, service_status. Limit: 20 tool calls a minute per address; answers are cut at 60 KB.
+- Claude Code: `claude mcp add --transport http kilfoy-intel https://intel.kilfoycyber.com/mcp`
+- Other clients: add a remote MCP server with that URL and no authentication.
+
+## HTTP API
+
+- [OpenAPI description](https://intel.kilfoycyber.com/openapi.json): every route, parameter and limit.
+- [Search](https://intel.kilfoycyber.com/api/search?q=ransomware&days=7): full text over collected headlines and advisories.
+- [Change alerts](https://intel.kilfoycyber.com/api/alerts): last 30 days; add format=atom for a feed.
+- [Entity graph](https://intel.kilfoycyber.com/api/graph): rising entities; ?id=actor:G0007 for one.
+- [Status](https://intel.kilfoycyber.com/api/health): feed uptime and collector job runs.
+- [Context feeds](https://intel.kilfoycyber.com/api/context?type=maritime): lanes, ofac, fires, maritime, leaksites, cables and more.
+- [TAXII 2.1 server](https://intel.kilfoycyber.com/taxii2/): the platform's STIX collections.
+
+## Files and terms
+
+- [Data sources and terms](https://intel.kilfoycyber.com/data-sources): where each dataset comes from and under what terms.
+- [Site feed](https://intel.kilfoycyber.com/feed.json): JSON Feed of the newest items.
+- [Source code](https://github.com/skilfoy/kti-dashboard): the site, the API and this MCP server.

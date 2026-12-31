@@ -35,6 +35,7 @@ const steps = [
   ['press-reported attacks part', process.execPath, ['test/cyber_test.mjs', '.']],
   ['context feeds part', process.execPath, ['test/context_test.mjs', '.']],
   ['Vercel service routes', process.execPath, ['test/vercel_store_test.js', '.']],
+  ['MCP server', process.execPath, ['test/mcp_test.js', '.']],
   ...(fs.existsSync(path.join(ROOT, 'public', 'site.json')) ? [['page calculations on the built data', process.execPath, ['test/defense_test.js', '.']]] : []),
   ['site runtime', process.execPath, ['test/runtime_test.js', '.']],
 ];
