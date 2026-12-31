@@ -7,19 +7,21 @@
 //     tag v<YYYY.MM.DD>-planes-readsb-prod-0 (staging when prod was down), the tar split in 2 GB parts .tar.aa, .tar.ab ...
 //     About 3.2 GiB a day. The job streams it (download, tar, gunzip, parse) and keeps nothing on disk: only the cell counts.
 //   * A trace point carries nac_p in its detail object (index 8) on some points only; an aircraft counts in a cell when it
-//     has at least one airborne reading there, and as bad when any of its readings in that cell is below 7. NACp 7 and up
-//     is better than 0.5 nautical miles. Readings on the ground are ignored.
+//     has at least one reading there at 10,000 ft or higher, and as bad when any of those readings is below 7. NACp 7 and up
+//     is better than 0.5 nautical miles. Readings on the ground and below 10,000 ft are ignored: on a real dump (30 December
+//     2026) takeoff and approach readings of NACp 0 made every big airport cell red (Miami 34 %, Atlanta, Phoenix, New York),
+//     and at 10,000 ft and above those cells hold 0 to 6 bad aircraft while the Baltic, Moscow, Black Sea, Gulf and Ankara cells stay red.
 //   * Cells are 1 degree of latitude by 1 degree of longitude; a cell is shown when at least 10 aircraft reported in it.
 //     Level: high above 10 % bad, medium above 2 %, otherwise low.
 // A new day replaces the published document only when its dump looks complete (GPS.MIN_AIRCRAFT aircraft files);
 // otherwise the last good document stays and the run fails with the reason.
 export const GPS = {
   BASE: 'https://github.com/adsblol/globe_history_2026/releases/download', KINDS: ['prod', 'staging'], MAX_PARTS: 8,
-  CELL_DEG: 1, MIN_AIRCRAFT: 10, BAD_BELOW: 7, HIGH: 0.10, MEDIUM: 0.02, MIN_FILES: 20000, KEEP_DAYS: 30, BUDGET_MS: 50 * 60 * 1000,
+  CELL_DEG: 1, MIN_AIRCRAFT: 10, BAD_BELOW: 7, MIN_ALT_FT: 10000, HIGH: 0.10, MEDIUM: 0.02, MIN_FILES: 20000, KEEP_DAYS: 30, BUDGET_MS: 50 * 60 * 1000,
 };
 export const GPS_TERMS = {
   licence: 'ODbL-1.0', licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: 'Contains information from adsb.lol, made available under the ODbL 1.0',
-  attribution_url: 'https://www.adsb.lol/', method: 'Share of aircraft reporting NACp below 7 per 1 degree cell, one aircraft subtracted, at least 10 aircraft; computed by this site, not copied from GPSJam',
+  attribution_url: 'https://www.adsb.lol/', method: 'Share of aircraft reporting NACp below 7 at 10,000 ft or higher per 1 degree cell, one aircraft subtracted, at least 10 aircraft; computed by this site, not copied from GPSJam',
 };
 export const gpsTag = (day, kind) => `v${String(day).replace(/-/g, '.')}-planes-readsb-${kind}-0`;
 export const gpsPartUrl = (day, kind, i) => { const tag = gpsTag(day, kind); return `${GPS.BASE}/${tag}/${tag}.tar.${String.fromCharCode(97, 97 + i)}`; };
@@ -95,7 +97,7 @@ export function addGpsTrace(agg, doc) {
   const seen = new Map();
   for (const p of trace) {
     agg.points++;
-    if (!Array.isArray(p) || p[3] === 'ground') continue;
+    if (!Array.isArray(p) || typeof p[3] !== 'number' || p[3] < GPS.MIN_ALT_FT) continue;   // ground and low-altitude readings are ignored
     const d = p[8];
     if (!d || typeof d !== 'object' || !Number.isInteger(d.nac_p)) continue;
     const lat = +p[1], lon = +p[2];
@@ -132,7 +134,7 @@ export function gpsRows(agg) {
 export function gpsDoc({ day, kind, agg, history, generated = new Date().toISOString() }) {
   const rows = gpsRows(agg);
   const high = rows.filter((r) => r[4] === 'high').length, medium = rows.filter((r) => r[4] === 'medium').length;
-  return { generated, day, release: gpsTag(day, kind), cell_deg: GPS.CELL_DEG, min_aircraft: GPS.MIN_AIRCRAFT, bad_nacp_below: GPS.BAD_BELOW, levels: { high: GPS.HIGH, medium: GPS.MEDIUM },
+  return { generated, day, release: gpsTag(day, kind), cell_deg: GPS.CELL_DEG, min_aircraft: GPS.MIN_AIRCRAFT, bad_nacp_below: GPS.BAD_BELOW, min_alt_ft: GPS.MIN_ALT_FT, levels: { high: GPS.HIGH, medium: GPS.MEDIUM },
     counts: { aircraft_files: agg.files, parsed: agg.parsed, unreadable: agg.unreadable, readings: agg.readings, cells_seen: agg.cells.size, cells_shown: rows.length, high, medium },
     rows, history: history || [], ...GPS_TERMS };
 }

@@ -731,7 +731,7 @@
       const [la, lo, n, b, lvl] = h.o.r, doc = GPSL.doc || {}, pct = n ? Math.round((100 * Math.max(0, b - 1)) / n * 10) / 10 : 0;
       return { head: `GPS interference, ${lvl} (${la}° to ${la + (doc.cell_deg || 1)}° N, ${lo}° to ${lo + (doc.cell_deg || 1)}° E)`, lines: [
         { text: `${TI.f.int(b)} of ${TI.f.int(n)} aircraft reported poor navigation accuracy (NACp below ${doc.bad_nacp_below || 7}); ${pct} % after taking one aircraft off`, color: rgba(GPS_RGB[lvl] || GPS_RGB.low, 1) },
-        { text: `Day ${doc.day || '?'} (UTC), computed from adsb.lol traces. A sign of jamming or spoofing, not proof of either` },
+        { text: `Day ${doc.day || '?'} (UTC), readings at 10,000 ft or higher, computed from adsb.lol traces. A sign of jamming or spoofing, not proof of either` },
         { text: 'Contains information from adsb.lol (ODbL 1.0)' }] };
     }
     if (h.kind === 'fire') {

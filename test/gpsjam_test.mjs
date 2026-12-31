@@ -44,13 +44,18 @@ const agg = M.newGpsAgg();
 for (let i = 0; i < 12; i++) M.addGpsFile(agg, trace('a' + i, [pt(30.5, 40.5, 8), pt(30.6, 40.4, i < 3 ? 2 : 9)]));
 for (let i = 0; i < 12; i++) M.addGpsFile(agg, trace('b' + i, [pt(31.5, 40.5, i === 0 ? 0 : 8)]));
 for (let i = 0; i < 9; i++) M.addGpsFile(agg, trace('c' + i, [pt(10.5, 10.5, 1)]));
-M.addGpsFile(agg, trace('g', [pt(30.5, 40.5, 0, 'ground'), pt(30.5, 40.5, null)]));   // ground and no-detail points are ignored, but the file counts
+M.addGpsFile(agg, trace('g', [pt(30.5, 40.5, 0, 'ground'), pt(30.5, 40.5, null), pt(30.5, 40.5, 0, 4000)]));   // ground, no-detail and low-altitude points are ignored, but the file counts
+for (let i = 0; i < 12; i++) M.addGpsFile(agg, trace('d' + i, [pt(25.5, -80.5, 0, 2000), pt(25.5, -80.5, 9, 35000)]));   // an airport cell: brief NACp 0 on approach only
+for (let i = 0; i < 12; i++) M.addGpsFile(agg, trace('f' + i, [pt(26.5, -80.5, i < 6 ? 0 : 9, 9999.5)]));   // just below the altitude floor
 M.addGpsFile(agg, Buffer.from('not gzip not json'));
-ok(agg.files === 35 && agg.unreadable === 1 && agg.parsed === 34, 'files counted, unreadable noted: ' + JSON.stringify({ f: agg.files, u: agg.unreadable }));
+ok(agg.files === 59 && agg.unreadable === 1 && agg.parsed === 58, 'files counted, unreadable noted: ' + JSON.stringify({ f: agg.files, u: agg.unreadable }));
 const rows = M.gpsRows(agg);
-ok(rows.length === 2, 'a cell under 10 aircraft is not published: ' + rows.length);
-ok(rows[0].join() === '30,40,12,3,high' || rows[0][4] === 'high', 'cell A is high: ' + rows[0].join());
-ok(rows[1][0] === 31 && rows[1][4] === 'low', 'one bad aircraft is subtracted, cell B is low: ' + rows[1].join());
+ok(rows.length === 3, 'a cell under 10 aircraft is not published: ' + rows.length);
+const miami = rows.find((r) => r[0] === 25 && r[1] === -81);
+ok(miami && miami[4] === 'low' && miami[3] === 0, 'low-altitude NACp 0 readings do not make an airport cell red: ' + (miami || []).join());
+ok(!rows.find((r) => r[0] === 26), 'readings under 10,000 ft are ignored altogether');
+const ca = rows.find((r) => r[0] === 30); ok(ca && ca.join() === '30,40,12,3,high', 'cell A is high: ' + (ca || []).join());
+const cb = rows.find((r) => r[0] === 31); ok(cb && cb[4] === 'low', 'one bad aircraft is subtracted, cell B is low: ' + (cb || []).join());
 ok(M.gpsLevel(100, 4) === 'medium' && M.gpsLevel(100, 3) === 'low' && M.gpsLevel(100, 12) === 'high' && M.gpsLevel(10, 0) === 'low', 'level thresholds');
 ok(M.addGpsTrace(M.newGpsAgg(), { trace: [[0, 95, 0, 1000, 0, 0, 0, 0, { nac_p: 1 }], [0, 10, 200, 1000, 0, 0, 0, 0, { nac_p: 1 }]] }) === undefined, 'out-of-range coordinates do not throw');
 
